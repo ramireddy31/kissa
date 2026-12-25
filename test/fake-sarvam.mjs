@@ -13,6 +13,9 @@ export async function startFake() {
     const send = (status, data) => res.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(data));
     if (state.busyOnce) { state.busyOnce = false; return send(429, { error: "busy" }); }
     if (req.url === "/speech-to-text") return send(200, { transcript: "నాన్న రైల్వే స్టేషన్ లో పని చేసేవారు", language_code: "te-IN" });
+    if (req.url === "/doc-ai/v1/job/parse") { state.polls = 0; return send(201, { job_id: "job-12345678", status: "pending", run_id: "r" }); }
+    if (req.url === "/doc-ai/v1/job/job-12345678/status") return send(200, { job_id: "job-12345678", status: state.letter ?? (state.polls++ ? "completed" : "running") });
+    if (req.url === "/doc-ai/v1/job/job-12345678/results") return send(200, { documents: [{ pages: [{ blocks: [{ text: "నాన్న", reading_order: 2 }, { text: "<b>ప్రియమైన</b> లక్ష్మి,", reading_order: 1 }] }] }] });
     if (req.url === "/translate") return send(200, { translated_text: `[${body.target_language_code}] ${body.input}`.replace(/[[\]]/g, "") });
     if (req.url === "/v2/systemone") {
       return send(200, { answers: Object.fromEntries(Object.keys(body.questions).map((k, i) => [k, { type: "noul", noul: i === 2 ? 0.1 : 0.9 }])) });

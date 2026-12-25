@@ -6,7 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const PUBLIC = fileURLToPath(new URL("./public", import.meta.url));
-const API = ["health", "transcribe", "script", "speak", "translate", "stories", "replies"];
+const API = ["health", "letter", "transcribe", "script", "speak", "translate", "stories", "replies"];
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml", ".mp3": "audio/mpeg", ".json": "application/json", ".png": "image/png" };
 const MAX_BODY = 12_000_000;
 const HEADERS = {

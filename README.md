@@ -8,7 +8,7 @@ Many families have grandparents who tell their best stories in one language and 
 
 ## How it works
 
-1. **Tell.** Record up to 3 minutes, use a voice note, or type.
+1. **Tell.** Record up to 3 minutes, use a voice note, photograph an old letter or diary page, or type.
 2. **Check.** Kissa writes a script and compares every line with the memory. Lines that may be invented are marked, so the family can fix them.
 3. **Perform.** Each character gets a voice, and each line its own emotion.
 4. **Share.** Relatives open one private link, choose their language, and reply in their own voice.
@@ -20,6 +20,7 @@ Works with Telugu, Hindi, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati,
 | Product | What it does in Kissa | Code |
 |---|---|---|
 | Saaras | Hears the memory and the family's replies | [`lib/sarvam.js`](lib/sarvam.js), [`api/transcribe.js`](api/transcribe.js) |
+| Document AI | Reads old letters and diary pages, printed or handwritten | [`api/letter.js`](api/letter.js) |
 | Sarvam 105B | Writes the script as structured JSON: cast, lines, emotions, sounds | [`lib/script.js`](lib/script.js) |
 | Sarvam Prism | Gives the probability that each line is faithful to the memory | [`lib/script.js`](lib/script.js) |
 | Bulbul and Sarvam's latest TTS model | Acts every line | [`api/speak.js`](api/speak.js), [`lib/voices.js`](lib/voices.js) |
@@ -46,6 +47,6 @@ npm run voice-lab       # compare voices and emotions by ear
 ## Privacy
 
 - Your API key stays on the server.
-- Recordings and text are sent to Sarvam AI to make the story. Kissa does not keep the original recording.
+- Recordings, photos and text are sent to Sarvam AI to make the story. Kissa does not keep the original recording.
 - A story is saved only when you share it. Anyone with its link can listen, and only its maker can delete it.
 - The voices are AI-generated and do not copy the teller's voice.

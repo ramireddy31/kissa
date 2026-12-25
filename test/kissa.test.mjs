@@ -100,3 +100,18 @@ test("long recordings are cut at a pause, with nothing lost", () => {
   assert.equal(clips.reduce((n, c) => n + c.length, 0), samples.length);
   assert.ok(Math.abs(clips[0].length - 25.1 * rate) <= 0.15 * rate);
 });
+
+test("an old letter is read in the right order", async () => {
+  const send = (type = "image/jpeg") => { const f = new FormData(); f.append("photo", new Blob([new Uint8Array(2000)], { type }), "l.jpg"); f.append("language", "te-IN"); return post("/api/letter", f); };
+  const { id } = await (await send()).json();
+  assert.match(fake.seen[0].body, /name="language"\r\n\r\nte-IN/);
+  assert.deepEqual(await (await call(`/api/letter?id=${id}`)).json(), { done: false });
+  assert.deepEqual(await (await call(`/api/letter?id=${id}`)).json(), { done: true, text: "ప్రియమైన లక్ష్మి,\nనాన్న" });
+  fake.state.letter = "failed";
+  assert.equal((await call(`/api/letter?id=${id}`)).status, 502);
+  fake.state.letter = undefined;
+  const before = fake.seen.length;
+  assert.equal((await send("text/html")).status, 400);
+  assert.equal((await call("/api/letter?id=../../v2/models")).status, 400);
+  assert.equal(fake.seen.length, before, "bad requests never reach Sarvam");
+});

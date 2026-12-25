@@ -41,7 +41,40 @@ $("record").onclick = async () => {
   } catch { say("Kissa cannot use the microphone. Allow it in your browser, or type the memory."); }
 };
 $("upload").onchange = (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) listen(f); };
+$("letter").onchange = (e) => {
+  const photo = e.target.files[0]; e.target.value = "";
+  if (!photo) return;
+  $("letter").disabled = true;
+  busy($("letterButton").firstElementChild, "Reading the page...", async () => {
+    const form = new FormData();
+    form.append("photo", await toJpeg(photo), "letter.jpg");
+    form.append("language", $("letterLanguage").value);
+    const { id } = await api("letter", form);
+    for (let i = 0; i < 40; i++) {
+      await new Promise((r) => setTimeout(r, 3000));
+      const page = await api(`letter?id=${encodeURIComponent(id)}`, null, "GET");
+      if (!page.done) continue;
+      if (!page.text) throw new Error("Kissa found no words on this page. Try a brighter, straighter photo.");
+      $("memory").value = [$("memory").value.trim(), page.text].filter(Boolean).join("\n").slice(0, 6000);
+      $("memory").focus();
+      return;
+    }
+    throw new Error("Reading this page is taking too long. Please try again.");
+  }).finally(() => { $("letter").disabled = false; });
+};
 $("example").onclick = () => { $("memory").value = EXAMPLE; $("teller").value = "Ammamma"; $("memory").focus(); };
+
+// A smaller copy uploads quickly and leaves out hidden details such as the photo's location.
+async function toJpeg(photo) {
+  const image = await createImageBitmap(photo).catch(() => { throw new Error("This photo could not be opened. Try a JPG or PNG."); });
+  const scale = Math.min(1, 2400 / Math.max(image.width, image.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(image.width * scale); canvas.height = Math.round(image.height * scale);
+  const paint = canvas.getContext("2d");
+  paint.fillStyle = "#fff"; paint.fillRect(0, 0, canvas.width, canvas.height);
+  paint.drawImage(image, 0, 0, canvas.width, canvas.height);
+  return new Promise((r) => canvas.toBlob(r, "image/jpeg", 0.88));
+}
 
 const listen = (blob) => busy($("record"), "Listening...", async () => {
   const samples = await toSamples(blob).catch(() => { throw new Error("This audio file could not be read. Try another one."); });
@@ -224,7 +257,7 @@ $("remove").onclick = async () => {
 };
 
 /* Start */
-for (const id of ["language", "hearIn"]) $(id).append(...Object.entries(NATIVE).map(([code, name]) => new Option(name, code)));
+for (const id of ["language", "hearIn", "letterLanguage"]) $(id).append(...Object.entries(NATIVE).map(([code, name]) => new Option(name, code)));
 showPuppets($("puppets"), [{ id: "a", role: "elder_woman" }, { id: "b", role: "elder_man" }, { id: "c", role: "girl" }, { id: "d", role: "boy" }]);
 const shared = location.pathname.match(/^\/s\/([\w-]+)$/)?.[1];
 if (shared) {
