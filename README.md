@@ -4,6 +4,8 @@
 
 Many families have grandparents who tell their best stories in one language and grandchildren who live in another. Kissa turns a short spoken memory into an acted scene with a narrator, characters and feeling. The family appears as leather shadow puppets, inspired by *tholu bommalata*, the shadow theatre of Andhra Pradesh.
 
+![A Telugu story playing in Kissa: the daughter speaks while the other shadow puppets wait](docs/main-screen.jpg)
+
 ## How it works
 
 1. **Tell.** Record up to 3 minutes, use a voice note, or type.
