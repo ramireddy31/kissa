@@ -30,7 +30,9 @@ test("a memory becomes a cast, checked script", async () => {
   assert.deepEqual(s.lines.map((l) => l.check), [false, false, true, false, false]);
   assert.equal(s.lines[1].text, "నాన్నా! ఎక్కడున్నారు?", "stray markup is removed");
   assert.equal(s.lines[4].character, "narrator", "a line with an unknown speaker goes to the narrator");
-  assert.ok(!s.characters.some((c) => c.id === "x"), "silent characters are left out");
+assert.equal(s.lines[0].sound, "none", "the narrator does not laugh for someone else");
+  assert.deepEqual(s.characters.map((c) => `${c.name}/${c.role}`), ["Ammamma/narrator", "లక్ష్మి/girl", "అమ్మ/woman", "నాన్న/man"]);
+  assert.equal(new Set(s.characters.map((c) => c.voice)).size, 4, "everyone sounds different");
   assert.equal(s.characters[0].voice, "kavitha_te_narration");
 });
 
@@ -114,4 +116,23 @@ test("an old letter is read in the right order", async () => {
   assert.equal((await send("text/html")).status, 400);
   assert.equal((await call("/api/letter?id=../../v2/models")).status, 400);
   assert.equal(fake.seen.length, before, "bad requests never reach Sarvam");
+});
+
+test("broken or incomplete scripts are repaired", async () => {
+  const ask = async () => (await post("/api/script", { memory: MEMORY, language: "te-IN" })).json();
+  fake.state.brokenOnce = true;
+  assert.equal((await ask()).lines.length, 5, "a broken answer is asked for again");
+  fake.state.shortScene = true;
+  const s = await ask();
+  fake.state.shortScene = false;
+  assert.equal(s.lines.length, 5, "a scene with missing lines is translated instead");
+  assert.match(s.lines[1].text, /^te-IN Father!/);
+});
+
+test("the narrator cannot tell something that is not in the memory", async () => {
+  fake.state.invented = 4;
+  const s = await (await post("/api/script", { memory: MEMORY, language: "te-IN" })).json();
+  fake.state.invented = undefined;
+  assert.equal(s.lines.length, 4);
+  assert.equal(s.lines[2].check, true, "a doubtful line by a character stays, marked for the family");
 });

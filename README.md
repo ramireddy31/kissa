@@ -21,8 +21,9 @@ Works with Telugu, Hindi, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati,
 |---|---|---|
 | Saaras | Hears the memory and the family's replies | [`lib/sarvam.js`](lib/sarvam.js), [`api/transcribe.js`](api/transcribe.js) |
 | Document AI | Reads old letters and diary pages, printed or handwritten | [`api/letter.js`](api/letter.js) |
-| Sarvam 105B | Writes the script as structured JSON: cast, lines, emotions, sounds | [`lib/script.js`](lib/script.js) |
-| Sarvam Prism | Gives the probability that each line is faithful to the memory | [`lib/script.js`](lib/script.js) |
+| Token Factory | An open model plans the scene: who speaks, when, and with what feeling | [`lib/script.js`](lib/script.js) |
+| Sarvam 105B | Writes the scene the way families speak in each language | [`lib/script.js`](lib/script.js) |
+| Sarvam Prism | Gives the probability that each line is faithful to the memory. Doubtful lines are marked, and invented narration is removed | [`lib/script.js`](lib/script.js) |
 | Bulbul and Sarvam's latest TTS model | Acts every line | [`api/speak.js`](api/speak.js), [`lib/voices.js`](lib/voices.js) |
 | Sarvam Translate | Moves a finished story into a relative's language | [`api/translate.js`](api/translate.js) |
 

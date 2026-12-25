@@ -3,7 +3,7 @@ import { createServer } from "node:http";
 
 export async function startFake() {
   const seen = [];
-  const state = { failExpressive: false, busyOnce: false };
+  const state = { failExpressive: false, busyOnce: false, brokenOnce: false, shortScene: false };
   const server = createServer(async (req, res) => {
     const parts = [];
     for await (const p of req) parts.push(p);
@@ -18,19 +18,27 @@ export async function startFake() {
     if (req.url === "/doc-ai/v1/job/job-12345678/results") return send(200, { documents: [{ pages: [{ blocks: [{ text: "నాన్న", reading_order: 2 }, { text: "<b>ప్రియమైన</b> లక్ష్మి,", reading_order: 1 }] }] }] });
     if (req.url === "/translate") return send(200, { translated_text: `[${body.target_language_code}] ${body.input}`.replace(/[[\]]/g, "") });
     if (req.url === "/v2/systemone") {
-      return send(200, { answers: Object.fromEntries(Object.keys(body.questions).map((k, i) => [k, { type: "noul", noul: i === 2 ? 0.1 : 0.9 }])) });
+      return send(200, { answers: Object.fromEntries(Object.keys(body.questions).map((k, i) => [k, { type: "noul", noul: state.invented === i ? 0.05 : i === 2 ? 0.1 : 0.9 }])) });
     }
     if (req.url === "/v2/chat/completions") {
-      return send(200, { choices: [{ message: { content: JSON.stringify({
-        title: "స్టేషన్", setting: "వర్షం కురిసే రాత్రి",
-        characters: [{ id: "narrator", name: "కథకుడు", role: "narrator" }, { id: "g", name: "లక్ష్మి", role: "girl" }, { id: "m", name: "అమ్మ", role: "woman" }, { id: "f", name: "నాన్న", role: "man" }, { id: "x", name: "ఎవరూ", role: "boy" }],
-        lines: [
-          { character: "narrator", text: "ఆ రాత్రి వర్షం ఆగలేదు.", emotion: "neutral", sound: "none" },
-          { character: "g", text: "నాన్నా! <b>ఎక్కడున్నారు?</b> [YAWN]", emotion: "shout", sound: "cry" },
-          { character: "m", text: "లోపలే ఉండు...", emotion: "fear", sound: "sigh" },
-          { character: "f", text: "ఇదిగో, చూడు!", emotion: "happy", sound: "laugh" },
-          { character: "ghost", text: "దాని పేరు స్టేషన్.", emotion: "neutral", sound: "none" },
-        ] }) } }] });
+      const answer = (o) => send(200, { choices: [{ finish_reason: "stop", message: { content: typeof o === "string" ? o : JSON.stringify(o) } }] });
+      if (state.brokenOnce) { state.brokenOnce = false; return answer('{"title": "Sta'); }
+      if (body.response_format.json_schema.name === "scene_plan") {
+        return answer({ title: "Station", setting: "A rainy night", lines: [
+          { who: "Ammamma", speaker: "narrator", words: "The rain did not stop that night.", emotion: "neutral", sound: "laugh" },
+          { who: "Lakshmi", speaker: "girl", words: "Father! Where are you?", emotion: "shout", sound: "cry" },
+          { who: "Mother", speaker: "woman", words: "Stay inside...", emotion: "fear", sound: "sigh" },
+          { who: "Father", speaker: "man", words: "Here, look!", emotion: "happy", sound: "laugh" },
+          { who: "Ghost", speaker: "ghost", words: "We called him Station.", emotion: "neutral", sound: "none" },
+        ] });
+      }
+      return answer({ title: "స్టేషన్", setting: "వర్షం కురిసే రాత్రి", lines: [
+        { name: "కథకుడు", words: "ఆ రాత్రి వర్షం ఆగలేదు." },
+        { name: "లక్ష్మి", words: "నాన్నా! <b>ఎక్కడున్నారు?</b> [YAWN]" },
+        { name: "అమ్మ", words: "లోపలే ఉండు..." },
+        { name: "నాన్న", words: "ఇదిగో, చూడు!" },
+        { name: "కథకుడు", words: "దాని పేరు స్టేషన్." },
+      ].slice(0, state.shortScene ? 4 : 5).map((l, i) => ({ number: i + 1, ...l })) });
     }
     if (req.url === "/text-to-speech") {
       if (state.failExpressive && body.model !== "bulbul:v4-flash") return send(422, { error: "not enabled" });
