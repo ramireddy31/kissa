@@ -62,10 +62,10 @@ textarea{font-size:18px;resize:vertical}
 .row label{flex:1 1 200px}.row{align-items:flex-end}
 #timer{font:700 24px var(--display);font-variant-numeric:tabular-nums}
 .fine{font-size:15px;color:#6b4a4f}
-#lines{list-style:none;padding:0;display:grid;gap:10px}
+#lines{list-style:none;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 #lines li{display:grid;grid-template-columns:150px minmax(0,1fr) 130px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 #lines b{font-family:var(--display);color:var(--green)}
-#lines textarea{min-height:48px;field-sizing:content;padding:8px 10px}
+#lines textarea{min-height:48px;field-sizing:content;min-width:0;padding:8px 10px}
 #lines .warn{grid-column:2/-1;margin:0;color:#9d0d2d;font-weight:600;font-size:15px}
 #script .big{display:flex;margin-top:24px}
 #replies{list-style:none;padding:0}
