@@ -1,4 +1,3 @@
-import "../lib/env.js";
 import { LANGUAGES } from "../lib/languages.js";
 import { json } from "../lib/http.js";
 

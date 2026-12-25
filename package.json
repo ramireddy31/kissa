@@ -4,11 +4,16 @@
   "description": "Turn a grandparent's memory into an acted audio drama, in the grandchild's language.",
   "type": "module",
   "private": true,
-  "engines": { "node": ">=20.12" },
+  "engines": {
+    "node": ">=20.12"
+  },
   "scripts": {
     "start": "node server.mjs",
     "dev": "node --watch server.mjs",
     "test": "node --test test/*.test.mjs",
     "voice-lab": "node scripts/voice-lab.mjs"
+  },
+  "dependencies": {
+    "@netlify/blobs": "11.1.15"
   }
 }

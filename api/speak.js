@@ -1,4 +1,4 @@
-import "../lib/env.js";
+import { COST, spend } from "../lib/budget.js";
 import { need, route } from "../lib/http.js";
 import { isLanguage } from "../lib/languages.js";
 import { speak } from "../lib/sarvam.js";
@@ -12,6 +12,7 @@ export const POST = route("speak", 60, async (request) => {
   need(ALL_VOICES.has(voice), "That voice is not in the cast.");
   need(isLanguage(language), "That language is not supported.");
 
+  await spend(request, COST.speech(line.text), { finishing: true });
   const model = process.env.TTS_MODEL || PUBLIC_MODEL;
   const expressive = process.env.TTS_EXPRESSIVE === "1";
   try {

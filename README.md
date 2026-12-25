@@ -41,13 +41,34 @@ npm start               # http://localhost:3000
 To look around without a key, run `node test/demo.mjs` and open http://localhost:3111. It uses made-up answers and a hum instead of voices.
 
 ```bash
+npm install             # only for the live-site tests
 npm test                # the tests need no key
 npm run voice-lab       # compare voices and emotions by ear
 ```
+
+## Put it online
+
+Kissa runs on [Netlify](https://www.netlify.com), and its free plan is enough for a demo. Shared stories are kept in Netlify Blobs, which needs no setup.
+
+```bash
+npm install
+npx netlify-cli login
+npx netlify-cli sites:create
+```
+
+In the new project's settings, add `SARVAM_API_KEY` under Environment variables, along with `TTS_MODEL` and `TTS_EXPRESSIVE` if you use them. Then publish:
+
+```bash
+npx netlify-cli deploy --prod
+```
+
+**Daily limits protect your credits.** Every request that costs credits is counted before it runs. By default the whole site can use 80 credits a day and each visitor 25, and the count starts again at midnight in India. Set `DAILY_CREDITS` and `VISITOR_CREDITS` to change them. On your own computer there is no limit unless you set one. The code is in [`lib/budget.js`](lib/budget.js).
 
 ## Privacy
 
 - Your API key stays on the server.
 - Recordings, photos and text are sent to Sarvam AI to make the story. Kissa does not keep the original recording.
-- A story is saved only when you share it. Anyone with its link can listen, and only its maker can delete it.
+- A story is saved only when you share it. Anyone with its link can listen, and only its maker can delete it. Deleting a story deletes its replies too.
+- Shared stories ask search engines not to list them.
+- To keep the daily limits, the live site saves a scrambled code for each visitor, not their address. The code changes every day.
 - The voices are AI-generated and do not copy the teller's voice.

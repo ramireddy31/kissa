@@ -1,6 +1,7 @@
 // Performs one line in every emotion and several voices, so you can choose by ear.
 //   npm run voice-lab                 a small Telugu test
 //   npm run voice-lab -- hi-IN 2      Hindi, two takes of each clip
+import "../lib/env.js";
 import { mkdir, writeFile } from "node:fs/promises";
 import { speak } from "../lib/sarvam.js";
 import { performanceText } from "../lib/voices.js";

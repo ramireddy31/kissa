@@ -1,3 +1,4 @@
+import { COST, spend } from "../lib/budget.js";
 import { need, route } from "../lib/http.js";
 import { isLanguage } from "../lib/languages.js";
 import { readLetter, letterText } from "../lib/sarvam.js";
@@ -11,6 +12,7 @@ export const POST = route("letter", 10, async (request) => {
   need(photo.size < 4_000_000, "The photo is too large.");
   need(photo.type === "image/jpeg", "Please use a photo.");
   need(language === "indic" || isLanguage(language), "That language is not supported.");
+  await spend(request, COST.letter);
   return { id: await readLetter(photo, language) };
 });
 

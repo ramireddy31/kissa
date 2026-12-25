@@ -17,7 +17,7 @@ async function api(path, body, method = "POST") {
   const form = body instanceof FormData;
   const res = await fetch(`/api/${path}`, { method, ...(body && { body: form ? body : JSON.stringify(body), headers: form ? {} : { "content-type": "application/json" } }) });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || "Something went wrong. Please try again.");
+  if (!res.ok) throw new Error(data.error || ([502, 504].includes(res.status) ? "This took too long. Please try again." : res.status === 429 ? "Too many requests. Please wait a minute." : "Something went wrong. Please try again."));
   return data;
 }
 // Disables a button while its work runs, and shows any error in the header.
@@ -209,6 +209,7 @@ $("download").onclick = () => {
 const keys = () => JSON.parse(localStorage.getItem("kissa-keys") || "{}");
 $("share").onclick = () => busy($("share"), "Saving...", async () => {
   if (!story.id) {
+    if (story.lines.reduce((n, l) => n + l.audio.length, 0) >= 5_300_000) throw new Error("This story is too long to share. Remove a few lines and perform it again.");
     const { id, ownerKey } = await api("stories", story);
     story.id = id; story.replies = [];
     localStorage.setItem("kissa-keys", JSON.stringify({ ...keys(), [id]: ownerKey }));
@@ -223,8 +224,14 @@ function addReply(r) {
   const li = document.createElement("li");
   const who = document.createElement("b"); who.textContent = r.from || "Family";
   const words = document.createElement("p"); words.textContent = r.transcript;
-  const audio = document.createElement("audio"); audio.controls = true; audio.src = `data:audio/wav;base64,${r.audio}`;
-  li.append(who, words, audio); $("replies").append(li);
+  const listen = document.createElement("button"); listen.className = "quiet"; listen.textContent = "Listen"; listen.setAttribute("aria-label", `Listen to ${who.textContent}'s reply`);
+  const id = story.id;
+  listen.onclick = () => busy(listen, "Opening...", async () => {
+    const sound = await api(`replies?story=${id}&id=${r.id}`, null, "GET");
+    const audio = document.createElement("audio"); audio.controls = true; audio.src = `data:audio/wav;base64,${sound.audio}`;
+    listen.replaceWith(audio); audio.play().catch(() => {}); audio.focus();
+  });
+  li.append(who, words, listen); $("replies").append(li);
 }
 function showFamily() {
   $("family").hidden = false; $("replies").replaceChildren(); story.replies.forEach(addReply);
@@ -262,6 +269,7 @@ showPuppets($("puppets"), [{ id: "a", role: "elder_woman" }, { id: "b", role: "e
 const shared = location.pathname.match(/^\/s\/([\w-]+)$/)?.[1];
 if (shared) {
   $("tell").hidden = true; say("Opening the story...");
+  document.head.append(Object.assign(document.createElement("meta"), { name: "robots", content: "noindex" })); // Family stories stay out of search engines.
   try {
     story = await api(`stories?id=${encodeURIComponent(shared)}`, null, "GET");
     versions = { [story.language]: story };
@@ -269,5 +277,5 @@ if (shared) {
   } catch (e) { say(e.message); $("tell").hidden = false; }
 } else {
   const health = await api("health", null, "GET").catch(() => null);
-  if (health && !health.ready) say("Setup needed: add SARVAM_API_KEY to the .env file.");
+  if (health && !health.ready) say("Setup needed: add SARVAM_API_KEY to the .env file, or to the live site's settings.");
 }
