@@ -156,3 +156,11 @@ test("the narrator cannot tell something that is not in the memory", async () =>
   assert.equal(s.lines.length, 4);
   assert.equal(s.lines[2].check, true, "a doubtful line by a character stays, marked for the family");
 });
+
+test("the script is proofread, and a bad proofreading is ignored", async () => {
+  const first = async () => (await (await post("/api/script", { memory: MEMORY, language: "te-IN" })).json()).lines[0].text;
+  assert.equal(await first(), "ఆ రాత్రి వర్షం ఆగనే లేదు.");
+  fake.state.badProof = true;
+  assert.equal(await first(), "ఆ రాత్రి వర్షం ఆగలేదు.");
+  fake.state.badProof = false;
+});

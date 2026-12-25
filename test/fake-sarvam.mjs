@@ -32,6 +32,11 @@ export async function startFake() {
           { who: "Ghost", speaker: "ghost", words: "We called him Station.", emotion: "neutral", sound: "none" },
         ] });
       }
+      if (body.response_format.json_schema.name === "proof") {
+        if (state.badProof) return answer({ lines: [{ number: 1, words: "Only one line" }] });
+        const lines = body.messages[1].content.split("\n").filter((l) => /^\d+\. /.test(l));
+        return answer({ lines: lines.map((l, i) => ({ number: i + 1, words: l.replace(/^\d+\. /, "").replace("ఆగలేదు", "ఆగనే లేదు") })) });
+      }
       return answer({ title: "స్టేషన్", setting: "వర్షం కురిసే రాత్రి", lines: [
         { name: "కథకుడు", words: "ఆ రాత్రి వర్షం ఆగలేదు." },
         { name: "లక్ష్మి", words: "నాన్నా! <b>ఎక్కడున్నారు?</b> [YAWN]" },
