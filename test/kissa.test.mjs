@@ -1,0 +1,102 @@
+import assert from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { after, before, beforeEach, test } from "node:test";
+import { split, toWav } from "../public/audio.js";
+import { startFake } from "./fake-sarvam.mjs";
+
+let fake, server, base;
+const dir = mkdtempSync(path.join(tmpdir(), "kissa-"));
+let visitor = 0;
+const call = (url, options = {}) => fetch(base + url, { ...options, headers: { "x-forwarded-for": `t${visitor}`, ...options.headers } });
+const post = (url, body, method = "POST") => call(url, { method, body: body instanceof FormData ? body : JSON.stringify(body) });
+const MEMORY = "My father worked at the railway station. One night it rained and he came home late.";
+
+before(async () => {
+  fake = await startFake();
+  Object.assign(process.env, { KISSA_SKIP_DOTENV: "1", SARVAM_API_KEY: "test-key", SARVAM_BASE_URL: fake.url, DATA_DIR: dir, PORT: "0" });
+  ({ server } = await import("../server.mjs"));
+  if (!server.listening) await new Promise((r) => server.once("listening", r));
+  base = `http://localhost:${server.address().port}`;
+});
+beforeEach(() => { visitor++; fake.seen.length = 0; Object.assign(process.env, { TTS_MODEL: "secret-model", TTS_EXPRESSIVE: "1" }); fake.state.failExpressive = false; });
+after(() => { server.close(); server.closeAllConnections(); fake.close(); rmSync(dir, { recursive: true, force: true }); });
+
+test("a memory becomes a cast, checked script", async () => {
+  const s = await (await post("/api/script", { memory: MEMORY, language: "te-IN", teller: "Ammamma" })).json();
+  assert.equal(s.lines.length, 5);
+  assert.equal(s.checked, true);
+  assert.deepEqual(s.lines.map((l) => l.check), [false, false, true, false, false]);
+  assert.equal(s.lines[1].text, "నాన్నా! ఎక్కడున్నారు?", "stray markup is removed");
+  assert.equal(s.lines[4].character, "narrator", "a line with an unknown speaker goes to the narrator");
+  assert.ok(!s.characters.some((c) => c.id === "x"), "silent characters are left out");
+  assert.equal(s.characters[0].voice, "kavitha_te_narration");
+});
+
+test("lines are acted with tags, one emotion and one sound", async () => {
+  const say = (line) => post("/api/speak", { line, voice: "simran_hi_conversation", language: "te-IN" });
+  assert.equal((await (await say({ text: "Come here", emotion: "happy", sound: "laugh" })).json()).acted, true);
+  await say({ text: "Go", emotion: "sad", sound: "sigh" });
+  assert.equal(fake.seen[0].body.text, "<happy>Come here [LAUGH]");
+  assert.equal(fake.seen[0].body.model, "secret-model");
+  assert.equal(fake.seen[1].body.text, "<sad>[SIGH] Go");
+});
+
+test("without early access, the story still plays and tags are not read aloud", async () => {
+  fake.state.failExpressive = true;
+  const out = await (await post("/api/speak", { line: { text: "Hello", emotion: "happy", sound: "laugh" }, voice: "simran_hi_conversation", language: "en-IN" })).json();
+  assert.equal(out.acted, false);
+  assert.equal(fake.seen.at(-1).body.text, "Hello");
+  assert.equal(fake.seen.at(-1).body.model, "bulbul:v4-flash");
+});
+
+test("a busy answer is retried", async () => {
+  fake.state.busyOnce = true;
+  assert.equal((await post("/api/speak", { line: { text: "Hello" }, voice: "simran_hi_conversation", language: "en-IN" })).status, 200);
+});
+
+test("the model name and the key never reach the browser", async () => {
+  const health = await (await call("/api/health")).text();
+  assert.ok(!health.includes("secret-model") && !health.includes("test-key"));
+  for (const f of ["/.env", "/../.env", "/%2e%2e/.env", "/..%2f.env"]) assert.equal((await call(f)).status, 404);
+});
+
+test("bad input is refused before any credits are spent", async () => {
+  assert.equal((await post("/api/script", { memory: "short", language: "te-IN" })).status, 400);
+  assert.equal((await post("/api/script", { memory: MEMORY, language: "xx" })).status, 400);
+  assert.equal((await post("/api/speak", { line: { text: "x".repeat(451) }, voice: "simran_hi_conversation", language: "te-IN" })).status, 400);
+  assert.equal((await call("/api/script", { method: "POST", body: "{" })).status, 400);
+  assert.equal(fake.seen.length, 0);
+});
+
+test("a story can be shared, answered, and deleted only by its owner", async () => {
+  const story = { title: "T", language: "te-IN", characters: [{ id: "n", name: "N", role: "narrator" }], lines: [{ character: "n", text: "hi", emotion: "neutral", sound: "none", audio: "QUJD" }] };
+  const { id, ownerKey } = await (await post("/api/stories", story)).json();
+  const reply = () => { const f = new FormData(); f.append("id", id); f.append("from", "Ravi"); f.append("audio", toWav(new Float32Array(16000)), "r.wav"); return post("/api/replies", f); };
+  await Promise.all([reply(), reply()]);
+  const read = await (await call(`/api/stories?id=${id}`)).json();
+  assert.equal(read.replies.length, 2);
+  assert.equal(read.ownerKey, undefined);
+  assert.equal((await post("/api/stories", { id, ownerKey: "wrong" }, "DELETE")).status, 403);
+  assert.equal((await post("/api/stories", { id, ownerKey }, "DELETE")).status, 200);
+  assert.equal((await call(`/api/stories?id=${id}`)).status, 404);
+  assert.equal((await call("/api/stories?id=../../package")).status, 404);
+});
+
+test("translation keeps the acting and recasts the narrator", async () => {
+  const s = await (await post("/api/script", { memory: MEMORY, language: "te-IN" })).json();
+  const t = await (await post("/api/translate", { story: s, to: "en-IN" })).json();
+  assert.equal(t.language, "en-IN");
+  assert.equal(t.characters[0].voice, "chandrika_en_stories");
+  assert.deepEqual(t.lines.map((l) => l.emotion), s.lines.map((l) => l.emotion));
+});
+
+test("long recordings are cut at a pause, with nothing lost", () => {
+  const rate = 1000, samples = new Float32Array(70 * rate).fill(0.5);
+  samples.fill(0, 25 * rate, 25.2 * rate);
+  const clips = split(samples, rate);
+  assert.ok(clips.every((c) => c.length <= 28 * rate));
+  assert.equal(clips.reduce((n, c) => n + c.length, 0), samples.length);
+  assert.ok(Math.abs(clips[0].length - 25.1 * rate) <= 0.15 * rate);
+});

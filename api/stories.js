@@ -1,0 +1,43 @@
+import { timingSafeEqual } from "node:crypto";
+import { need, route } from "../lib/http.js";
+import { isLanguage } from "../lib/languages.js";
+import { AppError } from "../lib/sarvam.js";
+import { deleteStory, newId, readStory, writeStory } from "../lib/store.js";
+
+const text = (v, max) => String(v ?? "").slice(0, max);
+const isAudio = (v) => typeof v === "string" && v.length > 0 && v.length < 1_500_000 && /^[A-Za-z0-9+/]+=*$/.test(v);
+
+export const GET = route("read", 60, async (request) => {
+  const story = await readStory(new URL(request.url).searchParams.get("id"));
+  if (!story) throw new AppError(404, "This story does not exist, or the family removed it.");
+  const { ownerKey, ...shared } = story;
+  return shared;
+});
+
+export const POST = route("save", 6, async (request) => {
+  const s = await request.json();
+  need(isLanguage(s.language), "That language is not supported.");
+  need(Array.isArray(s.lines) && s.lines.length > 0 && s.lines.length <= 16, "This story has no lines.");
+  need(Array.isArray(s.characters) && s.characters.length <= 6, "This story has too many characters.");
+  need(s.lines.every((l) => isAudio(l.audio)), "Finish making the audio before you share.");
+  const story = {
+    id: newId(), ownerKey: newId(), createdAt: new Date().toISOString(),
+    title: text(s.title, 120), setting: text(s.setting, 200), teller: text(s.teller, 60),
+    language: s.language, checked: s.checked === true,
+    characters: s.characters.map((c) => ({ id: text(c.id, 40), name: text(c.name, 60), role: text(c.role, 20), voice: text(c.voice, 60) })),
+    lines: s.lines.map((l) => ({ character: text(l.character, 40), text: text(l.text, 450), emotion: text(l.emotion, 20), sound: text(l.sound, 20), audio: l.audio })),
+    replies: [],
+  };
+  await writeStory(story);
+  return { id: story.id, ownerKey: story.ownerKey };
+});
+
+export const DELETE = route("delete", 10, async (request) => {
+  const { id, ownerKey } = await request.json();
+  const story = await readStory(id);
+  if (!story) throw new AppError(404, "This story is already gone.");
+  const a = Buffer.from(String(ownerKey ?? "")), b = Buffer.from(story.ownerKey);
+  if (a.length !== b.length || !timingSafeEqual(a, b)) throw new AppError(403, "Only the person who made this story can delete it.");
+  await deleteStory(id);
+  return { deleted: true };
+});

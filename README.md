@@ -1,0 +1,49 @@
+# Kissa
+
+**Record a grandparent's memory. Hear it performed as an audio drama, in the grandchild's language.**
+
+Many families have grandparents who tell their best stories in one language and grandchildren who live in another. Kissa turns a short spoken memory into an acted scene with a narrator, characters and feeling. The family appears as leather shadow puppets, inspired by *tholu bommalata*, the shadow theatre of Andhra Pradesh.
+
+## How it works
+
+1. **Tell.** Record up to 3 minutes, use a voice note, or type.
+2. **Check.** Kissa writes a script and compares every line with the memory. Lines that may be invented are marked, so the family can fix them.
+3. **Perform.** Each character gets a voice, and each line its own emotion.
+4. **Share.** Relatives open one private link, choose their language, and reply in their own voice.
+
+Works with Telugu, Hindi, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia and English.
+
+## Sarvam at the heart
+
+| Product | What it does in Kissa | Code |
+|---|---|---|
+| Saaras | Hears the memory and the family's replies | [`lib/sarvam.js`](lib/sarvam.js), [`api/transcribe.js`](api/transcribe.js) |
+| Sarvam 105B | Writes the script as structured JSON: cast, lines, emotions, sounds | [`lib/script.js`](lib/script.js) |
+| Sarvam Prism | Gives the probability that each line is faithful to the memory | [`lib/script.js`](lib/script.js) |
+| Bulbul and Sarvam's latest TTS model | Acts every line | [`api/speak.js`](api/speak.js), [`lib/voices.js`](lib/voices.js) |
+| Sarvam Translate | Moves a finished story into a relative's language | [`api/translate.js`](api/translate.js) |
+
+## Run it
+
+You need [Node.js](https://nodejs.org) 20.12 or later and a [Sarvam API key](https://indus.sarvam.ai/key-management). There is nothing to install.
+
+```bash
+git clone https://github.com/ramireddy31/kissa.git
+cd kissa
+cp .env.example .env    # then add your key to .env
+npm start               # http://localhost:3000
+```
+
+To look around without a key, run `node test/demo.mjs` and open http://localhost:3111. It uses made-up answers and a hum instead of voices.
+
+```bash
+npm test                # the tests need no key
+npm run voice-lab       # compare voices and emotions by ear
+```
+
+## Privacy
+
+- Your API key stays on the server.
+- Recordings and text are sent to Sarvam AI to make the story. Kissa does not keep the original recording.
+- A story is saved only when you share it. Anyone with its link can listen, and only its maker can delete it.
+- The voices are AI-generated and do not copy the teller's voice.

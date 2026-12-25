@@ -1,0 +1,240 @@
+import { split, startRecording, toSamples, toWav } from "./audio.js";
+import { showPuppets, spotlight } from "./puppets.js";
+
+const $ = (id) => document.getElementById(id);
+const NATIVE = { "te-IN": "తెలుగు", "hi-IN": "हिन्दी", "ta-IN": "தமிழ்", "kn-IN": "ಕನ್ನಡ", "ml-IN": "മലയാളം", "mr-IN": "मराठी", "bn-IN": "বাংলা", "gu-IN": "ગુજરાતી", "pa-IN": "ਪੰਜਾਬੀ", "od-IN": "ଓଡ଼ିଆ", "en-IN": "English" };
+const EMOTIONS = ["neutral", "happy", "sad", "angry", "fear", "confused", "whisper", "shout"];
+const EXAMPLE = "I was nine. My father worked at the railway station in Vizianagaram. One night the last train came late, in heavy rain, and he had not come home. My mother told me to stay inside, but I took the lantern and ran. I was so scared of the dark. I shouted, Nanna! Nanna! Then I saw him, holding his umbrella over a small puppy, not over himself. He was completely wet and laughing. My mother scolded us both. But she gave the puppy the first glass of milk. We called him Station.";
+
+let story = null;      // the story on stage
+let versions = {};     // the same story by language
+let playing = null;    // { index } while the story plays
+let run = 0;           // increases when an older job should stop
+const player = new Audio();
+
+const say = (text = "") => { $("notice").textContent = text; $("notice").hidden = !text; };
+async function api(path, body, method = "POST") {
+  const form = body instanceof FormData;
+  const res = await fetch(`/api/${path}`, { method, ...(body && { body: form ? body : JSON.stringify(body), headers: form ? {} : { "content-type": "application/json" } }) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || "Something went wrong. Please try again.");
+  return data;
+}
+// Disables a button while its work runs, and shows any error in the header.
+async function busy(button, label, work) {
+  const before = button.textContent;
+  button.disabled = true; button.textContent = label; say();
+  try { return await work(); } catch (e) { say(e.message); scrollTo({ top: 0, behavior: "smooth" }); } finally { button.disabled = false; if (button.textContent === label) button.textContent = before; }
+}
+
+/* 1. Tell */
+let stopMemory = null;
+$("record").onclick = async () => {
+  if (stopMemory) return stopMemory();
+  try {
+    stopMemory = await startRecording({
+      limit: 180,
+      onTick: (s) => { $("timer").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; },
+      onDone: (blob) => { stopMemory = null; $("record").classList.remove("live"); $("record").textContent = "Record again"; listen(blob); },
+    });
+    $("record").textContent = "Stop recording"; $("record").classList.add("live"); say();
+  } catch { say("Kissa cannot use the microphone. Allow it in your browser, or type the memory."); }
+};
+$("upload").onchange = (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) listen(f); };
+$("example").onclick = () => { $("memory").value = EXAMPLE; $("teller").value = "Ammamma"; $("memory").focus(); };
+
+const listen = (blob) => busy($("record"), "Listening...", async () => {
+  const samples = await toSamples(blob).catch(() => { throw new Error("This audio file could not be read. Try another one."); });
+  if (samples.length > 16000 * 200) throw new Error("Please use a recording of 3 minutes or less.");
+  const words = [];
+  for (const clip of split(samples)) {
+    const form = new FormData();
+    form.append("audio", toWav(clip), "memory.wav");
+    words.push((await api("transcribe", form)).transcript);
+  }
+  const text = words.join(" ").trim();
+  if (!text) throw new Error("Kissa could not hear any words. Try again, closer to the microphone.");
+  $("memory").value = [$("memory").value.trim(), text].filter(Boolean).join(" ");
+});
+
+/* 2. Script */
+$("write").onclick = () => busy($("write"), "Writing the drama...", async () => {
+  const teller = $("teller").value.trim();
+  const script = await api("script", { memory: $("memory").value, language: $("language").value, teller });
+  stop(); run++;
+  story = { ...script, teller }; versions = { [story.language]: story };
+  $("player").hidden = true; $("family").hidden = true;
+  setStage(); listLines();
+  $("script").hidden = false; $("script").scrollIntoView({ behavior: "smooth" });
+});
+
+function listLines() {
+  const doubts = story.lines.filter((l) => l.check).length;
+  $("checkNote").textContent = !story.checked ? "We could not compare this script with the memory, so please read it carefully."
+    : doubts ? `${doubts} ${doubts === 1 ? "line" : "lines"} may not match the memory. Fix or keep ${doubts === 1 ? "it" : "them"}: you know what happened.`
+    : "Every line was compared with the memory, and nothing looked invented. Change any words you like.";
+  $("lines").replaceChildren(...story.lines.map((line) => {
+    const li = document.createElement("li");
+    const who = document.createElement("b");
+    const c = story.characters.find((x) => x.id === line.character);
+    who.textContent = c?.role === "narrator" ? c.name || "Narrator" : c?.name ?? "";
+    const text = document.createElement("textarea");
+    text.rows = 2; text.maxLength = 440; text.value = line.text; text.lang = story.language; text.setAttribute("aria-label", `Line for ${who.textContent}`);
+    text.oninput = () => { line.text = text.value; delete line.audio; };
+    const mood = document.createElement("select");
+    mood.setAttribute("aria-label", "Emotion");
+    mood.append(...EMOTIONS.map((e) => new Option(e, e, false, e === line.emotion)));
+    mood.onchange = () => { line.emotion = mood.value; delete line.audio; };
+    li.append(who, text, mood);
+    if (line.check) { const p = document.createElement("p"); p.className = "warn"; p.textContent = "This may not be in the memory. Please check it."; li.append(p); }
+    return li;
+  }));
+}
+
+/* 3. Perform */
+async function voiceAll(s, button) {
+  const mine = ++run;
+  const todo = s.lines.filter((l) => l.text.trim() && !l.audio);
+  let done = 0, next = 0;
+  const work = async () => {
+    while (next < todo.length && mine === run) {
+      const line = todo[next++];
+      const voice = s.characters.find((c) => c.id === line.character)?.voice;
+      const text = line.text, emotion = line.emotion;
+      const out = await api("speak", { line: { text, emotion, sound: line.sound }, voice, language: s.language });
+      if (line.text === text && line.emotion === emotion) { line.audio = out.audio; line.acted = out.acted; }
+      button.textContent = `Recording voices: ${++done} of ${todo.length}`;
+    }
+  };
+  await Promise.all([work(), work(), work()]);
+  if (mine !== run) throw new Error("Stopped, because the story changed.");
+  s.lines = s.lines.filter((l) => l.text.trim());
+}
+$("perform").onclick = () => busy($("perform"), "Recording voices...", async () => {
+  try { await voiceAll(story, $("perform")); } finally { $("perform").textContent = "Perform it"; }
+  versions = { [story.language]: story }; delete story.id;
+  setStage(); $("player").hidden = false;
+  scrollTo({ top: 0, behavior: "smooth" });
+  play(0);
+});
+
+function setStage() {
+  $("title").textContent = story.title; $("setting").textContent = story.setting;
+  $("title").lang = $("setting").lang = $("caption").lang = story.language;
+  showPuppets($("puppets"), story.characters);
+  $("hearIn").value = story.language; $("progress").value = 0;
+}
+
+function play(index) {
+  if (index >= story.lines.length) return stop();
+  const line = story.lines[index];
+  playing = { index };
+  $("cloth").classList.add("playing", "has-caption");
+  $("caption").hidden = false; $("caption").textContent = line.text;
+  spotlight($("puppets"), line.character, line.emotion);
+  $("progress").value = index / story.lines.length;
+  $("play").textContent = "Pause";
+  player.src = `data:audio/mpeg;base64,${line.audio}`;
+  player.onended = () => { const at = playing; setTimeout(() => { if (playing === at) play(index + 1); }, 350); };
+  player.play().catch(() => { $("play").textContent = "Play"; });
+}
+function stop() {
+  player.pause(); playing = null;
+  $("cloth").classList.remove("playing", "has-caption"); $("caption").hidden = true;
+  spotlight($("puppets"), null); $("play").textContent = "Play"; $("progress").value = 0;
+}
+$("play").onclick = () => {
+  if (!playing) return play(0);
+  if (player.ended) return;
+  if (player.paused) { player.play(); $("play").textContent = "Pause"; } else { player.pause(); $("play").textContent = "Play"; }
+};
+
+$("hearIn").onchange = async () => {
+  const to = $("hearIn").value;
+  const from = story;
+  stop();
+  if (versions[to]) { story = versions[to]; return setStage(); }
+  await busy($("play"), "Translating...", async () => {
+    const { title, setting, language, characters, lines, checked } = from;
+    const t = await api("translate", { to, story: { title, setting, language, checked, characters, lines: lines.map(({ audio, ...l }) => l) } });
+    const next = { ...from, ...t };
+    await voiceAll(next, $("play"));
+    versions[to] = next; story = next; setStage();
+  });
+  $("play").textContent = "Play"; $("hearIn").value = story.language;
+};
+
+$("download").onclick = () => {
+  const bytes = story.lines.map((l) => Uint8Array.from(atob(l.audio), (c) => c.charCodeAt(0)));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(bytes, { type: "audio/mpeg" }));
+  a.download = `${story.title.replace(/[\\/:*?"<>|]/g, "") || "kissa"}.mp3`;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+};
+
+/* 4. Share and reply */
+const keys = () => JSON.parse(localStorage.getItem("kissa-keys") || "{}");
+$("share").onclick = () => busy($("share"), "Saving...", async () => {
+  if (!story.id) {
+    const { id, ownerKey } = await api("stories", story);
+    story.id = id; story.replies = [];
+    localStorage.setItem("kissa-keys", JSON.stringify({ ...keys(), [id]: ownerKey }));
+    history.replaceState(null, "", `/s/${id}`); showFamily();
+  }
+  $("link").value = `${location.origin}/s/${story.id}`; $("shareBox").showModal();
+});
+$("copy").onclick = async () => { $("link").select(); await navigator.clipboard?.writeText($("link").value); $("copy").textContent = "Copied"; };
+$("closeShare").onclick = () => { $("shareBox").close(); $("copy").textContent = "Copy link"; };
+
+function addReply(r) {
+  const li = document.createElement("li");
+  const who = document.createElement("b"); who.textContent = r.from || "Family";
+  const words = document.createElement("p"); words.textContent = r.transcript;
+  const audio = document.createElement("audio"); audio.controls = true; audio.src = `data:audio/wav;base64,${r.audio}`;
+  li.append(who, words, audio); $("replies").append(li);
+}
+function showFamily() {
+  $("family").hidden = false; $("replies").replaceChildren(); story.replies.forEach(addReply);
+  $("remove").hidden = !keys()[story.id];
+}
+let stopReply = null;
+$("reply").onclick = async () => {
+  if (stopReply) return stopReply();
+  const id = story.id;
+  try {
+    stopReply = await startRecording({
+      limit: 28,
+      onTick: (s) => { $("reply").textContent = `Stop and send (${s}s)`; },
+      onDone: (blob) => {
+        stopReply = null; $("reply").classList.remove("live"); $("reply").textContent = "Record a reply";
+        busy($("reply"), "Sending...", async () => {
+          const form = new FormData();
+          form.append("id", id); form.append("from", $("replyFrom").value);
+          form.append("audio", toWav((await toSamples(blob)).subarray(0, 16000 * 29)), "reply.wav");
+          addReply(await api("replies", form));
+        });
+      },
+    });
+    $("reply").classList.add("live");
+  } catch { say("Kissa cannot use the microphone. Allow it in your browser and try again."); }
+};
+$("remove").onclick = async () => {
+  if (!confirm("Delete this story and all its replies for everyone? You cannot undo this.")) return;
+  await busy($("remove"), "Deleting...", async () => { await api("stories", { id: story.id, ownerKey: keys()[story.id] }, "DELETE"); location.href = "/"; });
+};
+
+/* Start */
+for (const id of ["language", "hearIn"]) $(id).append(...Object.entries(NATIVE).map(([code, name]) => new Option(name, code)));
+showPuppets($("puppets"), [{ id: "a", role: "elder_woman" }, { id: "b", role: "elder_man" }, { id: "c", role: "girl" }, { id: "d", role: "boy" }]);
+const shared = location.pathname.match(/^\/s\/([\w-]+)$/)?.[1];
+if (shared) {
+  $("tell").hidden = true; say("Opening the story...");
+  try {
+    story = await api(`stories?id=${encodeURIComponent(shared)}`, null, "GET");
+    versions = { [story.language]: story };
+    setStage(); $("player").hidden = false; showFamily(); say();
+  } catch (e) { say(e.message); $("tell").hidden = false; }
+} else {
+  const health = await api("health", null, "GET").catch(() => null);
+  if (health && !health.ready) say("Setup needed: add SARVAM_API_KEY to the .env file.");
+}

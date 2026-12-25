@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kissa: family memories, performed</title>
+<meta name="description" content="Record a grandparent's memory. Kissa turns it into an acted audio drama in the grandchild's language.">
+<meta name="theme-color" content="#3b0d1c">
+<link rel="icon" href="/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Baloo+Tammudu+2:wght@500;700&family=Mukta:wght@400;600&display=swap">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <a class="logo" href="/">Kissa</a>
+  <p id="notice" role="status" hidden></p>
+</header>
+
+<main>
+  <section class="theatre" aria-label="Stage">
+    <div class="cloth" id="cloth">
+      <div class="lamp"></div>
+      <div class="words">
+        <h1 id="title">Their memory, performed for the whole family</h1>
+        <p id="setting">A grandparent tells it once. Kissa gives it voices, in the language each of you speaks.</p>
+      </div>
+      <div class="puppets" id="puppets" aria-hidden="true"></div>
+      <p class="caption" id="caption" aria-live="off" hidden></p>
+    </div>
+    <div class="player" id="player" hidden>
+      <button id="play" class="main">Play</button>
+      <progress id="progress" max="1" value="0" aria-label="Story progress"></progress>
+      <label class="inline">Hear it in <select id="hearIn"></select></label>
+      <button id="download">Download</button>
+      <button id="share">Share with family</button>
+    </div>
+  </section>
+
+  <section class="panel" id="tell">
+    <h2>Tell a memory</h2>
+    <p>One moment is enough: a wedding, a train journey, a first job, a festival at home. Up to 3 minutes, in any of 11 languages.</p>
+    <div class="record">
+      <button id="record" class="main big">Start recording</button>
+      <span id="timer" role="timer">0:00</span>
+      <label class="file">Use a voice note<input type="file" id="upload" accept="audio/*"></label>
+      <button id="example" class="quiet">Try an example</button>
+    </div>
+    <label for="memory">The memory, in their words</label>
+    <textarea id="memory" rows="6" maxlength="6000" placeholder="Record above, or type here. You can fix any word before the next step."></textarea>
+    <div class="row">
+      <label>Who is telling it? <input id="teller" maxlength="60" placeholder="Ammamma, Dadaji, Nani..."></label>
+      <label>Perform it in <select id="language"></select></label>
+      <button id="write" class="main">Write the drama</button>
+    </div>
+    <p class="fine">Ask before you record someone. Recordings and text are sent to Sarvam AI to make the story. The voices are AI-generated and do not copy the teller's voice.</p>
+  </section>
+
+  <section class="panel" id="script" hidden>
+    <h2>Check the script</h2>
+    <p id="checkNote"></p>
+    <ol id="lines"></ol>
+    <button id="perform" class="main big">Perform it</button>
+  </section>
+
+  <section class="panel" id="family" hidden>
+    <h2>Answer in your own voice</h2>
+    <p>Tell them what this story meant to you. Up to 30 seconds.</p>
+    <div class="row">
+      <label>Your name <input id="replyFrom" maxlength="60"></label>
+      <button id="reply" class="main">Record a reply</button>
+    </div>
+    <ul id="replies"></ul>
+    <button id="remove" class="quiet" hidden>Delete this story</button>
+  </section>
+</main>
+
+<dialog id="shareBox">
+  <h2>Share this story</h2>
+  <p>Anyone with this link can listen and reply.</p>
+  <input id="link" readonly aria-label="Story link">
+  <div class="row"><button id="copy" class="main">Copy link</button><button id="closeShare">Close</button></div>
+</dialog>
+
+<footer><p>Kissa means "story". Built with Sarvam AI for the Sarvam Year-End Hackathon.</p></footer>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
