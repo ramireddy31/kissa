@@ -18,13 +18,13 @@ export async function startFake() {
     if (req.url === "/doc-ai/v1/job/job-12345678/results") return send(200, { documents: [{ pages: [{ blocks: [{ text: "నాన్న", reading_order: 2 }, { text: "<b>ప్రియమైన</b> లక్ష్మి,", reading_order: 1 }] }] }] });
     if (req.url === "/translate") return send(200, { translated_text: `[${body.target_language_code}] ${body.input}`.replace(/[[\]]/g, "") });
     if (req.url === "/v2/systemone") {
-      return send(200, { answers: Object.fromEntries(Object.keys(body.questions).map((k, i) => [k, { type: "noul", noul: state.invented === i ? 0.05 : i === 2 ? 0.1 : 0.9 }])) });
+      return send(200, { answers: Object.fromEntries(Object.keys(body.questions).map((k, i) => [k, { type: "noul", noul: k.startsWith("written_") ? (k === `written_${state.badLine}` ? 0.1 : 0.9) : k.startsWith("translated_") ? 0.8 : state.invented === i ? 0.05 : i === 2 ? 0.1 : 0.9 }])) });
     }
     if (req.url === "/v2/chat/completions") {
       const answer = (o) => send(200, { choices: [{ finish_reason: "stop", message: { content: typeof o === "string" ? o : JSON.stringify(o) } }] });
       if (state.brokenOnce) { state.brokenOnce = false; return answer('{"title": "Sta'); }
       if (body.response_format.json_schema.name === "scene_plan") {
-        return answer({ title: "Station", setting: "A rainy night", lines: [
+        return answer({ teller: "elder_woman", title: "Station", setting: "A rainy night", lines: [
           { who: "Ammamma", speaker: "narrator", words: "The rain did not stop that night.", emotion: "neutral", sound: "laugh" },
           { who: "Lakshmi", speaker: "girl", words: "Father! Where are you?", emotion: "shout", sound: "cry" },
           { who: "Mother", speaker: "woman", words: "Stay inside...", emotion: "fear", sound: "sigh" },

@@ -113,7 +113,7 @@ function listLines() {
     who.textContent = c?.role === "narrator" ? c.name || "Narrator" : c?.name ?? "";
     const text = document.createElement("textarea");
     text.rows = 2; text.maxLength = 440; text.value = line.text; text.lang = story.language; text.setAttribute("aria-label", `Line for ${who.textContent}`);
-    text.oninput = () => { line.text = text.value; delete line.audio; };
+    text.oninput = () => { line.text = text.value; delete line.audio; delete line.plain; };
     const mood = document.createElement("select");
     mood.setAttribute("aria-label", "Emotion");
     mood.append(...EMOTIONS.map((e) => new Option(e, e, false, e === line.emotion)));
@@ -188,8 +188,8 @@ $("hearIn").onchange = async () => {
   stop();
   if (versions[to]) { story = versions[to]; return setStage(); }
   await busy($("play"), "Translating...", async () => {
-    const { title, setting, language, characters, lines, checked } = from;
-    const t = await api("translate", { to, story: { title, setting, language, checked, characters, lines: lines.map(({ audio, ...l }) => l) } });
+    const { title, setting, language, characters, lines, checked, plain } = from;
+    const t = await api("translate", { to, story: { title, setting, language, checked, plain, characters, lines: lines.map(({ audio, ...l }) => l) } });
     const next = { ...from, ...t };
     await voiceAll(next, $("play"));
     versions[to] = next; story = next; setStage();

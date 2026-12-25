@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, beforeEach, test } from "node:test";
 import { split, toWav } from "../public/audio.js";
+import { ALL_VOICES, castVoices } from "../lib/voices.js";
 import { startFake } from "./fake-sarvam.mjs";
 
 let fake, server, base;
@@ -31,7 +32,7 @@ test("a memory becomes a cast, checked script", async () => {
   assert.equal(s.lines[1].text, "నాన్నా! ఎక్కడున్నారు?", "stray markup is removed");
   assert.equal(s.lines[4].character, "narrator", "a line with an unknown speaker goes to the narrator");
 assert.equal(s.lines[0].sound, "none", "the narrator does not laugh for someone else");
-  assert.deepEqual(s.characters.map((c) => `${c.name}/${c.role}`), ["Ammamma/narrator", "లక్ష్మి/girl", "అమ్మ/woman", "నాన్న/man"]);
+  assert.deepEqual(s.characters.map((c) => `${c.name}/${c.role}`), ["Ammamma/elder_woman", "లక్ష్మి/girl", "అమ్మ/woman", "నాన్న/man"]);
   assert.equal(new Set(s.characters.map((c) => c.voice)).size, 4, "everyone sounds different");
   assert.equal(s.characters[0].voice, "kavitha_te_narration");
 });
@@ -86,12 +87,31 @@ test("a story can be shared, answered, and deleted only by its owner", async () 
   assert.equal((await call("/api/stories?id=../../package")).status, 404);
 });
 
-test("translation keeps the acting and recasts the narrator", async () => {
-  const s = await (await post("/api/script", { memory: MEMORY, language: "te-IN" })).json();
-  const t = await (await post("/api/translate", { story: s, to: "en-IN" })).json();
-  assert.equal(t.language, "en-IN");
-  assert.equal(t.characters[0].voice, "chandrika_en_stories");
+test("another language keeps the acting, the facts and the family's own edits", async () => {
+  const s = await (await post("/api/script", { memory: MEMORY, language: "en-IN" })).json();
+  s.lines[3].text = "I was right here!"; delete s.lines[3].plain;
+  fake.seen.length = 0;
+  fake.state.badLine = 1;
+  const t = await (await post("/api/translate", { story: s, to: "te-IN" })).json();
+  fake.state.badLine = undefined;
+  assert.equal(t.language, "te-IN");
+  assert.equal(t.characters[0].voice, "kavitha_te_narration");
   assert.deepEqual(t.lines.map((l) => l.emotion), s.lines.map((l) => l.emotion));
+  const asked = fake.seen.find((r) => r.path === "/v2/chat/completions").body.messages[1].content;
+  assert.match(asked, /1\. .*The rain did not stop/, "written from the original scene");
+  assert.match(asked, /4\. .*I was right here/, "a line the family changed uses their words");
+  assert.match(t.lines[1].text, /^te-IN Father/, "a line that changed the meaning is replaced");
+  assert.ok(!t.lines[0].text.startsWith("te-IN"));
+});
+
+test("a grandfather and a grandmother do not get the same voice, and nobody shares one", () => {
+  for (const language of ["te-IN", "ta-IN", "pa-IN", "od-IN", "en-IN"]) {
+    const roles = ["man", "man", "woman", "woman", "boy"].map((role, i) => ({ id: `c${i}`, role }));
+    const cast = (role) => castVoices([...roles, { id: "narrator", role }], language).map((c) => c.voice);
+    assert.notEqual(cast("elder_woman").at(-1), cast("elder_man").at(-1));
+    assert.equal(new Set(cast("elder_man")).size, 6, language);
+    assert.ok([...cast("elder_man"), ...cast("elder_woman")].every((v) => ALL_VOICES.has(v)));
+  }
 });
 
 test("long recordings are cut at a pause, with nothing lost", () => {

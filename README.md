@@ -25,7 +25,7 @@ Works with Telugu, Hindi, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati,
 | Sarvam 105B | Writes the scene the way families speak in each language | [`lib/script.js`](lib/script.js) |
 | Sarvam Prism | Gives the probability that each line is faithful to the memory. Doubtful lines are marked, and invented narration is removed | [`lib/script.js`](lib/script.js) |
 | Bulbul and Sarvam's latest TTS model | Acts every line | [`api/speak.js`](api/speak.js), [`lib/voices.js`](lib/voices.js) |
-| Sarvam Translate | Moves a finished story into a relative's language | [`api/translate.js`](api/translate.js) |
+| Sarvam Translate | Works beside Sarvam 105B when a relative picks another language. Prism compares both with the original, line by line, and the faithful one is used | [`api/translate.js`](api/translate.js), [`lib/script.js`](lib/script.js) |
 
 ## Run it
 

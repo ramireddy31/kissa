@@ -24,8 +24,9 @@ export const POST = route("save", 6, async (request) => {
     id: newId(), ownerKey: newId(), createdAt: new Date().toISOString(),
     title: text(s.title, 120), setting: text(s.setting, 200), teller: text(s.teller, 60),
     language: s.language, checked: s.checked === true,
+    plain: { title: text(s.plain?.title, 120), setting: text(s.plain?.setting, 200) },
     characters: s.characters.map((c) => ({ id: text(c.id, 40), name: text(c.name, 60), role: text(c.role, 20), voice: text(c.voice, 60) })),
-    lines: s.lines.map((l) => ({ character: text(l.character, 40), text: text(l.text, 450), emotion: text(l.emotion, 20), sound: text(l.sound, 20), audio: l.audio })),
+    lines: s.lines.map((l) => ({ character: text(l.character, 40), text: text(l.text, 450), emotion: text(l.emotion, 20), sound: text(l.sound, 20), plain: text(l.plain, 450), audio: l.audio })),
     replies: [],
   };
   await writeStory(story);
