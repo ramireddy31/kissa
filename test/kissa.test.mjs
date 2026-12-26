@@ -227,3 +227,10 @@ test("short answers keep their question, so the memory makes sense", async () =>
   ]), "My father worked at the railway station. (When was it?) 1962 In the monsoon.");
   assert.equal(toMemory([{ role: "user", text: "I was." }, { role: "bot", text: "I see." }, { role: "user", text: "I was ten." }, { role: "user", text: "I was ten. We lived near the sea." }]), "I was ten. We lived near the sea.");
 });
+
+test("the stage shows only places the memory names", async () => {
+  const { tidy } = await import("../lib/script.js");
+  const line = (more) => ({ who: "N", speaker: "narrator", words: "Hello.", emotion: "neutral", sound: "none", ...more });
+  const { lines } = tidy({ title: "T", setting: "S", teller: "unknown", lines: [line({ place: "station", time: "night", weather: "rain" }), line({ place: "other", time: "unknown", weather: "unknown" }), line({ place: "<b>moon</b>" })] });
+  assert.deepEqual(lines.map((l) => [l.place, l.time, l.weather]), [["station", "night", "rain"], ["", "day", "clear"], ["", "day", "clear"]]);
+});

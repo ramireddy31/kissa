@@ -8,13 +8,13 @@ No memory ready? Press **Hear a finished story**. It plays in one tap, in all 11
 
 Many families have grandparents who tell their best stories in one language and grandchildren who live in another. Kissa turns a short spoken memory into an acted scene with a narrator, characters and feeling. The family appears as leather shadow puppets, inspired by *tholu bommalata*, the shadow theatre of Andhra Pradesh.
 
-![A Telugu story playing in Kissa: the daughter speaks while the other shadow puppets wait](docs/main-screen.jpg)
+![A Telugu story playing in Kissa: Ammamma tells of a rainy night at the station, with English subtitles](docs/main-screen.jpg)
 
 ## How it works
 
 1. **Tell.** Talk to Kissa, who asks a few gentle questions. Or record up to 3 minutes, use a voice note, photograph an old letter or diary page, or type.
 2. **Check.** Kissa writes a script and compares every line with the memory. Lines that may be invented are marked, so the family can fix them.
-3. **Perform.** Each character gets a voice, and each line its own emotion.
+3. **Perform.** Each character gets a voice, and each line its own emotion. Behind the puppets, the stage shows where the memory happened: a rainy station at night, a temple full of lamps, the sea at sunrise. Only what the memory says is painted.
 4. **Share.** Relatives open one private link, choose their language, and reply in their own voice. A grandchild can reply in Hindi, and Ammamma hears it in Telugu, still in the grandchild's voice.
 
 Works with Telugu, Hindi, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia and English.

@@ -39,7 +39,10 @@
       "emotion": "neutral",
       "sound": "none",
       "plain": "I was nine. My father worked at the railway station in Vizianagaram. One night the last train came late, in heavy rain, and he had not come home.",
-      "faithful": 0.9771977066993713
+      "faithful": 0.9771977066993713,
+      "place": "station",
+      "time": "night",
+      "weather": "rain"
     },
     {
       "character": "woman",
@@ -47,7 +50,10 @@
       "emotion": "angry",
       "sound": "none",
       "plain": "Stay inside! Don't you dare go out in this rain!",
-      "faithful": 0.6053325533866882
+      "faithful": 0.6053325533866882,
+      "place": "home",
+      "time": "night",
+      "weather": "rain"
     },
     {
       "character": "narrator",
@@ -55,7 +61,10 @@
       "emotion": "neutral",
       "sound": "none",
       "plain": "But I took the lantern and ran. I was so scared of the dark.",
-      "faithful": 0.974903404712677
+      "faithful": 0.974903404712677,
+      "place": "road",
+      "time": "night",
+      "weather": "rain"
     },
     {
       "character": "girl",
@@ -63,7 +72,10 @@
       "emotion": "fear",
       "sound": "none",
       "plain": "Father! Father!",
-      "faithful": 0.9515993595123291
+      "faithful": 0.9515993595123291,
+      "place": "road",
+      "time": "night",
+      "weather": "rain"
     },
     {
       "character": "narrator",
@@ -71,7 +83,10 @@
       "emotion": "neutral",
       "sound": "none",
       "plain": "Then I saw him, holding his umbrella over a small puppy, not over himself.",
-      "faithful": 0.97585129737854
+      "faithful": 0.97585129737854,
+      "place": "station",
+      "time": "night",
+      "weather": "rain"
     },
     {
       "character": "man",
@@ -79,7 +94,10 @@
       "emotion": "happy",
       "sound": "laugh",
       "plain": "Look at me! I am completely wet!",
-      "faithful": 0.7697110176086426
+      "faithful": 0.7697110176086426,
+      "place": "station",
+      "time": "night",
+      "weather": "rain"
     },
     {
       "character": "narrator",
@@ -87,7 +105,10 @@
       "emotion": "neutral",
       "sound": "none",
       "plain": "My mother scolded us both.",
-      "faithful": 0.9692592024803162
+      "faithful": 0.9692592024803162,
+      "place": "home",
+      "time": "night",
+      "weather": "rain"
     },
     {
       "character": "woman",
@@ -95,7 +116,10 @@
       "emotion": "angry",
       "sound": "none",
       "plain": "You took the lantern and ran in the dark! And you, standing in the rain for a puppy!",
-      "faithful": 0.6710185408592224
+      "faithful": 0.6710185408592224,
+      "place": "home",
+      "time": "night",
+      "weather": "rain"
     },
     {
       "character": "narrator",
@@ -103,7 +127,10 @@
       "emotion": "neutral",
       "sound": "none",
       "plain": "But she gave the puppy the first glass of milk. We called him Station.",
-      "faithful": 0.9803115129470825
+      "faithful": 0.9803115129470825,
+      "place": "home",
+      "time": "night",
+      "weather": "rain"
     }
   ],
   "checked": true,

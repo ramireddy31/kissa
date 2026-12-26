@@ -42,26 +42,36 @@
 
   <section class="panel" id="tell">
     <h2>Tell a memory</h2>
-    <p>One moment is enough: a wedding, a train journey, a first job, a festival at home. Up to 3 minutes, in any of 11 languages.</p>
+    <p>One moment is enough: a wedding, a train journey, a first job, a festival at home.</p>
+    <div class="ways" id="ways" role="group" aria-label="How do you want to tell it?">
+      <button data-way="talk" hidden><b>Talk to Kissa</b><span>She asks, you answer</span></button>
+      <button data-way="record"><b>Record</b><span>Or use a voice note</span></button>
+      <button data-way="letter"><b>Old letter</b><span>Take a photo of it</span></button>
+      <button data-way="type"><b>Type</b><span>Write it yourself</span></button>
+    </div>
+    <div class="way" id="way-record" hidden>
+    <p class="fine">Up to 3 minutes, in any of 11 languages.</p>
     <div class="record">
       <button id="record" class="main big">Start recording</button>
       <span id="timer" role="timer">0:00</span>
       <label class="file">Use a voice note<input type="file" id="upload" accept="audio/*"></label>
-      <button id="example" class="quiet">Try an example</button>
     </div>
-    <div id="interview" class="talk" hidden>
+    </div>
+    <div class="way" id="way-talk" hidden>
       <div class="record">
-        <button id="talk" class="main big">Talk to Kissa</button>
+        <button id="talk" class="main big">Start talking</button>
         <label class="inline">She speaks <select id="talkLanguage"></select></label>
         <span id="talkState" role="status"></span>
       </div>
-      <p class="fine">Not sure where to start? Kissa asks a few gentle questions, and you just answer. Wait until she has finished speaking.</p>
+      <p class="fine">Kissa asks a few gentle questions. Wait until she has finished speaking, then answer in your own words.</p>
       <ul id="talkLines" aria-live="polite"></ul>
     </div>
-    <div class="record letter">
+    <div class="record letter way" id="way-letter" hidden>
       <label class="file" id="letterButton"><span>Use an old letter or diary page</span><input type="file" id="letter" accept="image/*"></label>
       <label class="inline">It is written in <select id="letterLanguage"></select></label>
     </div>
+    <p class="fine" id="try">Just looking? <button id="example" class="quiet">Try an example</button></p>
+    <div id="told" hidden>
     <label for="memory">The memory, in their words</label>
     <textarea id="memory" rows="6" maxlength="6000" placeholder="Record above, or type here. You can fix any word before the next step."></textarea>
     <p id="heardNote" class="fine" hidden><span id="heardText"></span> <button id="exact" class="quiet"></button></p>
@@ -69,6 +79,7 @@
       <label>Who is telling it? <input id="teller" maxlength="60" placeholder="Ammamma, Dadaji, Nani..."></label>
       <label>Perform it in <select id="language"></select></label>
       <button id="write" class="main">Write the drama</button>
+    </div>
     </div>
     <p class="fine">Ask before you record someone. Recordings, photos and text are sent to Sarvam AI to make the story. The voices are AI-generated and do not copy the teller's voice.</p>
   </section>

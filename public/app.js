@@ -1,5 +1,6 @@
 import { split, startRecording, toSamples, toWav } from "./audio.js";
 import { showPuppets, spotlight } from "./puppets.js";
+import { showPlace } from "./scenery.js";
 
 const $ = (id) => document.getElementById(id);
 const NATIVE = { "te-IN": "తెలుగు", "hi-IN": "हिन्दी", "ta-IN": "தமிழ்", "kn-IN": "ಕನ್ನಡ", "ml-IN": "മലയാളം", "mr-IN": "मराठी", "bn-IN": "বাংলা", "gu-IN": "ગુજરાતી", "pa-IN": "ਪੰਜਾਬੀ", "od-IN": "ଓଡ଼ିଆ", "en-IN": "English" };
@@ -30,6 +31,17 @@ async function busy(button, label, work) {
 }
 
 /* 1. Tell */
+// Four ways to tell it. One is open at a time, and the memory appears once there is something to read.
+function openWay(way) {
+  for (const b of $("ways").children) b.setAttribute("aria-pressed", String(b.dataset.way === way));
+  for (const id of ["talk", "record", "letter"]) $(`way-${id}`).hidden = id !== way;
+  if (way === "type") { showTold(); $("memory").focus(); }
+}
+for (const b of $("ways").children) b.onclick = () => openWay(b.dataset.way);
+function showTold(scroll = false) {
+  $("told").hidden = false;
+  if (scroll) $("told").scrollIntoView({ behavior: "smooth", block: "start" });
+}
 let stopMemory = null;
 $("record").onclick = async () => {
   if (stopMemory) return stopMemory();
@@ -58,13 +70,13 @@ $("letter").onchange = (e) => {
       if (!page.done) continue;
       if (!page.text) throw new Error("Kissa found no words on this page. Try a brighter, straighter photo.");
       $("memory").value = [$("memory").value.trim(), page.text].filter(Boolean).join("\n").slice(0, 6000);
-      $("memory").focus();
+      showTold(true);
       return;
     }
     throw new Error("Reading this page is taking too long. Please try again.");
   }).finally(() => { $("letter").disabled = false; });
 };
-$("example").onclick = () => { $("memory").value = EXAMPLE; $("teller").value = "Ammamma"; $("memory").focus(); };
+$("example").onclick = () => { $("memory").value = EXAMPLE; $("teller").value = "Ammamma"; showTold(true); };
 
 // A smaller copy uploads quickly and leaves out hidden details such as the photo's location.
 async function toJpeg(photo) {
@@ -92,7 +104,7 @@ const listen = (blob) => busy($("record"), "Listening...", async () => {
   if (!text) throw new Error("Kissa could not hear any words. Try again, closer to the microphone.");
   $("memory").value = [$("memory").value.trim(), text].filter(Boolean).join(" ");
   heard = { tidy: text, exact: spoken.join(" ").trim(), showing: "tidy" };
-  noteHeard();
+  noteHeard(); showTold(true);
 });
 // Dictate leaves out pauses, repeats and corrected slips. The family can always go back to the exact words.
 let heard = null;
@@ -116,7 +128,7 @@ let stopTalk = null;
 $("talk").onclick = async () => {
   if (stopTalk) { $("talk").disabled = true; return stopTalk(); }
   stop(); say(); $("talkLines").replaceChildren(); $("talk").disabled = true; $("talkState").textContent = "Calling Kissa...";
-  const reset = () => { stopTalk = null; $("talk").disabled = false; $("talk").textContent = "Talk to Kissa"; $("talk").classList.remove("live"); $("talkState").textContent = ""; };
+  const reset = () => { stopTalk = null; $("talk").disabled = false; $("talk").textContent = "Start talking"; $("talk").classList.remove("live"); $("talkState").textContent = ""; };
   try {
     const { startInterview } = await import("./interview.js");
     stopTalk = await startInterview({
@@ -130,7 +142,7 @@ $("talk").onclick = async () => {
         reset();
         if (!memory) return say("Kissa did not hear an answer. Try again, closer to the microphone.");
         $("memory").value = [$("memory").value.trim(), memory].filter(Boolean).join(" ").slice(0, 6000);
-        $("language").value = $("talkLanguage").value; $("memory").scrollIntoView({ behavior: "smooth", block: "center" });
+        $("language").value = $("talkLanguage").value; showTold(true);
       },
     });
     $("talk").disabled = false; $("talk").textContent = "Finish"; $("talk").classList.add("live");
@@ -231,6 +243,7 @@ function play(index) {
   const floor = $("caption").offsetHeight;
   $("puppets").style.bottom = `${floor}px`; $("puppets").style.maxHeight = `calc(100% - ${floor + 8}px)`;
   spotlight($("puppets"), line.character, line.emotion);
+  showPlace($("cloth"), line, floor, $("puppets").querySelector(".on"));
   $("progress").value = index / story.lines.length;
   $("play").textContent = "Pause";
   player.src = `data:audio/mpeg;base64,${line.audio}`;
@@ -239,7 +252,7 @@ function play(index) {
 }
 function stop() {
   player.pause(); playing = null;
-  $("cloth").classList.remove("playing", "has-caption"); $("caption").hidden = true; $("puppets").removeAttribute("style");
+  $("cloth").classList.remove("playing", "has-caption"); $("caption").hidden = true; $("puppets").removeAttribute("style"); showPlace($("cloth"), null);
   spotlight($("puppets"), null); $("play").textContent = "Play"; $("progress").value = 0;
 }
 $("play").onclick = () => {
@@ -372,6 +385,6 @@ if (shared) {
   } catch (e) { say(e.message); $("tell").hidden = false; }
 } else {
   const health = await api("health", null, "GET").catch(() => null);
-  $("interview").hidden = !health?.interviewer;
+  $("ways").querySelector("[data-way=talk]").hidden = !health?.interviewer;
   if (health && !health.ready) say("Setup needed: add SARVAM_API_KEY to the .env file, or to the live site's settings.");
 }
