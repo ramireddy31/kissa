@@ -1,6 +1,7 @@
 import { split, startRecording, toSamples, toWav } from "./audio.js";
 import { showPuppets, spotlight } from "./puppets.js";
 import { showPlace } from "./scenery.js";
+import { learnPage, put, t, useLanguage } from "./i18n.js";
 
 const $ = (id) => document.getElementById(id);
 const NATIVE = { "te-IN": "తెలుగు", "hi-IN": "हिन्दी", "ta-IN": "தமிழ்", "kn-IN": "ಕನ್ನಡ", "ml-IN": "മലയാളം", "mr-IN": "मराठी", "bn-IN": "বাংলা", "gu-IN": "ગુજરાતી", "pa-IN": "ਪੰਜਾਬੀ", "od-IN": "ଓଡ଼ିଆ", "en-IN": "English" };
@@ -15,7 +16,7 @@ const player = new Audio();
 // Phones only allow sound that starts with a tap, so the tap starts a moment of silence and the story follows.
 const wakeSound = () => { if (player.src && !player.paused) return; player.onended = null; player.src = URL.createObjectURL(toWav(new Float32Array(160))); player.play().catch(() => {}); };
 
-const say = (text = "") => { $("notice").textContent = text; $("notice").hidden = !text; };
+const say = (text = "") => { put($("notice"), text); $("notice").hidden = !text; };
 async function api(path, body, method = "POST") {
   const form = body instanceof FormData;
   const res = await fetch(`/api/${path}`, { method, ...(body && { body: form ? body : JSON.stringify(body), headers: form ? {} : { "content-type": "application/json" } }) });
@@ -25,9 +26,9 @@ async function api(path, body, method = "POST") {
 }
 // Disables a button while its work runs, and shows any error in the header.
 async function busy(button, label, work) {
-  const before = button.textContent;
-  button.disabled = true; button.textContent = label; say();
-  try { return await work(); } catch (e) { say(e.message); scrollTo({ top: 0, behavior: "smooth" }); } finally { button.disabled = false; if (button.textContent === label) button.textContent = before; }
+  const before = button.dataset.en;
+  button.disabled = true; put(button, label); say();
+  try { return await work(); } catch (e) { say(e.message); scrollTo({ top: 0, behavior: "smooth" }); } finally { button.disabled = false; if (button.dataset.en === label) put(button, before); }
 }
 
 /* 1. Tell */
@@ -49,9 +50,9 @@ $("record").onclick = async () => {
     stopMemory = await startRecording({
       limit: 180,
       onTick: (s) => { $("timer").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; },
-      onDone: (blob) => { stopMemory = null; $("record").classList.remove("live"); $("record").textContent = "Record again"; listen(blob); },
+      onDone: (blob) => { stopMemory = null; $("record").classList.remove("live"); put($("record"), "Record again"); listen(blob); },
     });
-    $("record").textContent = "Stop recording"; $("record").classList.add("live"); say();
+    put($("record"), "Stop recording"); $("record").classList.add("live"); say();
   } catch { say("Kissa cannot use the microphone. Allow it in your browser, or type the memory."); }
 };
 $("upload").onchange = (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) listen(f); };
@@ -112,8 +113,8 @@ function noteHeard() {
   $("heardNote").hidden = !heard || heard.tidy === heard.exact || !$("memory").value.includes(heard[heard.showing]);
   if ($("heardNote").hidden) return;
   const tidy = heard.showing === "tidy";
-  $("heardText").textContent = tidy ? "Pauses, repeats and corrected slips were left out." : "These are the exact words that were spoken.";
-  $("exact").textContent = tidy ? "Use the exact words" : "Use the tidy version";
+  put($("heardText"), tidy ? "Pauses, repeats and corrected slips were left out." : "These are the exact words that were spoken.");
+  put($("exact"), tidy ? "Use the exact words" : "Use the tidy version");
 }
 $("exact").onclick = () => {
   const next = heard.showing === "tidy" ? "exact" : "tidy";
@@ -127,13 +128,13 @@ const SPOKEN = { "te-IN": "Telugu", "hi-IN": "Hindi", "ta-IN": "Tamil", "kn-IN":
 let stopTalk = null;
 $("talk").onclick = async () => {
   if (stopTalk) { $("talk").disabled = true; return stopTalk(); }
-  stop(); say(); $("talkLines").replaceChildren(); $("talk").disabled = true; $("talkState").textContent = "Calling Kissa...";
-  const reset = () => { stopTalk = null; $("talk").disabled = false; $("talk").textContent = "Start talking"; $("talk").classList.remove("live"); $("talkState").textContent = ""; };
+  stop(); say(); $("talkLines").replaceChildren(); $("talk").disabled = true; put($("talkState"), "Calling Kissa...");
+  const reset = () => { stopTalk = null; $("talk").disabled = false; put($("talk"), "Start talking"); $("talk").classList.remove("live"); put($("talkState")); };
   try {
     const { startInterview } = await import("./interview.js");
     stopTalk = await startInterview({
       language: SPOKEN[$("talkLanguage").value],
-      onState: (state) => { $("talkState").textContent = { listening: "Kissa is listening", speaking: "Kissa is speaking" }[String(state).toLowerCase()] ?? $("talkState").textContent; },
+      onState: (state) => { put($("talkState"), { listening: "Kissa is listening", speaking: "Kissa is speaking" }[String(state).toLowerCase()] ?? $("talkState").dataset.en); },
       onLine: (role, text) => {
         const li = document.createElement("li"); li.className = role === "user" ? "you" : "kissa"; li.textContent = text;
         $("talkLines").append(li); li.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -145,7 +146,7 @@ $("talk").onclick = async () => {
         $("language").value = $("talkLanguage").value; showTold(true);
       },
     });
-    $("talk").disabled = false; $("talk").textContent = "Finish"; $("talk").classList.add("live");
+    $("talk").disabled = false; put($("talk"), "Finish"); $("talk").classList.add("live");
   } catch { reset(); say("Kissa cannot talk right now. Allow the microphone and try again, or record the memory instead."); }
 };
 
@@ -161,24 +162,25 @@ $("write").onclick = () => busy($("write"), "Writing the drama...", async () => 
 });
 
 function listLines() {
-  const doubts = story.lines.filter((l) => l.check).length;
-  $("checkNote").textContent = !story.checked ? "We could not compare this script with the memory, so please read it carefully."
-    : doubts ? `${doubts} ${doubts === 1 ? "line" : "lines"} may not match the memory. Fix or keep ${doubts === 1 ? "it" : "them"}: you know what happened.`
-    : "Every line was compared with the memory, and nothing looked invented. Change any words you like.";
+  const count = story.lines.filter((l) => l.check).length;
+  put($("checkNote"), !story.checked ? "We could not compare this script with the memory, so please read it carefully."
+    : count === 1 ? "One line may not match the memory. Fix it or keep it: you know what happened."
+    : count ? "{count} lines may not match the memory. Fix them or keep them: you know what happened."
+    : "Every line was compared with the memory, and nothing looked invented. Change any words you like.", { count });
   $("lines").replaceChildren(...story.lines.map((line) => {
     const li = document.createElement("li");
     const who = document.createElement("b");
     const c = story.characters.find((x) => x.id === line.character);
-    who.textContent = c?.role === "narrator" ? c.name || "Narrator" : c?.name ?? "";
+    who.textContent = c?.role === "narrator" ? c.name || t("Narrator") : c?.name ?? "";
     const text = document.createElement("textarea");
-    text.rows = 2; text.maxLength = 440; text.value = line.text; text.lang = story.language; text.setAttribute("aria-label", `Line for ${who.textContent}`);
+    text.rows = 2; text.maxLength = 440; text.value = line.text; text.lang = story.language; text.setAttribute("aria-label", t("Line for {name}", { name: who.textContent }));
     text.oninput = () => { line.text = text.value; delete line.audio; delete line.plain; };
     const mood = document.createElement("select");
-    mood.setAttribute("aria-label", "Emotion");
-    mood.append(...EMOTIONS.map((e) => new Option(e, e, false, e === line.emotion)));
+    mood.setAttribute("aria-label", t("Emotion"));
+    mood.append(...EMOTIONS.map((e) => new Option(t(e), e, false, e === line.emotion)));
     mood.onchange = () => { line.emotion = mood.value; delete line.audio; };
     li.append(who, text, mood);
-    if (line.check) { const p = document.createElement("p"); p.className = "warn"; p.textContent = "This may not be in the memory. Please check it."; li.append(p); }
+    if (line.check) { const p = document.createElement("p"); p.className = "warn"; put(p, "This may not be in the memory. Please check it."); li.append(p); }
     return li;
   }));
 }
@@ -195,7 +197,7 @@ async function voiceAll(s, button) {
       const text = line.text, emotion = line.emotion;
       const out = await api("speak", { line: { text, emotion, sound: line.sound }, voice, language: s.language });
       if (line.text === text && line.emotion === emotion) { line.audio = out.audio; line.acted = out.acted; }
-      button.textContent = `Recording voices: ${++done} of ${todo.length}`;
+      put(button, "Recording voices: {done} of {total}", { done: ++done, total: todo.length });
     }
   };
   await Promise.all([work(), work(), work()]);
@@ -203,7 +205,7 @@ async function voiceAll(s, button) {
   s.lines = s.lines.filter((l) => l.text.trim());
 }
 $("perform").onclick = () => { stop(); wakeSound(); return busy($("perform"), "Recording voices...", async () => {
-  try { await voiceAll(story, $("perform")); } finally { $("perform").textContent = "Perform it"; }
+  try { await voiceAll(story, $("perform")); } finally { put($("perform"), "Perform it"); }
   versions = { [story.language]: story }; delete story.id;
   setStage(); $("player").hidden = false;
   scrollTo({ top: 0, behavior: "smooth" });
@@ -217,7 +219,7 @@ async function sample(language) {
   return { ...(await res.json()), sample: true };
 }
 $("sample").onclick = () => { wakeSound(); return busy($("sample"), "Opening the story...", async () => {
-  const opened = await sample("te-IN");
+  const opened = await sample($("ui").value === "en-IN" ? "te-IN" : $("ui").value);
   run++; story = opened; versions = { [story.language]: story };
   $("script").hidden = true; $("family").hidden = true;
   setStage(); $("player").hidden = false; play(0);
@@ -225,7 +227,7 @@ $("sample").onclick = () => { wakeSound(); return busy($("sample"), "Opening the
 $("own").onclick = () => { stop(); $("tell").scrollIntoView({ behavior: "smooth" }); $("record").focus({ preventScroll: true }); };
 
 function setStage() {
-  $("title").textContent = story.title; $("setting").textContent = story.setting;
+  for (const id of ["title", "setting"]) { delete $(id).dataset.en; $(id).textContent = story[id]; }
   $("title").lang = $("setting").lang = $("caption").lang = story.language;
   $("sample").hidden = true; $("share").hidden = Boolean(story.sample); $("own").hidden = !story.sample;
   showPuppets($("puppets"), story.characters);
@@ -245,20 +247,20 @@ function play(index) {
   spotlight($("puppets"), line.character, line.emotion);
   showPlace($("cloth"), line, floor, $("puppets").querySelector(".on"));
   $("progress").value = index / story.lines.length;
-  $("play").textContent = "Pause";
+  put($("play"), "Pause");
   player.src = `data:audio/mpeg;base64,${line.audio}`;
   player.onended = () => { const at = playing; setTimeout(() => { if (playing === at) play(index + 1); }, 350); };
-  player.play().catch(() => { $("play").textContent = "Play"; });
+  player.play().catch(() => { put($("play"), "Play"); });
 }
 function stop() {
   player.pause(); playing = null;
   $("cloth").classList.remove("playing", "has-caption"); $("caption").hidden = true; $("puppets").removeAttribute("style"); showPlace($("cloth"), null);
-  spotlight($("puppets"), null); $("play").textContent = "Play"; $("progress").value = 0;
+  spotlight($("puppets"), null); put($("play"), "Play"); $("progress").value = 0;
 }
 $("play").onclick = () => {
   if (!playing) return play(0);
   if (player.ended) return;
-  if (player.paused) { player.play(); $("play").textContent = "Pause"; } else { player.pause(); $("play").textContent = "Play"; }
+  if (player.paused) { player.play(); put($("play"), "Pause"); } else { player.pause(); put($("play"), "Play"); }
 };
 
 $("hearIn").onchange = async () => {
@@ -275,7 +277,7 @@ $("hearIn").onchange = async () => {
     await voiceAll(next, $("play"));
     versions[to] = next; story = next; setStage();
   });
-  $("play").textContent = "Play"; $("hearIn").value = story.language;
+  put($("play"), "Play"); $("hearIn").value = story.language;
   if (story.sample && story.language === to) play(0);
 };
 
@@ -299,14 +301,14 @@ $("share").onclick = () => busy($("share"), "Saving...", async () => {
   }
   $("link").value = `${location.origin}/s/${story.id}`; $("shareBox").showModal();
 });
-$("copy").onclick = async () => { $("link").select(); await navigator.clipboard?.writeText($("link").value); $("copy").textContent = "Copied"; };
-$("closeShare").onclick = () => { $("shareBox").close(); $("copy").textContent = "Copy link"; };
+$("copy").onclick = async () => { $("link").select(); await navigator.clipboard?.writeText($("link").value); put($("copy"), "Copied"); };
+$("closeShare").onclick = () => { $("shareBox").close(); put($("copy"), "Copy link"); };
 
 function addReply(r) {
   const li = document.createElement("li");
-  const who = document.createElement("b"); who.textContent = r.from || "Family";
+  const who = document.createElement("b"); who.textContent = r.from || t("Family");
   const words = document.createElement("p"); words.textContent = r.transcript;
-  const listen = document.createElement("button"); listen.className = "quiet"; listen.textContent = "Listen"; listen.setAttribute("aria-label", `Listen to ${who.textContent}'s reply`);
+  const listen = document.createElement("button"); listen.className = "quiet"; put(listen, "Listen"); listen.setAttribute("aria-label", t("Listen to {name}'s reply", { name: who.textContent }));
   const id = story.id;
   listen.onclick = () => busy(listen, "Opening...", async () => {
     const sound = await api(`replies?story=${id}&id=${r.id}`, null, "GET");
@@ -320,10 +322,10 @@ function addReply(r) {
 // Hear a reply in another language, still in the sender's voice. Only offered when the sender agreed.
 function dubControl(r, id, name) {
   const box = document.createElement("div"); box.className = "dub";
-  const label = document.createElement("label"); label.className = "inline"; label.textContent = "Hear it in ";
-  const pick = document.createElement("select"); pick.setAttribute("aria-label", `Language for ${name}'s reply`);
+  const label = document.createElement("label"); label.className = "inline"; label.textContent = `${t("Hear it in")} `;
+  const pick = document.createElement("select"); pick.setAttribute("aria-label", t("Language for {name}'s reply", { name }));
   pick.append(...Object.entries(NATIVE).filter(([code]) => code !== r.language).map(([code, title]) => new Option(title, code, false, code === story.language)));
-  const go = document.createElement("button"); go.textContent = "Translate";
+  const go = document.createElement("button"); put(go, "Translate");
   go.onclick = () => busy(go, "Translating the voice...", async () => {
     const to = pick.value;
     await api("dub", { story: id, id: r.id, to });
@@ -331,7 +333,7 @@ function dubControl(r, id, name) {
       const out = await api(`dub?story=${id}&id=${r.id}&to=${to}`, null, "GET");
       if (out.done) {
         const audio = document.createElement("audio"); audio.controls = true; audio.src = `data:audio/wav;base64,${out.audio}`;
-        const title = document.createElement("p"); title.textContent = `${NATIVE[to]}, in ${name}'s own voice (made by AI)`;
+        const title = document.createElement("p"); title.textContent = t("{language}, in {name}'s own voice (made by AI)", { language: NATIVE[to], name });
         box.append(title, audio); audio.play().catch(() => {}); return;
       }
       await new Promise((ok) => setTimeout(ok, 4000));
@@ -352,9 +354,9 @@ $("reply").onclick = async () => {
   try {
     stopReply = await startRecording({
       limit: 28,
-      onTick: (s) => { $("reply").textContent = `Stop and send (${s}s)`; },
+      onTick: (s) => { put($("reply"), "Stop and send ({seconds}s)", { seconds: s }); },
       onDone: (blob) => {
-        stopReply = null; $("reply").classList.remove("live"); $("reply").textContent = "Record a reply";
+        stopReply = null; $("reply").classList.remove("live"); put($("reply"), "Record a reply");
         busy($("reply"), "Sending...", async () => {
           const form = new FormData();
           form.append("id", id); form.append("from", $("replyFrom").value); form.append("dub", $("replyDub").checked ? "yes" : "no");
@@ -367,12 +369,24 @@ $("reply").onclick = async () => {
   } catch { say("Kissa cannot use the microphone. Allow it in your browser and try again."); }
 };
 $("remove").onclick = async () => {
-  if (!confirm("Delete this story and all its replies for everyone? You cannot undo this.")) return;
+  if (!confirm(t("Delete this story and all its replies for everyone? You cannot undo this."))) return;
   await busy($("remove"), "Deleting...", async () => { await api("stories", { id: story.id, ownerKey: keys()[story.id] }, "DELETE"); location.href = "/"; });
 };
 
 /* Start */
-for (const id of ["language", "hearIn", "letterLanguage", "talkLanguage"]) $(id).append(...Object.entries(NATIVE).map(([code, name]) => new Option(name, code)));
+for (const id of ["language", "hearIn", "letterLanguage", "talkLanguage", "ui"]) $(id).append(...Object.entries(NATIVE).map(([code, name]) => new Option(name, code)));
+// The page speaks the visitor's language: the one they chose before, or the one their phone uses.
+learnPage();
+async function pageIn(code) {
+  $("ui").value = code;
+  if (code !== "en-IN") for (const id of ["language", "letterLanguage", "talkLanguage"]) $(id).value = code;
+  await useLanguage(code);
+}
+$("ui").onchange = () => { localStorage.setItem("kissa-language", $("ui").value); pageIn($("ui").value); };
+{
+  const asked = [localStorage.getItem("kissa-language"), ...navigator.languages.map((l) => (l.startsWith("or") ? "od-IN" : `${l.slice(0, 2)}-IN`))].find((l) => NATIVE[l]);
+  await pageIn(asked ?? "en-IN");
+}
 showPuppets($("puppets"), [{ id: "a", role: "elder_woman" }, { id: "b", role: "elder_man" }, { id: "c", role: "girl" }, { id: "d", role: "boy" }]);
 const shared = location.pathname.match(/^\/s\/([\w-]+)$/)?.[1];
 if (shared) {

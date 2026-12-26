@@ -79,6 +79,9 @@ footer{color:var(--glow);padding:24px max(4vw,16px)}
 #talkLines{list-style:none;margin:0;padding:0;max-width:68ch}
 #talkLines li{margin:8px 0;padding:9px 14px;border-radius:8px;background:#fff;width:fit-content;max-width:90%}
 #talkLines .you{margin-left:auto;background:#dcefe9}
+#ui{width:auto;min-height:44px;margin-left:auto;background:transparent;color:var(--glow);border-color:#8a4a5c}
+#ui option{color:var(--ink)}
+header{flex-wrap:wrap}#notice{order:3}
 .ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px auto}
 .ways button{flex-direction:column;align-items:flex-start;gap:2px;padding:16px 18px;text-align:left}
 .ways b{font:700 22px/1.2 var(--display)}.ways span{font-weight:400;font-size:16px;color:var(--ink)}
@@ -100,3 +103,13 @@ footer{color:var(--glow);padding:24px max(4vw,16px)}
   .player button{flex:1 1 140px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Some languages need more room than English. The first screen grows with its words, so nothing is covered. */
+.cloth:has(#sample:not([hidden])){height:auto;min-height:clamp(440px,64vh,620px);display:flex;flex-direction:column;justify-content:space-between}
+.cloth:has(#sample:not([hidden])) .puppets,.words:has(#sample:not([hidden]))~.puppets{position:relative;inset:auto;height:clamp(180px,32vh,300px);margin-top:18px}
+html:not([lang=en]) h1{font-size:clamp(25px,3.9vw,44px);line-height:1.28}
+html:not([lang=en]) :is(h2,.ways b){line-height:1.35}
+html:not([lang=en]) .ways b{font-size:19px}
+button,.file,label,.ways b,.ways span,h1,h2{max-width:100%;overflow-wrap:anywhere}
+.record,.row,.player,.inline{max-width:100%}.inline{flex-wrap:wrap}
+@media(max-width:640px){.cloth:has(#sample:not([hidden])) .puppets,.words:has(#sample:not([hidden]))~.puppets{height:196px}}

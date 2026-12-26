@@ -234,3 +234,15 @@ test("the stage shows only places the memory names", async () => {
   const { lines } = tidy({ title: "T", setting: "S", teller: "unknown", lines: [line({ place: "station", time: "night", weather: "rain" }), line({ place: "other", time: "unknown", weather: "unknown" }), line({ place: "<b>moon</b>" })] });
   assert.deepEqual(lines.map((l) => [l.place, l.time, l.weather]), [["station", "night", "rain"], ["", "day", "clear"], ["", "day", "clear"]]);
 });
+
+test("the page has every one of its words in every language", async () => {
+  const { allWords, good } = await import("../scripts/make-words.mjs");
+  const { LANGUAGES } = await import("../lib/languages.js");
+  const { readFileSync } = await import("node:fs");
+  const all = allWords();
+  assert.ok(all.length > 100 && all.includes("Start talking") && all.includes("Stop and send ({seconds}s)"));
+  for (const language of Object.keys(LANGUAGES).filter((l) => l !== "en-IN")) {
+    const words = JSON.parse(readFileSync(new URL(`../public/i18n/${language}.json`, import.meta.url), "utf8"));
+    assert.deepEqual(all.filter((e) => !good(e, words[e], language)), [], language);
+  }
+});

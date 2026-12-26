@@ -17,7 +17,7 @@ Many families have grandparents who tell their best stories in one language and 
 3. **Perform.** Each character gets a voice, and each line its own emotion. Behind the puppets, the stage shows where the memory happened: a rainy station at night, a temple full of lamps, the sea at sunrise. Only what the memory says is painted.
 4. **Share.** Relatives open one private link, choose their language, and reply in their own voice. A grandchild can reply in Hindi, and Ammamma hears it in Telugu, still in the grandchild's voice.
 
-Works with Telugu, Hindi, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia and English.
+Works with Telugu, Hindi, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia and English. The page itself is in all 11 too, so a grandparent never has to read English. Sarvam 105B wrote those words, a second model proofread them, and a test makes sure none is missing.
 
 ## Sarvam at the heart
 
@@ -51,6 +51,7 @@ To look around without a key, run `node test/demo.mjs` and open http://localhost
 npm install             # only for the live-site tests
 npm test                # the tests need no key
 npm run voice-lab       # compare voices and emotions by ear
+node scripts/make-words.mjs    # write the page in 10 languages again (uses credits)
 node scripts/make-sample.mjs   # record the finished story again (uses credits)
 ```
 
