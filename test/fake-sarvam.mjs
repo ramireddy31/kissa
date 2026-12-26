@@ -13,6 +13,12 @@ export async function startFake() {
     const send = (status, data) => res.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(data));
     if (state.busyOnce) { state.busyOnce = false; return send(429, { error: "busy" }); }
     if (req.url === "/speech-to-text") return send(200, { transcript: "నాన్న రైల్వే స్టేషన్ లో పని చేసేవారు", language_code: "te-IN" });
+    if (req.url === "/dubbing/jobs") return send(200, { data: { job_id: "dub-1", upload_url: `http://${req.headers.host}/upload` } });
+    if (req.url === "/upload") return send(201, {});
+    if (req.url === "/dubbing/jobs/dub-1/start") { state.dubPolls = 0; return send(200, { status: "success" }); }
+    if (req.url === "/dubbing/jobs/dub-1/export-status") return send(200, { data: { exports: state.dubPolls++ ? [{ status: "completed", export_type: "audio", download_url: `http://${req.headers.host}/dubbed.wav` }] : [] } });
+    if (req.url === "/dubbing/jobs/dub-1/live-status") return send(200, { data: { status: state.dubFails ? "failed" : "in_progress" } });
+    if (req.url === "/dubbed.wav") return res.writeHead(200).end(state.dubWav);
     if (req.url === "/v2/dictate") return state.noDictate ? send(500, { error: "down" }) : send(200, { text: "అప్పుడు నాకు తొమ్మిదేళ్ళు.", transcript: "అప్పుడు నాకు ఎనిమిది కాదు కాదు తొమ్మిదేళ్ళు.", language_code: "or-IN", degraded: null });
     if (req.url === "/doc-ai/v1/job/parse") { state.polls = 0; return send(201, { job_id: "job-12345678", status: "pending", run_id: "r" }); }
     if (req.url === "/doc-ai/v1/job/job-12345678/status") return send(200, { job_id: "job-12345678", status: state.letter ?? (state.polls++ ? "completed" : "running") });

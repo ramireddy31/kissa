@@ -178,3 +178,28 @@ test("a spoken memory is tidied, and its exact words are kept", async () => {
     assert.deepEqual(fake.seen.map((r) => r.path), ["/v2/dictate", "/v2/dictate", "/speech-to-text"]);
   } finally { fake.state.noDictate = false; }
 });
+
+test("a reply is dubbed only when its sender agreed, and only once", async () => {
+  // A second of a stereo tone at 48,000 samples a second, as the Dubbing API returns it.
+  const big = Buffer.alloc(44 + 48000 * 4); Buffer.from(await toWav(new Float32Array(0), 48000).arrayBuffer()).copy(big); big.writeUInt16LE(2, 22); big.writeUInt32LE(48000 * 4, 40);
+  for (let i = 0; i < 48000; i++) for (const c of [0, 2]) big.writeInt16LE(Math.round(Math.sin(i / 20) * 8000), 44 + i * 4 + c);
+  fake.state.dubWav = big;
+  const line = { character: "n", text: "hi", emotion: "neutral", sound: "none", audio: "QUJD" };
+  const { id, ownerKey } = await (await post("/api/stories", { title: "T", language: "te-IN", characters: [{ id: "n", name: "N", role: "narrator" }], lines: [line] })).json();
+  const reply = async (dub) => { const f = new FormData(); f.append("id", id); f.append("from", "Ravi"); f.append("dub", dub); f.append("audio", toWav(new Float32Array(16000)), "r.wav"); return (await post("/api/replies", f)).json(); };
+  const [no, yes] = [await reply("no"), await reply("yes")];
+  assert.equal((await post("/api/dub", { story: id, id: no.id, to: "te-IN" })).status, 400);
+  const ask = { story: id, id: yes.id, to: "od-IN" }, status = async () => (await call(`/api/dub?story=${id}&id=${yes.id}&to=od-IN`)).json();
+  assert.equal((await status()).error, "This translation was not started.");
+  assert.equal((await post("/api/dub", ask)).status, 200);
+  assert.equal((await post("/api/dub", ask)).status, 200);
+  const jobs = fake.seen.filter((r) => r.path === "/dubbing/jobs");
+  assert.equal(jobs.length, 1, "asking twice does not pay twice");
+  assert.deepEqual(jobs[0].body.target_langs, ["or-IN"]);
+  assert.deepEqual(await status(), { done: false });
+  const out = await status(), wav = Buffer.from(out.audio, "base64");
+  assert.deepEqual([wav.readUInt16LE(22), wav.readUInt32LE(24), wav.length], [1, 16000, 44 + 32000], "the sound is made small");
+  assert.ok(Math.max(...new Int16Array(wav.buffer.slice(wav.byteOffset + 44, wav.byteOffset + wav.length))) > 7000);
+  await post("/api/stories", { id, ownerKey }, "DELETE");
+  assert.equal((await status()).error, "This translation was not started.", "deleting the story deletes its dubs");
+});

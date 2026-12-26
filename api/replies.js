@@ -26,7 +26,7 @@ export const POST = route("reply", 6, async (request) => {
   need((await keys(`replies/${story}`)).length < 30, "This story already has 30 replies.");
   // The voice matters more than its words, so a reply is kept even when it cannot be written down.
   const words = await spend(request, COST.hearing, { finishing: true }).then(() => transcribe(audio)).catch(() => ({ transcript: "" }));
-  const reply = { id: newId(), from, transcript: words.transcript, createdAt: new Date().toISOString() };
+  const reply = { id: newId(), from, transcript: words.transcript, language: words.language ?? null, dub: form.get("dub") === "yes", createdAt: new Date().toISOString() };
   await write(`sounds/${story}/${reply.id}`, { audio: Buffer.from(await audio.arrayBuffer()).toString("base64") });
   await write(`replies/${story}/${reply.id}`, reply);
   if (await exists(story)) return reply;

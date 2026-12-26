@@ -42,7 +42,7 @@ export const DELETE = route("delete", 10, async (request) => {
   const a = Buffer.from(String(ownerKey ?? "")), b = Buffer.from(story.ownerKey);
   if (a.length !== b.length || !timingSafeEqual(a, b)) throw new AppError(403, "Only the person who made this story can delete it.");
   await remove(`stories/${id}`); // First, so no new reply can be added.
-  const replies = [...(await keys(`replies/${id}`)), ...(await keys(`sounds/${id}`))];
+  const replies = [...(await keys(`replies/${id}`)), ...(await keys(`sounds/${id}`)), ...(await keys(`dubs/${id}`))];
   await Promise.all(replies.map(remove));
   return { deleted: true };
 });

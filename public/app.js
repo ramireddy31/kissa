@@ -273,7 +273,33 @@ function addReply(r) {
     const audio = document.createElement("audio"); audio.controls = true; audio.src = `data:audio/wav;base64,${sound.audio}`;
     listen.replaceWith(audio); audio.play().catch(() => {}); audio.focus();
   });
-  li.append(who, words, listen); $("replies").append(li);
+  li.append(who, words, listen);
+  if (r.dub) li.append(dubControl(r, id, who.textContent));
+  $("replies").append(li);
+}
+// Hear a reply in another language, still in the sender's voice. Only offered when the sender agreed.
+function dubControl(r, id, name) {
+  const box = document.createElement("div"); box.className = "dub";
+  const label = document.createElement("label"); label.className = "inline"; label.textContent = "Hear it in ";
+  const pick = document.createElement("select"); pick.setAttribute("aria-label", `Language for ${name}'s reply`);
+  pick.append(...Object.entries(NATIVE).filter(([code]) => code !== r.language).map(([code, title]) => new Option(title, code, false, code === story.language)));
+  const go = document.createElement("button"); go.textContent = "Translate";
+  go.onclick = () => busy(go, "Translating the voice...", async () => {
+    const to = pick.value;
+    await api("dub", { story: id, id: r.id, to });
+    for (let i = 0; i < 75; i++) {
+      const out = await api(`dub?story=${id}&id=${r.id}&to=${to}`, null, "GET");
+      if (out.done) {
+        const audio = document.createElement("audio"); audio.controls = true; audio.src = `data:audio/wav;base64,${out.audio}`;
+        const title = document.createElement("p"); title.textContent = `${NATIVE[to]}, in ${name}'s own voice (made by AI)`;
+        box.append(title, audio); audio.play().catch(() => {}); return;
+      }
+      await new Promise((ok) => setTimeout(ok, 4000));
+    }
+    throw new Error("This is taking longer than usual. Please press Translate again in a few minutes.");
+  });
+  label.append(pick); box.append(label, go);
+  return box;
 }
 function showFamily() {
   $("family").hidden = false; $("replies").replaceChildren(); story.replies.forEach(addReply);
@@ -291,7 +317,7 @@ $("reply").onclick = async () => {
         stopReply = null; $("reply").classList.remove("live"); $("reply").textContent = "Record a reply";
         busy($("reply"), "Sending...", async () => {
           const form = new FormData();
-          form.append("id", id); form.append("from", $("replyFrom").value);
+          form.append("id", id); form.append("from", $("replyFrom").value); form.append("dub", $("replyDub").checked ? "yes" : "no");
           form.append("audio", toWav((await toSamples(blob)).subarray(0, 16000 * 29)), "reply.wav");
           addReply(await api("replies", form));
         });
