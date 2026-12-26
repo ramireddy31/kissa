@@ -74,8 +74,11 @@ audio{width:100%;max-width:460px;display:block;margin-top:6px}
 dialog{border:0;border-top:10px solid var(--green);border-radius:6px;background:var(--paper);color:var(--ink);padding:28px;width:min(480px,92vw)}
 dialog::backdrop{background:#1a0510cc}
 footer{color:var(--glow);padding:24px max(4vw,16px)}
+.words:has(#sample:not([hidden]))~.puppets{height:50%}
+.caption small{display:block;margin-top:4px;font-size:.68em;opacity:.85}
+.caption small:empty{display:none}
 @media(max-width:640px){
-  .cloth{height:480px}.puppets{height:48%;gap:0}.puppet{flex:0 0 112px;margin-inline:-13px}
+  .cloth{height:500px}.puppets{height:48%;gap:0}.words:has(#sample:not([hidden]))~.puppets{height:36%}.puppet{flex:0 0 112px;margin-inline:-13px}
   #lines li{grid-template-columns:minmax(0,1fr) 130px}#lines textarea,#lines .warn{grid-column:1/-1}
   .player button{flex:1 1 140px}
 }

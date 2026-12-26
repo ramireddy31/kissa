@@ -4,7 +4,7 @@
 
 **[Try Kissa live](https://kissa-family.netlify.app)** · **[Watch the 80-second demo](https://x.com/KurraRamireddy/status/2136426039232668031)**
 
-No memory ready? Press **Try an example** on the live site.
+No memory ready? Press **Hear a finished story**. It plays in one tap, in all 11 languages, with English subtitles.
 
 Many families have grandparents who tell their best stories in one language and grandchildren who live in another. Kissa turns a short spoken memory into an acted scene with a narrator, characters and feeling. The family appears as leather shadow puppets, inspired by *tholu bommalata*, the shadow theatre of Andhra Pradesh.
 
@@ -48,6 +48,7 @@ To look around without a key, run `node test/demo.mjs` and open http://localhost
 npm install             # only for the live-site tests
 npm test                # the tests need no key
 npm run voice-lab       # compare voices and emotions by ear
+node scripts/make-sample.mjs   # record the finished story again (uses credits)
 ```
 
 ## Put it online

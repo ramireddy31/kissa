@@ -1,0 +1,111 @@
+{
+  "title": "స్టేషన్",
+  "setting": "మా ఇల్లు మరియు విజయనగరం రైల్వే స్టేషన్, వర్షపు రాత్రి",
+  "language": "te-IN",
+  "plain": {
+    "title": "Station",
+    "setting": "Our home and the railway station in Vizianagaram, on a rainy night"
+  },
+  "characters": [
+    {
+      "id": "narrator",
+      "name": "Ammamma",
+      "role": "elder_woman",
+      "voice": "kavitha_te_narration"
+    },
+    {
+      "id": "woman",
+      "name": "అమ్మ",
+      "role": "woman",
+      "voice": "pooja_te_conversation"
+    },
+    {
+      "id": "girl",
+      "name": "పాప",
+      "role": "girl",
+      "voice": "chhavi_hi_kids"
+    },
+    {
+      "id": "man",
+      "name": "నాన్న",
+      "role": "man",
+      "voice": "tarun_te_narration"
+    }
+  ],
+  "lines": [
+    {
+      "character": "narrator",
+      "text": "నాకు అప్పుడు తొమ్మిదేళ్లు. మా నాన్న విజయనగరం రైల్వే స్టేషన్లో పని చేసేవారు. ఒక రాత్రి చివరి రైలు భారీ వర్షంలో ఆలస్యంగా వచ్చింది, ఆయన ఇంటికి రాలేదు.",
+      "emotion": "neutral",
+      "sound": "none",
+      "plain": "I was nine. My father worked at the railway station in Vizianagaram. One night the last train came late, in heavy rain, and he had not come home.",
+      "faithful": 0.9771977066993713
+    },
+    {
+      "character": "woman",
+      "text": "ఇంట్లోనే ఉండు! ఈ వర్షంలో బయటకు వెళ్లే సాహసం చేయకు!",
+      "emotion": "angry",
+      "sound": "none",
+      "plain": "Stay inside! Don't you dare go out in this rain!",
+      "faithful": 0.6053325533866882
+    },
+    {
+      "character": "narrator",
+      "text": "కానీ నేను లాంతరు తీసుకుని పరిగెత్తాను. నాకు చీకటి అంటే చాలా భయం.",
+      "emotion": "neutral",
+      "sound": "none",
+      "plain": "But I took the lantern and ran. I was so scared of the dark.",
+      "faithful": 0.974903404712677
+    },
+    {
+      "character": "girl",
+      "text": "నాన్నా! నాన్నా!",
+      "emotion": "fear",
+      "sound": "none",
+      "plain": "Father! Father!",
+      "faithful": 0.9515993595123291
+    },
+    {
+      "character": "narrator",
+      "text": "అప్పుడు నేను ఆయనను చూశాను, తన గొడుగును తన మీద కాకుండా ఒక చిన్న కుక్కపిల్ల మీద పట్టుకుని ఉన్నారు.",
+      "emotion": "neutral",
+      "sound": "none",
+      "plain": "Then I saw him, holding his umbrella over a small puppy, not over himself.",
+      "faithful": 0.97585129737854
+    },
+    {
+      "character": "man",
+      "text": "నన్ను చూడు! నేను పూర్తిగా తడిసిపోయాను!",
+      "emotion": "happy",
+      "sound": "laugh",
+      "plain": "Look at me! I am completely wet!",
+      "faithful": 0.7697110176086426
+    },
+    {
+      "character": "narrator",
+      "text": "మా అమ్మ మా ఇద్దరినీ తిట్టింది.",
+      "emotion": "neutral",
+      "sound": "none",
+      "plain": "My mother scolded us both.",
+      "faithful": 0.9692592024803162
+    },
+    {
+      "character": "woman",
+      "text": "నువ్వు లాంతరు తీసుకుని చీకట్లో పరిగెత్తావు! ఇక నువ్వు, ఒక కుక్కపిల్ల కోసం వర్షంలో నిలబడ్డావు!",
+      "emotion": "angry",
+      "sound": "none",
+      "plain": "You took the lantern and ran in the dark! And you, standing in the rain for a puppy!",
+      "faithful": 0.6710185408592224
+    },
+    {
+      "character": "narrator",
+      "text": "కానీ ఆమె ఆ కుక్కపిల్లకు మొదటి గ్లాసు పాలు ఇచ్చింది. మేము దానికి స్టేషన్ అని పేరు పెట్టాము.",
+      "emotion": "neutral",
+      "sound": "none",
+      "plain": "But she gave the puppy the first glass of milk. We called him Station.",
+      "faithful": 0.9803115129470825
+    }
+  ],
+  "checked": true,
+  "teller": "Ammamma"
+}

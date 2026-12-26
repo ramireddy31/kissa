@@ -11,6 +11,8 @@ let versions = {};     // the same story by language
 let playing = null;    // { index } while the story plays
 let run = 0;           // increases when an older job should stop
 const player = new Audio();
+// Phones only allow sound that starts with a tap, so the tap starts a moment of silence and the story follows.
+const wakeSound = () => { if (player.src && !player.paused) return; player.onended = null; player.src = URL.createObjectURL(toWav(new Float32Array(160))); player.play().catch(() => {}); };
 
 const say = (text = "") => { $("notice").textContent = text; $("notice").hidden = !text; };
 async function api(path, body, method = "POST") {
@@ -143,17 +145,32 @@ async function voiceAll(s, button) {
   if (mine !== run) throw new Error("Stopped, because the story changed.");
   s.lines = s.lines.filter((l) => l.text.trim());
 }
-$("perform").onclick = () => busy($("perform"), "Recording voices...", async () => {
+$("perform").onclick = () => { stop(); wakeSound(); return busy($("perform"), "Recording voices...", async () => {
   try { await voiceAll(story, $("perform")); } finally { $("perform").textContent = "Perform it"; }
   versions = { [story.language]: story }; delete story.id;
   setStage(); $("player").hidden = false;
   scrollTo({ top: 0, behavior: "smooth" });
   play(0);
-});
+}); };
+
+/* A finished story, ready in every language. It plays in one tap and uses no credits. */
+async function sample(language) {
+  const res = await fetch(`/sample/${language}.json`).catch(() => null);
+  if (!res?.ok) throw new Error("This story could not be opened. Please try again.");
+  return { ...(await res.json()), sample: true };
+}
+$("sample").onclick = () => { wakeSound(); return busy($("sample"), "Opening the story...", async () => {
+  const opened = await sample("te-IN");
+  run++; story = opened; versions = { [story.language]: story };
+  $("script").hidden = true; $("family").hidden = true;
+  setStage(); $("player").hidden = false; play(0);
+}); };
+$("own").onclick = () => { stop(); $("tell").scrollIntoView({ behavior: "smooth" }); $("record").focus({ preventScroll: true }); };
 
 function setStage() {
   $("title").textContent = story.title; $("setting").textContent = story.setting;
   $("title").lang = $("setting").lang = $("caption").lang = story.language;
+  $("sample").hidden = true; $("share").hidden = Boolean(story.sample); $("own").hidden = !story.sample;
   showPuppets($("puppets"), story.characters);
   $("hearIn").value = story.language; $("progress").value = 0;
 }
@@ -163,7 +180,11 @@ function play(index) {
   const line = story.lines[index];
   playing = { index };
   $("cloth").classList.add("playing", "has-caption");
-  $("caption").hidden = false; $("caption").textContent = line.text;
+  $("caption").hidden = false; $("captionText").textContent = line.text;
+  $("captionPlain").textContent = story.language === "en-IN" ? "" : line.plain ?? "";
+  // The puppets stand on top of the caption, however long it is.
+  const floor = $("caption").offsetHeight;
+  $("puppets").style.bottom = `${floor}px`; $("puppets").style.maxHeight = `calc(100% - ${floor + 8}px)`;
   spotlight($("puppets"), line.character, line.emotion);
   $("progress").value = index / story.lines.length;
   $("play").textContent = "Pause";
@@ -173,7 +194,7 @@ function play(index) {
 }
 function stop() {
   player.pause(); playing = null;
-  $("cloth").classList.remove("playing", "has-caption"); $("caption").hidden = true;
+  $("cloth").classList.remove("playing", "has-caption"); $("caption").hidden = true; $("puppets").removeAttribute("style");
   spotlight($("puppets"), null); $("play").textContent = "Play"; $("progress").value = 0;
 }
 $("play").onclick = () => {
@@ -186,8 +207,10 @@ $("hearIn").onchange = async () => {
   const to = $("hearIn").value;
   const from = story;
   stop();
-  if (versions[to]) { story = versions[to]; return setStage(); }
-  await busy($("play"), "Translating...", async () => {
+  if (versions[to]) { story = versions[to]; setStage(); if (story.sample) play(0); return; }
+  wakeSound();
+  await busy($("play"), from.sample ? "Opening..." : "Translating...", async () => {
+    if (from.sample) { story = versions[to] = await sample(to); setStage(); return; }
     const { title, setting, language, characters, lines, checked, plain } = from;
     const t = await api("translate", { to, story: { title, setting, language, checked, plain, characters, lines: lines.map(({ audio, ...l }) => l) } });
     const next = { ...from, ...t };
@@ -195,6 +218,7 @@ $("hearIn").onchange = async () => {
     versions[to] = next; story = next; setStage();
   });
   $("play").textContent = "Play"; $("hearIn").value = story.language;
+  if (story.sample && story.language === to) play(0);
 };
 
 $("download").onclick = () => {
