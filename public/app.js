@@ -110,6 +110,33 @@ $("exact").onclick = () => {
 };
 $("memory").addEventListener("input", noteHeard);
 
+// Talk: Kissa asks, the grandparent answers.
+const SPOKEN = { "te-IN": "Telugu", "hi-IN": "Hindi", "ta-IN": "Tamil", "kn-IN": "Kannada", "ml-IN": "Malayalam", "mr-IN": "Marathi", "bn-IN": "Bengali", "gu-IN": "Gujarati", "pa-IN": "Punjabi", "od-IN": "Odia", "en-IN": "English" };
+let stopTalk = null;
+$("talk").onclick = async () => {
+  if (stopTalk) { $("talk").disabled = true; return stopTalk(); }
+  stop(); say(); $("talkLines").replaceChildren(); $("talk").disabled = true; $("talkState").textContent = "Calling Kissa...";
+  const reset = () => { stopTalk = null; $("talk").disabled = false; $("talk").textContent = "Talk to Kissa"; $("talk").classList.remove("live"); $("talkState").textContent = ""; };
+  try {
+    const { startInterview } = await import("./interview.js");
+    stopTalk = await startInterview({
+      language: SPOKEN[$("talkLanguage").value],
+      onState: (state) => { $("talkState").textContent = { listening: "Kissa is listening", speaking: "Kissa is speaking" }[String(state).toLowerCase()] ?? $("talkState").textContent; },
+      onLine: (role, text) => {
+        const li = document.createElement("li"); li.className = role === "user" ? "you" : "kissa"; li.textContent = text;
+        $("talkLines").append(li); li.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      },
+      onEnd: (memory) => {
+        reset();
+        if (!memory) return say("Kissa did not hear an answer. Try again, closer to the microphone.");
+        $("memory").value = [$("memory").value.trim(), memory].filter(Boolean).join(" ").slice(0, 6000);
+        $("language").value = $("talkLanguage").value; $("memory").scrollIntoView({ behavior: "smooth", block: "center" });
+      },
+    });
+    $("talk").disabled = false; $("talk").textContent = "Finish"; $("talk").classList.add("live");
+  } catch { reset(); say("Kissa cannot talk right now. Allow the microphone and try again, or record the memory instead."); }
+};
+
 /* 2. Script */
 $("write").onclick = () => busy($("write"), "Writing the drama...", async () => {
   const teller = $("teller").value.trim();
@@ -332,7 +359,7 @@ $("remove").onclick = async () => {
 };
 
 /* Start */
-for (const id of ["language", "hearIn", "letterLanguage"]) $(id).append(...Object.entries(NATIVE).map(([code, name]) => new Option(name, code)));
+for (const id of ["language", "hearIn", "letterLanguage", "talkLanguage"]) $(id).append(...Object.entries(NATIVE).map(([code, name]) => new Option(name, code)));
 showPuppets($("puppets"), [{ id: "a", role: "elder_woman" }, { id: "b", role: "elder_man" }, { id: "c", role: "girl" }, { id: "d", role: "boy" }]);
 const shared = location.pathname.match(/^\/s\/([\w-]+)$/)?.[1];
 if (shared) {
@@ -345,5 +372,6 @@ if (shared) {
   } catch (e) { say(e.message); $("tell").hidden = false; }
 } else {
   const health = await api("health", null, "GET").catch(() => null);
+  $("interview").hidden = !health?.interviewer;
   if (health && !health.ready) say("Setup needed: add SARVAM_API_KEY to the .env file, or to the live site's settings.");
 }

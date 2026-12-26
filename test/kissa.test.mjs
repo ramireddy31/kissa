@@ -203,3 +203,26 @@ test("a reply is dubbed only when its sender agreed, and only once", async () =>
   await post("/api/stories", { id, ownerKey }, "DELETE");
   assert.equal((await status()).error, "This translation was not started.", "deleting the story deletes its dubs");
 });
+
+test("a talk with Kissa opens without showing the key", async () => {
+  assert.equal((await (await call("/api/health")).json()).interviewer, false);
+  assert.equal((await call("/api/interview/orgs/kissa/workspaces/kissa/apps/kissa/url")).status, 503);
+  Object.assign(process.env, { VOICE_AGENTS_KEY: "agent-key", VOICE_AGENT: "o1/w1/a1", VOICE_AGENTS_URL: `${fake.url}/` });
+  try {
+    const res = await call("/api/interview/orgs/kissa/workspaces/kissa/apps/kissa/url?interaction_type=call"), text = await res.text();
+    assert.deepEqual(JSON.parse(text), { url: "wss://apps.sarvam.ai/call?signed=1", reference_id: "r1" });
+    assert.ok(!text.includes("agent-key"));
+    assert.match(fake.seen.at(-1).path, /^\/orgs\/o1\/workspaces\/w1\/apps\/a1\/url\?/);
+  } finally { for (const name of ["VOICE_AGENTS_KEY", "VOICE_AGENT", "VOICE_AGENTS_URL"]) delete process.env[name]; }
+});
+
+test("short answers keep their question, so the memory makes sense", async () => {
+  const { toMemory } = await import("../public/memory.js");
+  assert.equal(toMemory([
+    { role: "bot", text: "Hello! Tell me one memory." },
+    { role: "user", text: "My father worked at the railway station." },
+    { role: "bot", text: "How lovely. When was it?" },
+    { role: "user", text: "1962" },
+    { role: "user", text: "In the monsoon." },
+  ]), "My father worked at the railway station. (When was it?) 1962 In the monsoon.");
+});

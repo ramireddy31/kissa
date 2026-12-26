@@ -49,6 +49,15 @@
       <label class="file">Use a voice note<input type="file" id="upload" accept="audio/*"></label>
       <button id="example" class="quiet">Try an example</button>
     </div>
+    <div id="interview" class="talk" hidden>
+      <div class="record">
+        <button id="talk" class="main big">Talk to Kissa</button>
+        <label class="inline">She speaks <select id="talkLanguage"></select></label>
+        <span id="talkState" role="status"></span>
+      </div>
+      <p class="fine">Not sure where to start? Kissa asks a few gentle questions, and you just answer. Wait until she has finished speaking.</p>
+      <ul id="talkLines" aria-live="polite"></ul>
+    </div>
     <div class="record letter">
       <label class="file" id="letterButton"><span>Use an old letter or diary page</span><input type="file" id="letter" accept="image/*"></label>
       <label class="inline">It is written in <select id="letterLanguage"></select></label>

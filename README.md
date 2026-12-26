@@ -12,7 +12,7 @@ Many families have grandparents who tell their best stories in one language and 
 
 ## How it works
 
-1. **Tell.** Record up to 3 minutes, use a voice note, photograph an old letter or diary page, or type.
+1. **Tell.** Talk to Kissa, who asks a few gentle questions. Or record up to 3 minutes, use a voice note, photograph an old letter or diary page, or type.
 2. **Check.** Kissa writes a script and compares every line with the memory. Lines that may be invented are marked, so the family can fix them.
 3. **Perform.** Each character gets a voice, and each line its own emotion.
 4. **Share.** Relatives open one private link, choose their language, and reply in their own voice. A grandchild can reply in Hindi, and Ammamma hears it in Telugu, still in the grandchild's voice.
@@ -23,6 +23,7 @@ Works with Telugu, Hindi, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati,
 
 | Product | What it does in Kissa | Code |
 |---|---|---|
+| Voice Agents | "Talk to Kissa": a gentle voice interviews the grandparent about one memory, in 11 languages. The answers become the memory | [`api/interview.js`](api/interview.js), [`public/interview.js`](public/interview.js) |
 | Dictate | Hears the spoken memory and tidies it: "I was seven, no no, eight" becomes "I was eight". The exact words are one tap away | [`lib/sarvam.js`](lib/sarvam.js), [`api/transcribe.js`](api/transcribe.js) |
 | Saaras | Writes down the family's spoken replies word for word, and steps in if Dictate is unavailable | [`lib/sarvam.js`](lib/sarvam.js), [`api/replies.js`](api/replies.js) |
 | Document AI | Reads old letters and diary pages, printed or handwritten | [`api/letter.js`](api/letter.js) |
@@ -53,6 +54,8 @@ npm run voice-lab       # compare voices and emotions by ear
 node scripts/make-sample.mjs   # record the finished story again (uses credits)
 ```
 
+**Talking to Kissa** is optional. Make an agent in [Sarvam Voice Agents](https://indus.sarvam.ai/samvaad/build/my-agents), create a Voice Agents key (it is separate), and set `VOICE_AGENTS_KEY` and `VOICE_AGENT` (`org/workspace/app`). The server asks Sarvam for a short-lived address for each call, so the browser never sees the key. Without them, the button stays hidden.
+
 ## Put it online
 
 Kissa runs on [Netlify](https://www.netlify.com), and its free plan is enough for a demo. Shared stories are kept in Netlify Blobs, which needs no setup.
@@ -73,8 +76,8 @@ npx netlify-cli deploy --prod
 
 ## Privacy
 
-- Your API key stays on the server.
-- Recordings, photos and text are sent to Sarvam AI to make the story. Kissa does not keep the original recording.
+- Your API keys stay on the server.
+- Recordings, photos and text are sent to Sarvam AI to make the story. Kissa does not keep the original recording. A talk with Kissa goes through Sarvam Voice Agents, which keeps call logs in the site owner's Sarvam account.
 - A story is saved only when you share it. Anyone with its link can listen, and only its maker can delete it. Deleting a story deletes its replies too.
 - Shared stories ask search engines not to list them.
 - To keep the daily limits, the live site saves a scrambled code for each visitor, not their address. The code changes every day.
