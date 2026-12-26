@@ -225,4 +225,5 @@ test("short answers keep their question, so the memory makes sense", async () =>
     { role: "user", text: "1962" },
     { role: "user", text: "In the monsoon." },
   ]), "My father worked at the railway station. (When was it?) 1962 In the monsoon.");
+  assert.equal(toMemory([{ role: "user", text: "I was." }, { role: "bot", text: "I see." }, { role: "user", text: "I was ten." }, { role: "user", text: "I was ten. We lived near the sea." }]), "I was ten. We lived near the sea.");
 });
