@@ -23,7 +23,8 @@ Works with Telugu, Hindi, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati,
 
 | Product | What it does in Kissa | Code |
 |---|---|---|
-| Saaras | Hears the memory and the family's replies | [`lib/sarvam.js`](lib/sarvam.js), [`api/transcribe.js`](api/transcribe.js) |
+| Dictate | Hears the spoken memory and tidies it: "I was seven, no no, eight" becomes "I was eight". The exact words are one tap away | [`lib/sarvam.js`](lib/sarvam.js), [`api/transcribe.js`](api/transcribe.js) |
+| Saaras | Writes down the family's spoken replies word for word, and steps in if Dictate is unavailable | [`lib/sarvam.js`](lib/sarvam.js), [`api/replies.js`](api/replies.js) |
 | Document AI | Reads old letters and diary pages, printed or handwritten | [`api/letter.js`](api/letter.js) |
 | Token Factory | An open model plans the scene (who speaks, when, and with what feeling) and proofreads the finished lines | [`lib/script.js`](lib/script.js) |
 | Sarvam 105B | Writes the scene the way families speak in each language | [`lib/script.js`](lib/script.js) |

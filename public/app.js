@@ -81,16 +81,34 @@ async function toJpeg(photo) {
 const listen = (blob) => busy($("record"), "Listening...", async () => {
   const samples = await toSamples(blob).catch(() => { throw new Error("This audio file could not be read. Try another one."); });
   if (samples.length > 16000 * 200) throw new Error("Please use a recording of 3 minutes or less.");
-  const words = [];
+  const words = [], spoken = [];
   for (const clip of split(samples)) {
     const form = new FormData();
     form.append("audio", toWav(clip), "memory.wav");
-    words.push((await api("transcribe", form)).transcript);
+    const heard = await api("transcribe", form);
+    words.push(heard.transcript); spoken.push(heard.spoken ?? heard.transcript);
   }
   const text = words.join(" ").trim();
   if (!text) throw new Error("Kissa could not hear any words. Try again, closer to the microphone.");
   $("memory").value = [$("memory").value.trim(), text].filter(Boolean).join(" ");
+  heard = { tidy: text, exact: spoken.join(" ").trim(), showing: "tidy" };
+  noteHeard();
 });
+// Dictate leaves out pauses, repeats and corrected slips. The family can always go back to the exact words.
+let heard = null;
+function noteHeard() {
+  $("heardNote").hidden = !heard || heard.tidy === heard.exact || !$("memory").value.includes(heard[heard.showing]);
+  if ($("heardNote").hidden) return;
+  const tidy = heard.showing === "tidy";
+  $("heardText").textContent = tidy ? "Pauses, repeats and corrected slips were left out." : "These are the exact words that were spoken.";
+  $("exact").textContent = tidy ? "Use the exact words" : "Use the tidy version";
+}
+$("exact").onclick = () => {
+  const next = heard.showing === "tidy" ? "exact" : "tidy";
+  $("memory").value = $("memory").value.replace(heard[heard.showing], () => heard[next]).slice(0, 6000);
+  heard.showing = next; noteHeard();
+};
+$("memory").addEventListener("input", noteHeard);
 
 /* 2. Script */
 $("write").onclick = () => busy($("write"), "Writing the drama...", async () => {

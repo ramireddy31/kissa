@@ -164,3 +164,17 @@ test("the script is proofread, and a bad proofreading is ignored", async () => {
   assert.equal(await first(), "ఆ రాత్రి వర్షం ఆగలేదు.");
   fake.state.badProof = false;
 });
+
+test("a spoken memory is tidied, and its exact words are kept", async () => {
+  const send = () => { const f = new FormData(); f.append("audio", toWav(new Float32Array(16000)), "m.wav"); return post("/api/transcribe", f); };
+  const heard = await (await send()).json();
+  assert.equal(heard.transcript, "అప్పుడు నాకు తొమ్మిదేళ్ళు.");
+  assert.match(heard.spoken, /కాదు కాదు/);
+  assert.equal(heard.language, "od-IN", "Odia uses the same code everywhere in Kissa");
+  fake.state.noDictate = true;
+  try {
+    const plain = await (await send()).json();
+    assert.match(plain.transcript, /నాన్న/, "Saaras steps in, so the memory is not lost");
+    assert.deepEqual(fake.seen.map((r) => r.path), ["/v2/dictate", "/v2/dictate", "/speech-to-text"]);
+  } finally { fake.state.noDictate = false; }
+});
