@@ -22,6 +22,7 @@ export const POST = route("dub", 6, async (request) => {
   const key = keyOf(story, id, to);
   if ((await read(key)) || (await read(`${key}~job`))) return { started: true }; // Each dub is made and paid for once.
   const audio = Buffer.from(sound.audio, "base64");
+  need(audio.subarray(0, 4).toString() === "RIFF", "This recording cannot be translated."); // Its size then gives its true length, and so its cost.
   await spend(request, COST.dub((audio.length - 44) / 32000));
   await write(`${key}~job`, { job: await startDub(audio, to) });
   return { started: true };
