@@ -36,6 +36,8 @@
       <progress id="progress" max="1" value="0" aria-label="Story progress"></progress>
       <label class="inline">Hear it in <select id="hearIn"></select></label>
       <button id="download">Download</button>
+      <button id="film">Make a film</button>
+      <button id="book" hidden>Make a storybook</button>
       <button id="share">Share with family</button>
       <button id="own" class="main" hidden>Tell your own memory</button>
     </div>
@@ -111,6 +113,27 @@
   <input id="link" readonly aria-label="Story link">
   <div class="row"><button id="copy" class="main">Copy link</button><button id="closeShare">Close</button></div>
 </dialog>
+
+<dialog id="bookBox">
+  <h2>A storybook to keep</h2>
+  <p>Kissa turns this story into a small picture book in two languages. Print it, or save it as a PDF.</p>
+  <label>The second language <select id="bookLanguage"></select></label>
+  <div class="row"><button id="makeBook" class="main">Make the book</button><button id="closeBook">Close</button></div>
+  <p id="bookState" role="status"></p>
+</dialog>
+
+<dialog id="filmBox">
+  <h2 id="filmTitle">Making your film</h2>
+  <p id="filmState" role="status"></p>
+  <div id="filmScreen"></div>
+  <progress id="filmProgress" max="1" value="0" aria-label="Film progress"></progress>
+  <div class="row"><button id="sendFilm" class="main" hidden>Send it</button><button id="saveFilm" class="main" hidden>Save the film</button><button id="closeFilm">Close</button></div>
+</dialog>
+
+<div id="bookView" hidden>
+  <div class="bar"><button id="printBook" class="main">Print or save as PDF</button><button id="leaveBook">Back to the story</button></div>
+  <div id="leaves"></div>
+</div>
 
 <footer><p>Kissa means story. Built with Sarvam AI for the Sarvam Year-End Hackathon.</p></footer>
 <script type="module" src="/app.js"></script>

@@ -14,12 +14,12 @@ const EMOTIONS = ["neutral", "happy", "sad", "angry", "fear", "confused", "whisp
 // Every text on the page, found in the page itself so that none is forgotten.
 export function allWords() {
   const html = read("public/index.html").match(/<body>[\s\S]*<\/body>/)[0].replace(/<script[\s\S]*?<\/script>/g, "").replace(/<(\w+)[^>]*data-same[^>]*>[^<]*/g, "<$1>");
-  const app = read("public/app.js");
+  const app = `${read("public/app.js")}\n${read("public/book.js")}\n${read("public/film.js")}`;
   const found = [
     ...[...html.matchAll(/>([^<]+)</g)].map((m) => m[1]), ...[...html.matchAll(/(?:placeholder|aria-label)="([^"]+)"/g)].map((m) => m[1]),
     ...app.split("\n").filter((l) => /\bput\(|\bt\(|\bsay\(|Error\(|\bbusy\(|^    : |checkNote/.test(l) && !l.includes("SARVAM_API_KEY")).flatMap((l) => [...l.matchAll(/"((?:[A-Z]|\{)[^"\\]*)"/g)].map((m) => m[1])),
   ];
-  return [...new Set([...found, ...SERVER, ...EMOTIONS].map((s) => s.trim()).filter((s) => /[a-z]{2}/.test(s) && !/^[A-Z_]+$/.test(s)))];
+  return [...new Set([...found, ...SERVER, ...EMOTIONS].map((s) => s.trim()).filter((s) => /[a-z]{2}/.test(s) && !/^[A-Z_]+$|^\w+Error$/.test(s)))];
 }
 // Short texts need to say where they stand.
 const HINTS = {

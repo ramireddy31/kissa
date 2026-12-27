@@ -43,6 +43,7 @@ function draw(role) {
 </svg>`;
 }
 
+export const drawPuppet = draw;
 export function showPuppets(stage, characters) {
   stage.replaceChildren(...characters.slice(0, 6).map((c, i) => {
     const el = document.createElement("div");

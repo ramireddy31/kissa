@@ -289,6 +289,53 @@ $("download").onclick = () => {
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 };
 
+/* A film of the story, made in this browser */
+let filming = null;
+$("film").onclick = async () => {
+  stop(); const told = story, job = filming = new AbortController();
+  for (const id of ["sendFilm", "saveFilm"]) $(id).hidden = true;
+  $("filmScreen").replaceChildren(); $("filmProgress").hidden = false; $("filmProgress").value = 0;
+  put($("filmTitle"), "Making your film"); put($("filmState"), "It plays once while it is filmed. Keep this page open."); $("filmBox").showModal();
+  try {
+    const { makeFilm } = await import("./film.js");
+    const film = await makeFilm(told, { signal: job.signal, onProgress: (done, canvas) => { $("filmProgress").value = done; if (!canvas.isConnected) $("filmScreen").replaceChildren(canvas); } });
+    const url = URL.createObjectURL(film), name = `${told.title.replace(/[\\/:*?"<>|]/g, "") || "kissa"}.${film.type.includes("mp4") ? "mp4" : "webm"}`, file = new File([film], name, { type: film.type });
+    const video = Object.assign(document.createElement("video"), { src: url, controls: true, playsInline: true }); $("filmScreen").replaceChildren(video);
+    $("filmProgress").hidden = true; put($("filmTitle"), "Your film is ready"); put($("filmState"), "Save it, or send it to the family.");
+    $("saveFilm").hidden = false; $("saveFilm").onclick = () => { Object.assign(document.createElement("a"), { href: url, download: name }).click(); };
+    if (navigator.canShare?.({ files: [file] })) { $("sendFilm").hidden = false; $("sendFilm").onclick = () => navigator.share({ files: [file], title: told.title }).catch(() => {}); }
+  } catch (e) { if (e.name !== "AbortError") { console.error(e); $("filmProgress").hidden = true; put($("filmState"), /^This browser/.test(e.message) ? e.message : "The film could not be made. Please try again."); } }
+};
+$("closeFilm").onclick = () => $("filmBox").close();
+$("filmBox").addEventListener("close", () => { filming?.abort(); $("filmScreen").querySelector("video")?.pause(); });
+
+/* A storybook to print, made by a Sarvam agent */
+const books = new Map();
+$("book").onclick = () => { stop(); if ($("bookLanguage").value === story.language) $("bookLanguage").value = story.language === "en-IN" ? "hi-IN" : "en-IN"; $("bookBox").showModal(); };
+$("closeBook").onclick = () => $("bookBox").close();
+$("makeBook").onclick = async () => {
+  const button = $("makeBook"), second = $("bookLanguage").value, told = story;
+  button.disabled = true; put(button, "Making the book..."); put($("bookState"), "This takes about half a minute.");
+  try {
+    const key = `${second} ${told.language} ${told.lines.map((l) => l.text).join("|")}`;
+    if (!books.has(key)) {
+      const { title, teller, language, characters, lines } = told;
+      const job = await api("book", { second, story: { title, teller, language, characters, lines: lines.map(({ character, text, plain, place }) => ({ character, text, plain, place })) } });
+      for (let i = 0; i < 60 && !books.has(key); i++) {
+        await new Promise((ok) => setTimeout(ok, 2500));
+        const out = await api(`book?session=${job.session}&turn=${job.turn}&lines=${lines.length}`, null, "GET");
+        if (out.done) books.set(key, out.book);
+      }
+      if (!books.has(key)) throw new Error("This took too long. Please try again.");
+    }
+    const { layBook } = await import("./book.js");
+    layBook($("leaves"), told, books.get(key), second);
+    $("bookBox").close(); $("bookView").hidden = false; document.body.classList.add("reading"); scrollTo(0, 0); put($("bookState"));
+  } catch (e) { put($("bookState"), e.message); } finally { button.disabled = false; put(button, "Make the book"); }
+};
+$("printBook").onclick = () => print();
+$("leaveBook").onclick = () => { $("bookView").hidden = true; document.body.classList.remove("reading"); scrollTo(0, 0); };
+
 /* 4. Share and reply */
 const keys = () => JSON.parse(localStorage.getItem("kissa-keys") || "{}");
 $("share").onclick = () => busy($("share"), "Saving...", async () => {
@@ -374,7 +421,7 @@ $("remove").onclick = async () => {
 };
 
 /* Start */
-for (const id of ["language", "hearIn", "letterLanguage", "talkLanguage", "ui"]) $(id).append(...Object.entries(NATIVE).map(([code, name]) => new Option(name, code)));
+for (const id of ["language", "hearIn", "letterLanguage", "talkLanguage", "bookLanguage", "ui"]) $(id).append(...Object.entries(NATIVE).map(([code, name]) => new Option(name, code)));
 // The page speaks the visitor's language: the one they chose before, or the one their phone uses.
 learnPage();
 async function pageIn(code) {
@@ -388,6 +435,8 @@ $("ui").onchange = () => { localStorage.setItem("kissa-language", $("ui").value)
   await pageIn(asked ?? "en-IN");
 }
 showPuppets($("puppets"), [{ id: "a", role: "elder_woman" }, { id: "b", role: "elder_man" }, { id: "c", role: "girl" }, { id: "d", role: "boy" }]);
+const health = await api("health", null, "GET").catch(() => null);
+$("book").hidden = !health?.bookmaker;
 const shared = location.pathname.match(/^\/s\/([\w-]+)$/)?.[1];
 if (shared) {
   $("tell").hidden = true; say("Opening the story...");
@@ -398,7 +447,6 @@ if (shared) {
     setStage(); $("player").hidden = false; showFamily(); say();
   } catch (e) { say(e.message); $("tell").hidden = false; }
 } else {
-  const health = await api("health", null, "GET").catch(() => null);
   $("ways").querySelector("[data-way=talk]").hidden = !health?.interviewer;
   if (health && !health.ready) say("Setup needed: add SARVAM_API_KEY to the .env file, or to the live site's settings.");
 }

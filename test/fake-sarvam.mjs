@@ -20,6 +20,10 @@ export async function startFake() {
     if (req.url === "/dubbing/jobs/dub-1/live-status") return send(200, { data: { status: state.dubFails ? "failed" : "in_progress" } });
     if (req.url === "/dubbed.wav") return res.writeHead(200).end(state.dubWav);
     if (req.url.startsWith("/orgs/")) return req.headers["x-api-key"] === "agent-key" ? send(200, { url: "wss://apps.sarvam.ai/call?signed=1", reference_id: "r1" }) : send(401, {});
+    if (req.url === "/v1/conversations") return send(200, { id: "01MASPMWVB1N7NE99HXHH7TNJ3" });
+    if (req.url === "/v1/responses") { state.bookPolls = 0; return send(202, { responseId: "01MASPMX614JMP3WSMY18G4KSV" }); }
+    if (req.url.endsWith("/status") && req.url.startsWith("/v1/conversations/")) return send(200, { status: state.bookPolls++ ? "completed" : "in_progress" });
+    if (req.url.startsWith("/v1/conversations/")) return send(200, { structuredOutput: { dedication: "D", dedication_second: "D2", pages: state.badBook ? [{ first: 1, last: 1, words: "a", second: "b" }] : [{ first: 1, last: 1, words: "<b>a</b>", second: "b" }, { first: 2, last: 2, words: "c", second: "d" }], treasure: [{ word: "w", say: "s", meaning: "m" }], questions: [{ words: "q", second: "r" }] } });
     if (req.url === "/v2/dictate") return state.noDictate ? send(500, { error: "down" }) : send(200, { text: "అప్పుడు నాకు తొమ్మిదేళ్ళు.", transcript: "అప్పుడు నాకు ఎనిమిది కాదు కాదు తొమ్మిదేళ్ళు.", language_code: "or-IN", degraded: null });
     if (req.url === "/doc-ai/v1/job/parse") { state.polls = 0; return send(201, { job_id: "job-12345678", status: "pending", run_id: "r" }); }
     if (req.url === "/doc-ai/v1/job/job-12345678/status") return send(200, { job_id: "job-12345678", status: state.letter ?? (state.polls++ ? "completed" : "running") });

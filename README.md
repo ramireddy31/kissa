@@ -16,6 +16,7 @@ Many families have grandparents who tell their best stories in one language and 
 2. **Check.** Kissa writes a script and compares every line with the memory. Lines that may be invented are marked, so the family can fix them.
 3. **Perform.** Each character gets a voice, and each line its own emotion. Behind the puppets, the stage shows where the memory happened: a rainy station at night, a temple full of lamps, the sea at sunrise. Only what the memory says is painted.
 4. **Share.** Relatives open one private link, choose their language, and reply in their own voice. A grandchild can reply in Hindi, and Ammamma hears it in Telugu, still in the grandchild's voice.
+5. **Keep.** One tap turns the story into a film for the family chat, with puppets, places, subtitles and the acted voices. Another makes a picture book in two languages, with words to learn and questions to ask next time, ready to print.
 
 Works with Telugu, Hindi, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia and English. The page itself is in all 11 too, so a grandparent never has to read English. Sarvam 105B wrote those words, a second model proofread them, and a test makes sure none is missing.
 
@@ -33,6 +34,7 @@ Works with Telugu, Hindi, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati,
 | Bulbul and Sarvam's latest TTS model | Acts every line | [`api/speak.js`](api/speak.js), [`lib/voices.js`](lib/voices.js) |
 | Sarvam Translate | Works beside Sarvam 105B when a relative picks another language. Prism compares both with the original, line by line, and the faithful one is used | [`api/translate.js`](api/translate.js), [`lib/script.js`](lib/script.js) |
 | Dubbing (Content Studio) | Says a family reply again in another language, in the sender's own voice. Only for replies whose sender agreed | [`api/dub.js`](api/dub.js), [`lib/sarvam.js`](lib/sarvam.js) |
+| Managed Agents | An agent divides the story into pages by place, writes them in two languages, picks words to learn, and finds questions about what the memory leaves out. A book that misses a line is refused | [`api/book.js`](api/book.js), [`scripts/make-bookmaker.mjs`](scripts/make-bookmaker.mjs) |
 
 ## Run it
 
@@ -56,6 +58,8 @@ node scripts/make-sample.mjs   # record the finished story again (uses credits)
 ```
 
 **Talking to Kissa** is optional. Make an agent in [Sarvam Voice Agents](https://indus.sarvam.ai/samvaad/build/my-agents), create a Voice Agents key (it is separate), and set `VOICE_AGENTS_KEY` and `VOICE_AGENT` (`org/workspace/app`). The server asks Sarvam for a short-lived address for each call, so the browser never sees the key. Without them, the button stays hidden.
+
+**Storybooks** are optional too. Run `node scripts/make-bookmaker.mjs` once to create the agent, and set the `BOOK_AGENT` it prints. Films need no setup: they are made in the visitor's own browser.
 
 ## Put it online
 

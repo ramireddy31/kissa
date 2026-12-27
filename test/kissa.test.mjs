@@ -246,3 +246,22 @@ test("the page has every one of its words in every language", async () => {
     assert.deepEqual(all.filter((e) => !good(e, words[e], language)), [], language);
   }
 });
+
+test("a storybook tells every line once, or is not shown", async () => {
+  const line = (text, place) => ({ character: "n", text, plain: text, place });
+  const story = { title: "T", teller: "Ammamma", language: "te-IN", characters: [{ id: "n", name: "Ammamma" }], lines: [line("One", "station"), line("Two <script>", "<i>moon</i>")] };
+  assert.equal((await post("/api/book", { story, second: "en-IN" })).status, 503);
+  Object.assign(process.env, { BOOK_AGENT: "agent", AGENTS_BASE_URL: fake.url });
+  try {
+    const { session, turn } = await (await post("/api/book", { story, second: "en-IN" })).json();
+    const sent = fake.seen.find((r) => r.path === "/v1/responses").body.message.parts[0].text;
+    assert.match(sent, /1\. \[station\] Ammamma: One \(One\)\n2\. Ammamma: Two \(Two\)/);
+    const status = async () => call(`/api/book?session=${session}&turn=${turn}&lines=2`);
+    assert.deepEqual(await (await status()).json(), { done: false });
+    const { book } = await (await status()).json();
+    assert.deepEqual(book.pages.map((p) => [p.first, p.last, p.words]), [[1, 1, "a"], [2, 2, "c"]]);
+    fake.state.badBook = true;
+    assert.equal((await status()).status, 502, "a book with a missing line is refused");
+    assert.equal((await call("/api/book?session=../x&turn=y&lines=2")).status, 400);
+  } finally { delete process.env.BOOK_AGENT; delete process.env.AGENTS_BASE_URL; fake.state.badBook = false; }
+});

@@ -14,12 +14,12 @@ const ONE = {
   "te-IN": {
     "Their memory, performed for the whole family": "తాతయ్య, అమ్మమ్మల జ్ఞాపకాలు, కుటుంబం కోసం నాటకంగా",
     "Tell them what this story meant to you. Up to 30 seconds.": "ఈ కథ విన్నప్పుడు మీకు ఏమనిపించిందో వాళ్ళకు చెప్పండి. 30 సెకన్ల వరకు.",
-    "Just looking?": "ఊరికే చూస్తున్నారా?", "Delete this story": "ఈ కథను తొలగించండి", "Share this story": "ఈ కథను పంచుకోండి", "Copy link": "లింక్ కాపీ చేయండి", "Close": "మూసివేయండి",
+    "Just looking?": "ఊరికే చూస్తున్నారా?", "Ask next time": "తర్వాతిసారి ఇవి అడగండి", "Family memories, performed": "కుటుంబ జ్ఞాపకాలు, నాటకంగా", "Delete this story": "ఈ కథను తొలగించండి", "Share this story": "ఈ కథను పంచుకోండి", "Copy link": "లింక్ కాపీ చేయండి", "Close": "మూసివేయండి",
     "Record again": "మళ్ళీ రికార్డ్ చేయండి", "Stop recording": "రికార్డింగ్ ఆపండి", "Use the exact words": "మాట్లాడిన మాటలే ఉంచండి", "Use the tidy version": "సరిచేసిన మాటలు ఉంచండి", "Calling Kissa...": "Kissaకు కాల్ చేస్తోంది...",
     "These are the exact words that were spoken.": "ఇవి వారు మాట్లాడిన అసలు మాటలు.", "Pauses, repeats and corrected slips were left out.": "ఆగిన చోట్లు, మళ్ళీ చెప్పిన మాటలు, సరిదిద్దుకున్న పొరపాట్లు తీసేశాం.",
     "Too many requests. Please wait a minute.": "చాలా ఎక్కువ సార్లు ప్రయత్నించారు. ఒక నిమిషం ఆగండి.",
   },
-  "hi-IN": { "Tell them what this story meant to you. Up to 30 seconds.": "उन्हें बताएँ कि यह कहानी सुनकर आपको कैसा लगा। 30 सेकंड तक।", "Kissa means story. Built with Sarvam AI for the Sarvam Year-End Hackathon.": "Kissa यानी कहानी। सरवम ईयर-एंड हैकाथॉन के लिए Sarvam AI से बनाया गया।" },
+  "hi-IN": { "Family memories, performed": "परिवार की यादें, नाटक के रूप में", "Making your film": "आपकी फ़िल्म बन रही है", "Tell them what this story meant to you. Up to 30 seconds.": "उन्हें बताएँ कि यह कहानी सुनकर आपको कैसा लगा। 30 सेकंड तक।", "Kissa means story. Built with Sarvam AI for the Sarvam Year-End Hackathon.": "Kissa यानी कहानी। सरवम ईयर-एंड हैकाथॉन के लिए Sarvam AI से बनाया गया।" },
   "mr-IN": { "Their memory, performed for the whole family": "आजी-आजोबांच्या आठवणी, संपूर्ण कुटुंबासाठी नाटकाच्या रूपात", neutral: "साधा", happy: "आनंदी", sad: "दुःखी", angry: "रागावलेला", fear: "घाबरलेला", confused: "गोंधळलेला", whisper: "कुजबुज", shout: "ओरडणे" },
   "pa-IN": { "Their memory, performed for the whole family": "ਦਾਦਾ-ਦਾਦੀ ਦੀਆਂ ਯਾਦਾਂ, ਪੂਰੇ ਪਰਿਵਾਰ ਲਈ ਨਾਟਕ ਵਾਂਗ", Narrator: "ਕਹਾਣੀਕਾਰ", "This may not be in the memory. Please check it.": "ਹੋ ਸਕਦਾ ਹੈ ਇਹ ਯਾਦ ਵਿੱਚ ਨਾ ਹੋਵੇ। ਕਿਰਪਾ ਕਰਕੇ ਦੇਖ ਲਓ।" },
 };

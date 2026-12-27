@@ -88,6 +88,17 @@ function drops(t, a, b, w, h, count) {
   x.strokeStyle = "#dbe5ff"; for (let i = 0; i < count; i++) { const d = 0.5 + pick(i) * 0.8, k = still ? pick(i + 2) : (t * (1.2 + d * 0.6) + pick(i + 2)) % 1, y = b + k * (h - 30), q = a + 8 + pick(i + 5) * (w - 12); x.globalAlpha = 0.5 * d; x.lineWidth = 1 + d; x.beginPath(); x.moveTo(q, y); x.lineTo(q - 5, y + 28 * d); x.stroke(); } x.globalAlpha = 1;
 }
 
+// Paints a place into any picture, "t" seconds after the scene began. Used by the film and the storybook.
+export function paintPlace(context, line, t, w, h) {
+  const before = x, z = max(h / 560, w / 1500), s = { place: line.place, time: MOOD[line.time] ? line.time : "day", weather: line.weather };
+  x = context; x.save(); x.translate(w / 2, h - 14 - G * z); x.scale(z, z); PAINT[s.place](MOOD[s.time], s, t); x.restore();
+  if (s.weather === "rain" && s.place !== "home") drops(t, 0, -20, w, h + 30, 150);
+  x = before;
+}
+export function picture(line, w = 1000, h = 520) {
+  const c = Object.assign(document.createElement("canvas"), { width: w, height: h });
+  paintPlace(c.getContext("2d"), line, 20, w, h); return c.toDataURL("image/jpeg", 0.88);
+}
 export const known = (line) => PLACES.includes(line?.place);
 const same = (a, b) => a?.place === b?.place && a?.time === b?.time && a?.weather === b?.weather;
 let canvas, scene = null, since = 0, frame = 0, floor0 = 0, actor = null;
