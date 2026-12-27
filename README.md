@@ -23,7 +23,7 @@ Works with Telugu, Hindi, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati,
 
 ## Voice Lab: we tested the new voice, and Kissa got better
 
-**[Take the listening test](https://kissa-family.netlify.app/lab)**: one voice says the same everyday words in eight feelings. Can you tell which is which? It works in 11 languages, and every listener's answers are added to the results, without a name.
+**[Take the listening test](https://voice-lab--kissa-family.netlify.app/lab)**: one voice says the same everyday words in eight feelings. Can you tell which is which? It works in 11 languages, and every listener's answers are added to the results, without a name.
 
 Behind it are 209 recordings by Sarvam's latest TTS model. Every feeling was recorded twice, so a change only counts when it is bigger than the difference between two readings of the same line. We measure pitch, melody, loudness, speed and breath, and Saaras checks that no words are lost.
 
