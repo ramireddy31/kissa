@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voice Lab: can you hear the feeling?</title>
+<meta name="description" content="One voice says the same words in eight feelings, in 11 Indian languages. Listen, choose, and see what other people heard.">
+<meta name="theme-color" content="#3b0d1c">
+<link rel="icon" href="/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Baloo+Tammudu+2:wght@500;700&family=Mukta:wght@400;600&display=swap">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/lab.css">
+</head>
+<body>
+<header>
+  <a class="logo" href="/" data-same>Kissa</a>
+  <p id="notice" role="status" hidden></p>
+  <select id="ui" aria-label="Language of this page" data-same></select>
+</header>
+
+<main>
+  <section class="theatre" aria-label="Listening test">
+    <div class="lab-stage" id="stage">
+      <div class="lamp"></div>
+      <div class="puppets" id="puppets" aria-hidden="true"></div>
+      <div class="ask" id="intro">
+        <h1>Can you hear the feeling?</h1>
+        <p>One voice says the same words eight times. Only the feeling changes. Which is which?</p>
+        <label class="inline">Listen in <select id="language"></select></label>
+        <button id="start" class="main big">Start listening</button>
+      </div>
+      <div class="ask" id="round" hidden>
+        <p id="count" class="count"></p>
+        <h2 id="question">What do you hear?</h2>
+        <div id="choices" role="group" aria-labelledby="question"></div>
+        <button id="again">Hear it again</button>
+      </div>
+      <div class="ask" id="done" hidden>
+        <h2 id="score"></h2>
+        <ul id="answers"></ul>
+        <div id="join">
+          <p>Add your answers to the results below? No name is saved.</p>
+          <div class="pair"><button data-speaks="1" class="main">Yes, and I speak this language</button><button data-speaks="0" class="main">Yes, but I do not speak it</button></div>
+        </div>
+        <div class="pair"><button id="another">Try another language</button><button id="share">Send this test to a friend</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>What people hear</h2>
+    <p id="people"></p>
+    <div id="ears"></div>
+  </section>
+
+  <section class="panel" data-same lang="en" id="numbers">
+    <h2>What the measurements say</h2>
+    <p>Feelings are easy to claim, so we measured them. One voice said the same sentence in 8 feelings and 11 languages, twice. The number shows how far each reading moved from a plain one in pitch, melody, loudness, speed and breath. <b>1 is the change you get by chance</b>, when the same line is simply read again. Press a number to hear it.</p>
+    <div class="scroll"><table id="map"></table></div>
+    <p class="scale" aria-hidden="true"><span>like a plain reading</span><i></i><span>very different</span></p>
+    <p id="clip" role="status"></p>
+    <h2>What we found</h2>
+    <article class="finding">
+      <h3>A long whisper wears off. We found a way to keep it.</h3>
+      <p>A whisper has no sounding voice. One short sentence comes out mostly as breath, but over four sentences the normal voice came back in all 11 languages. By the second half, the whisper sounded its voice as much as a plain reading does.</p>
+      <p>Asking for a whisper again at every sentence did not help. Recording each sentence on its own did, in all 11 languages. <b>Kissa now performs every long whisper this way.</b></p>
+      <figure id="fade"><figcaption>How much of the second half has a normal, sounding voice (average of 11 languages, lower is better)</figcaption></figure>
+      <div class="pair"><button data-clip="te-IN-long-whisper">Telugu, in one piece</button><button data-clip="te-IN-long-fixed">Telugu, as Kissa does it now</button><button data-clip="hi-IN-long-whisper">Hindi, in one piece</button><button data-clip="hi-IN-long-fixed">Hindi, as Kissa does it now</button></div>
+    </article>
+    <article class="finding">
+      <h3>Whisper, shout and anger are clear in every language</h3>
+      <p>All three moved the voice more than chance in all 11 languages, in both readings. A shout is about 11 semitones higher than a plain reading, almost a full octave.</p>
+      <div class="pair"><button data-clip="ml-IN-neutral">Malayalam, plain</button><button data-clip="ml-IN-whisper">Malayalam, whisper</button><button data-clip="bn-IN-shout">Bengali, shout</button></div>
+    </article>
+    <article class="finding">
+      <h3>Sadness hardly changes the voice</h3>
+      <p>In no language did both sad readings move clearly past chance. Sad lines are about a quarter slower, but the pitch stays the same. Fear and confusion are close to plain too. For a family story this matters: a sad line needs help from its words, its pauses, or a sigh.</p>
+      <div class="pair"><button data-clip="hi-IN-neutral">Hindi, plain</button><button data-clip="hi-IN-sad">Hindi, sad</button><button data-clip="kn-IN-sad">Kannada, sad</button></div>
+    </article>
+    <article class="finding">
+      <h3>The words survive the acting</h3>
+      <p>Saaras wrote down all 176 short clips. Even shouted and whispered, every one matched its sentence by at least 94%.</p>
+    </article>
+    <h2>How the test works</h2>
+    <ul class="plain">
+      <li><b>The words give nothing away.</b> "Everyone has come home, and the food is ready" can be happy, sad, angry or whispered.</li>
+      <li><b>One voice everywhere.</b> Only the language and the feeling change.</li>
+      <li><b>Everything twice.</b> Two readings of the same line always differ a little. A feeling counts only when it moves the voice more than that.</li>
+      <li><b>The words are checked too.</b> Saaras writes down every clip, and we compare it with the sentence. Good acting must not lose words.</li>
+      <li><b>Numbers cannot judge acting.</b> They show that the voice changed, not that it moved anyone. That is why the listening test is there.</li>
+    </ul>
+    <p>The voices are AI-generated, by Sarvam's latest TTS model. The recordings, the measuring code and the raw numbers are all in the <a href="https://github.com/ramireddy31/kissa">project's code</a>.</p>
+  </section>
+</main>
+<footer><p><a href="/">Hear a family story in Kissa</a></p></footer>
+<script type="module" src="/lab.js"></script>
+</body>
+</html>

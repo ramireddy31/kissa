@@ -42,7 +42,7 @@ export const server = createServer(async (req, res) => {
       const reply = await handle(new Request(url, { method: req.method, headers, body: data }));
       return send(reply.status, Object.fromEntries(reply.headers), Buffer.from(await reply.arrayBuffer()));
     }
-    const name = url.pathname === "/" || /^\/s\/[\w-]+$/.test(url.pathname) ? "/index.html" : decodeURIComponent(url.pathname);
+    const name = url.pathname === "/lab" ? "/lab.html" : url.pathname === "/" || /^\/s\/[\w-]+$/.test(url.pathname) ? "/index.html" : decodeURIComponent(url.pathname);
     const file = path.join(PUBLIC, name);
     if (!file.startsWith(PUBLIC + path.sep)) return send(404, {}, "Not found");
     const data = await readFile(file).catch(() => null);

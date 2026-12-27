@@ -15,5 +15,8 @@
   },
   "dependencies": {
     "@netlify/blobs": "11.1.15"
+  },
+  "devDependencies": {
+    "mpg123-decoder": "^1.0.3"
   }
 }

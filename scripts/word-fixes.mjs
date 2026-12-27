@@ -1,6 +1,7 @@
 // Words chosen by hand. The order is: Telugu, Hindi, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia.
 const ORDER = ["te-IN", "hi-IN", "ta-IN", "kn-IN", "ml-IN", "mr-IN", "bn-IN", "gu-IN", "pa-IN", "od-IN"];
 const ALL = {
+  "Listen in": ["వినే భాష", "सुनने की भाषा", "கேட்கும் மொழி", "ಕೇಳುವ ಭಾಷೆ", "കേൾക്കേണ്ട ഭാഷ", "ऐकण्याची भाषा", "শোনার ভাষা", "સાંભળવાની ભાષા", "ਸੁਣਨ ਦੀ ਭਾਸ਼ਾ", "ଶୁଣିବାର ଭାଷା"],
   "Press here first": ["ముందు ఇది నొక్కండి", "पहले इसे दबाएँ", "முதலில் இதை அழுத்துங்கள்", "ಮೊದಲು ಇದನ್ನು ಒತ್ತಿ", "ആദ്യം ഇത് അമർത്തൂ", "आधी हे दाबा", "আগে এটি চাপুন", "પહેલાં આ દબાવો", "ਪਹਿਲਾਂ ਇਹ ਦਬਾਓ", "ପ୍ରଥମେ ଏହାକୁ ଦବାନ୍ତୁ"],
   "Just listen. There is nothing to type.": ["వింటే చాలు. ఏమీ టైప్ చేయనవసరం లేదు.", "बस सुनिए। कुछ लिखना नहीं है।", "கேட்டால் போதும். எதுவும் எழுத வேண்டாம்.", "ಕೇಳಿದರೆ ಸಾಕು. ಏನೂ ಬರೆಯಬೇಕಾಗಿಲ್ಲ.", "കേട്ടാൽ മതി. ഒന്നും എഴുതേണ്ട.", "फक्त ऐका. काही लिहायचे नाही.", "শুধু শুনুন। কিছু লিখতে হবে না।", "બસ સાંભળો. કંઈ લખવાનું નથી.", "ਬੱਸ ਸੁਣੋ। ਕੁਝ ਲਿਖਣ ਦੀ ਲੋੜ ਨਹੀਂ।", "କେବଳ ଶୁଣନ୍ତୁ। କିଛି ଲେଖିବାକୁ ପଡ଼ିବ ନାହିଁ।"],
   "Easiest": ["ఇది సులువు", "सबसे आसान", "மிக எளிது", "ಅತಿ ಸುಲಭ", "ഏറ്റവും എളുപ്പം", "सर्वात सोपे", "সবচেয়ে সহজ", "સૌથી સહેલું", "ਸਭ ਤੋਂ ਸੌਖਾ", "ସବୁଠାରୁ ସହଜ"],
@@ -30,4 +31,8 @@ const ONE = {
   "mr-IN": { "Hear Kissa act it": "Kissa चा अभिनय ऐका", "Kissa heard: {words}": "Kissa ने ऐकले: {words}", "Their memory, performed for the whole family": "आजी-आजोबांच्या आठवणी, संपूर्ण कुटुंबासाठी नाटकाच्या रूपात", neutral: "साधा", happy: "आनंदी", sad: "दुःखी", angry: "रागावलेला", fear: "घाबरलेला", confused: "गोंधळलेला", whisper: "कुजबुज", shout: "ओरडणे" },
   "pa-IN": { "Their memory, performed for the whole family": "ਦਾਦਾ-ਦਾਦੀ ਦੀਆਂ ਯਾਦਾਂ, ਪੂਰੇ ਪਰਿਵਾਰ ਲਈ ਨਾਟਕ ਵਾਂਗ", Narrator: "ਕਹਾਣੀਕਾਰ", "This may not be in the memory. Please check it.": "ਹੋ ਸਕਦਾ ਹੈ ਇਹ ਯਾਦ ਵਿੱਚ ਨਾ ਹੋਵੇ। ਕਿਰਪਾ ਕਰਕੇ ਦੇਖ ਲਓ।" },
 };
-export const FIXES = Object.fromEntries(ORDER.map((l, i) => [l, { ...Object.fromEntries(Object.entries(ALL).map(([e, all]) => [e, all[i]])), ...ONE[l] }]));
+const LAB = {
+  "te-IN": { "You heard {count} of 8": "8 లో {count} సరిగ్గా గుర్తుపట్టారు", "You heard it": "సరిగ్గా గుర్తుపట్టారు", "What people hear": "వినేవాళ్ళకు ఏమి వినిపించింది", "Yes, but I do not speak it": "అవును, కానీ ఈ భాష నాకు రాదు", "Voice {number} of 8": "గొంతు {number} / 8", "Listening test": "విని చెప్పే పరీక్ష" },
+  "hi-IN": { "You heard {count} of 8": "आपने 8 में से {count} सही पहचाने", "You heard it": "सही पहचाना", "What people hear": "लोगों को क्या सुनाई दिया", "Voice {number} of 8": "आवाज़ {number} / 8" },
+};
+export const FIXES = Object.fromEntries(ORDER.map((l, i) => [l, { ...Object.fromEntries(Object.entries(ALL).map(([e, all]) => [e, all[i]])), ...ONE[l], ...LAB[l] }]));

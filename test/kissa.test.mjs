@@ -247,6 +247,42 @@ test("the page has every one of its words in every language", async () => {
   }
 });
 
+test("listeners' answers are counted, without anything about them", async () => {
+  const feelings = ["neutral", "happy", "sad", "angry", "fear", "confused", "whisper", "shout"];
+  assert.equal((await (await call("/api/lab")).json()).listeners, 0);
+  assert.equal((await post("/api/lab", { language: "te-IN", speaks: true, guesses: feelings })).status, 200);
+  assert.equal((await post("/api/lab", { language: "te-IN", speaks: false, guesses: feelings.with(2, "neutral") })).status, 200);
+  const got = await (await call("/api/lab")).json();
+  assert.deepEqual([got.listeners, got.speakers, got.languages["te-IN"][1][1], got.languages["te-IN"][2][2], got.languages["te-IN"][2][0]], [2, 1, 2, 1, 1]);
+  for (const bad of [{ language: "xx", guesses: feelings }, { language: "te-IN", guesses: ["happy"] }, { language: "te-IN", guesses: feelings.with(0, "bored") }]) assert.equal((await post("/api/lab", bad)).status, 400);
+  assert.equal(fake.seen.length, 0);
+});
+
+test("a long whisper is acted sentence by sentence, so it does not wear off", async () => {
+  const line = { text: "Come and sit here with me. This house was full of people. I remember it all.", emotion: "whisper", sound: "sigh" };
+  const { audio } = await (await post("/api/speak", { line, voice: "simran_hi_conversation", language: "en-IN" })).json();
+  assert.deepEqual(fake.seen.map((s) => s.body.text).sort(), ["<whisper>I remember it all.", "<whisper>This house was full of people.", "<whisper>[SIGH] Come and sit here with me."].sort());
+  assert.equal(Buffer.from(audio, "base64").toString(), "fake-mp3".repeat(3));
+  fake.seen.length = 0;
+  await post("/api/speak", { line: { ...line, emotion: "sad", sound: "none" }, voice: "simran_hi_conversation", language: "en-IN" });
+  assert.equal(fake.seen.length, 1);
+});
+
+test("what the Voice Lab page claims is true of its measurements", async () => {
+  const { readFileSync } = await import("node:fs");
+  const all = Object.values(JSON.parse(readFileSync(new URL("../public/lab-clips/results.json", import.meta.url), "utf8")).languages), mean = (f) => all.reduce((n, l) => n + f(l), 0) / all.length;
+  assert.equal(all.length, 11);
+  for (const l of all) {
+    assert.ok(["whisper", "shout", "angry"].every((f) => l.feelings[f].least > 1) && l.feelings.sad.least <= 1);
+    assert.ok(l.longWhisper.voicedEnd > l.longWhisper.voicedStart && l.longFixed.voicedEnd < l.longWhisper.voicedEnd);
+    assert.ok(Object.values(l.feelings).every((f) => f.words >= 0.94 && f.words2 >= 0.94));
+  }
+  const steps = (f) => mean((l) => 12 * Math.log2(l.feelings[f].pitch / l.feelings.neutral.pitch));
+  assert.ok(Math.round(steps("shout")) === 11 && Math.abs(steps("sad")) < 0.5);
+  assert.ok(Math.abs(mean((l) => l.feelings.sad.seconds / l.feelings.neutral.seconds) - 1.25) < 0.05);
+  assert.ok(Math.abs(mean((l) => l.longWhisper.voicedEnd) - mean((l) => l.longPlain.voicedEnd)) < 0.03);
+});
+
 test("a storybook tells every line once, or is not shown", async () => {
   const line = (text, place) => ({ character: "n", text, plain: text, place });
   const story = { title: "T", teller: "Ammamma", language: "te-IN", characters: [{ id: "n", name: "Ammamma" }], lines: [line("One", "station"), line("Two <script>", "<i>moon</i>")] };

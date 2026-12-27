@@ -1,0 +1,43 @@
+.lab-stage{position:relative;overflow:hidden;background:var(--cloth);border:solid var(--red);border-width:14px 10px;outline:4px solid var(--green);border-radius:4px;min-height:clamp(480px,66vh,640px);display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,2fr);align-items:center}
+.lab-stage .puppets{position:relative;inset:auto;height:100%;max-height:480px;align-self:end}
+.lab-stage .puppet{flex:0 1 260px;opacity:1}
+.ask{position:relative;z-index:2;padding:26px 24px;max-width:720px}
+.ask h1{font-size:clamp(30px,4.4vw,50px)}
+.ask>p{font-size:19px;margin:12px 0}.ask #start{margin-top:18px;display:flex}
+.ask .count{font:700 18px var(--display);color:var(--green);margin:0}
+#choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:16px 0}
+#choices button{min-height:58px;font:700 19px/1.25 var(--display)}
+#choices button,.feeling{text-transform:capitalize}
+.pair{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+#answers{list-style:none;padding:0;margin:14px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
+#answers li{display:flex;gap:10px;align-items:center;background:var(--paper);border-radius:8px;padding:6px 10px 6px 6px}
+#answers b{font-family:var(--display);font-size:18px;display:block;line-height:1.25}#answers small{color:#6b4a4f;font-size:15px;line-height:1.3;display:block}
+.hear{flex:none;width:46px;padding:0}.hear::before,#start::before{content:"";border:8px solid transparent;border-left:13px solid;border-right:0;margin-left:3px}
+#start{gap:12px}
+#join{border-left:5px solid var(--green);padding-left:16px;margin:18px 0}#join p{margin:0}
+#ears{display:grid;gap:10px;max-width:760px;margin-inline:auto 0}.panel>#ears{margin-inline:auto;max-width:1000px}
+.ear{display:grid;grid-template-columns:minmax(90px,150px) minmax(0,1fr) 56px;gap:12px;align-items:center}
+.ear i{display:block;height:14px;background:#efe3cc;border-radius:4px;overflow:hidden}.ear i::before{content:"";display:block;height:100%;width:var(--share);background:var(--green);border-radius:0 4px 4px 0}
+.ear b{text-align:right;font-variant-numeric:tabular-nums}.ear small{grid-column:2/-1;margin-top:-6px;color:#6b4a4f;font-size:15px}
+.scroll{overflow-x:auto;margin-block:18px}
+#map{border-collapse:separate;border-spacing:2px;width:100%;min-width:680px;table-layout:fixed;font-variant-numeric:tabular-nums}
+#map th{font:600 16px var(--body);text-align:left;padding:4px 8px 4px 0;white-space:nowrap}#map thead th{text-align:center;padding:4px;text-transform:capitalize}
+#map tbody th{position:sticky;left:0;background:var(--paper);z-index:1}
+#map td{padding:0}
+#map button{width:100%;min-height:44px;padding:0;border:2px solid transparent;border-radius:4px;background:var(--fill);color:var(--on);font-weight:600}
+#map button:hover,#map button.now{border-color:var(--red)}
+.scale{display:flex;gap:10px;align-items:center;font-size:15px;color:#6b4a4f}.scale i{width:140px;height:12px;border-radius:4px;background:linear-gradient(90deg,#eef5f1,#0a4f44)}
+#clip{min-height:3.1em}
+.finding{display:grid;gap:6px 18px;padding:18px 0;border-top:1px solid var(--line)}
+.finding h3{font:700 23px/1.25 var(--display);margin:0;color:var(--green)}.finding p{margin:0}.finding .pair{margin-top:6px}
+figure{margin:10px 0;display:grid;gap:8px;max-width:760px}figcaption{font-size:16px;color:#6b4a4f}#fade .ear{grid-template-columns:minmax(120px,230px) minmax(0,1fr) 50px;line-height:1.3}
+.finding button::before{content:"";border:6px solid transparent;border-left:10px solid;border-right:0;margin-right:9px}
+.plain li{margin:8px 0;max-width:72ch}
+footer a,.panel a{color:inherit}
+@media(max-width:640px){
+  .lab-stage{grid-template-columns:minmax(0,1fr);align-items:start;min-height:0}
+  .lab-stage .puppets{order:2;height:190px}.ask{padding:20px 16px 8px}
+  #fade .ear{grid-template-columns:minmax(0,1fr) 50px;gap:2px 12px}#fade .ear span{grid-column:1/-1}
+  #choices{grid-template-columns:1fr 1fr;gap:8px}#choices button{padding:6px}
+  .lab-stage:has(#round:not([hidden])) .puppets{height:130px}.lab-stage:has(#done:not([hidden])) .puppets{display:none}
+}

@@ -21,6 +21,21 @@ Many families have grandparents who tell their best stories in one language and 
 
 Works with Telugu, Hindi, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia and English. The page itself is in all 11 too, so a grandparent never has to read English. Sarvam 105B wrote those words, a second model proofread them, and a test makes sure none is missing.
 
+## Voice Lab: we tested the new voice, and Kissa got better
+
+**[Take the listening test](https://kissa-family.netlify.app/lab)**: one voice says the same everyday words in eight feelings. Can you tell which is which? It works in 11 languages, and every listener's answers are added to the results, without a name.
+
+Behind it are 209 recordings by Sarvam's latest TTS model. Every feeling was recorded twice, so a change only counts when it is bigger than the difference between two readings of the same line. We measure pitch, melody, loudness, speed and breath, and Saaras checks that no words are lost.
+
+| What we found | What Kissa does about it |
+|---|---|
+| **A long whisper wears off.** Over four sentences the normal voice came back in all 11 languages: by the second half it was as present as in a plain reading (74% and 74%) | Long whispers are recorded sentence by sentence, which brings it down to 40%, better in all 11 languages. Repeating the whisper cue in one recording did not help ([`lib/perform.js`](lib/perform.js)) |
+| **Whisper, shout and anger are clear** in all 11 languages | Nothing to fix |
+| **Sadness hardly changes the voice.** Fear and confusion are close to plain too | Where the memory has a sigh or tears, Kissa adds them, so a sad line does not depend on the voice alone |
+| **The words survive the acting.** All 176 short clips matched their sentence by at least 94% | |
+
+The measurements show that a voice changed, not that it moved anyone, which is why people listen too. Each long passage was recorded once per language, with one voice. Code: [`scripts/voice-tests.mjs`](scripts/voice-tests.mjs), [`lib/measure.js`](lib/measure.js), raw numbers in [`results.json`](public/lab-clips/results.json). A test checks that every claim on the page matches the numbers.
+
 ## Sarvam at the heart
 
 | Product | What it does in Kissa | Code |
@@ -54,6 +69,7 @@ To look around without a key, run `node test/demo.mjs` and open http://localhost
 npm install             # only for the live-site tests
 npm test                # the tests need no key
 npm run voice-lab       # compare voices and emotions by ear
+node scripts/voice-tests.mjs   # record and measure the Voice Lab (uses credits)
 node scripts/make-words.mjs    # write the page in 10 languages again (uses credits)
 node scripts/make-sample.mjs   # record the finished story again (uses credits)
 ```
