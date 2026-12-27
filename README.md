@@ -4,11 +4,21 @@
 
 **[Try Kissa live](https://kissa-family.vercel.app)** · **[Watch the one-minute family film](https://x.com/KurraRamireddy/status/2137038063385907431)**
 
-No memory ready? Press **Hear a finished story**. It plays in one tap, in all 11 languages, with English subtitles. It is an example story we wrote. A first-time tester did not know what to press first, so this button now says so, and the next step waits right under the story.
+No memory ready? Press **Hear a finished story**. It plays in one tap, in all 11 languages, with English subtitles. It is an example story we wrote. A first-time tester did not know what to press first, so this button now says so, and the next step waits right under the story. The next first-time tester, a stranger at my college, pressed it within seconds.
 
 Many families have grandparents who tell their best stories in one language and grandchildren who live in another. Kissa turns a short spoken memory into an acted scene with a narrator, characters and feeling. The family appears as leather shadow puppets, inspired by *tholu bommalata*, the shadow theatre of Andhra Pradesh.
 
-![A Telugu story playing in Kissa: Ammamma tells of a rainy night at the station, with English subtitles](docs/main-screen.jpg)
+![Four moments of the same story: the grandmother begins at the rainy station, the girl runs with her lantern, Father laughs under his umbrella with the puppy, and the puppy gets the first glass of milk](docs/scenes.jpg)
+
+## Try it in one minute
+
+No sign-up, no key, nothing to type.
+
+1. Open [Kissa](https://kissa-family.vercel.app) and press **Hear a finished story**. Watch who enters, what they hold, and how the mouths follow the voices.
+2. Under the story, change **Hear it in** to another language. The same scene is acted again.
+3. In **Act in the play**, pick a puppet and press **Say it**. Your own voice takes the part. Nothing is saved.
+4. Open the [Voice Lab](https://kissa-family.vercel.app/lab) and guess the feeling in Sarvam's latest TTS voice.
+5. Have a memory? Press **Tell your own memory**, then type or say two or three sentences.
 
 ## How it works
 
