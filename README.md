@@ -2,7 +2,7 @@
 
 **Record a grandparent's memory. Hear it performed as an audio drama, in the grandchild's language.**
 
-**[Try Kissa live](https://kissa-family.netlify.app)** · **[Watch the 80-second demo](https://x.com/KurraRamireddy/status/2136426039232668031)**
+**[Try Kissa live](https://kissa-family.vercel.app)** · **[Watch the 80-second demo](https://x.com/KurraRamireddy/status/2136426039232668031)**
 
 No memory ready? Press **Hear a finished story**. It plays in one tap, in all 11 languages, with English subtitles. It is an example story we wrote. A first-time tester did not know what to press first, so this button now says so, and the next step waits right under the story.
 
@@ -23,7 +23,7 @@ Works with Telugu, Hindi, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati,
 
 ## Voice Lab: we tested the new voice, and Kissa got better
 
-**[Take the listening test](https://voice-lab--kissa-family.netlify.app/lab)**: one voice says the same everyday words in eight feelings. Can you tell which is which? It works in 11 languages, and every listener's answers are added to the results, without a name.
+**[Take the listening test](https://kissa-family.vercel.app/lab)**: one voice says the same everyday words in eight feelings. Can you tell which is which? It works in 11 languages, and every listener's answers are added to the results, without a name.
 
 Behind it are 209 recordings by Sarvam's latest TTS model. Every feeling was recorded twice, so a change only counts when it is bigger than the difference between two readings of the same line. We measure pitch, melody, loudness, speed and breath, and Saaras checks that no words are lost.
 
@@ -80,7 +80,18 @@ node scripts/make-sample.mjs   # record the finished story again (uses credits)
 
 ## Put it online
 
-Kissa runs on [Netlify](https://www.netlify.com), and its free plan is enough for a demo. Shared stories are kept in Netlify Blobs, which needs no setup.
+The live site runs on [Vercel](https://vercel.com), and keeps shared stories in a small Redis database from Upstash. Both have free plans. In your own copy, create the database in Vercel's Marketplace and connect it to the project, then:
+
+```sh
+npx vercel login
+npx vercel link
+node vercel/keys.mjs                      # copies the settings from .env, showing only their names
+npx vercel env add TTS_EXPRESSIVE production   # 1, if your voice model can act
+node vercel/build.mjs
+npx vercel deploy --prebuilt --prod
+```
+
+Kissa also runs on [Netlify](https://www.netlify.com), and its free plan is enough for a demo. Shared stories are kept in Netlify Blobs, which needs no setup.
 
 ```bash
 npm install
