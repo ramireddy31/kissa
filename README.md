@@ -2,7 +2,7 @@
 
 **Record a grandparent's memory. Hear it performed as an audio drama, in the grandchild's language.**
 
-**[Try Kissa live](https://kissa-family.vercel.app)** · **[Watch the 80-second demo](https://x.com/KurraRamireddy/status/2136426039232668031)**
+**[Try Kissa live](https://kissa-family.vercel.app)** · **[Watch the one-minute family film](https://x.com/KurraRamireddy/status/2137038063385907431)**
 
 No memory ready? Press **Hear a finished story**. It plays in one tap, in all 11 languages, with English subtitles. It is an example story we wrote. A first-time tester did not know what to press first, so this button now says so, and the next step waits right under the story.
 
