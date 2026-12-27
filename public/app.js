@@ -363,7 +363,7 @@ $("leaveBook").onclick = () => { $("bookView").hidden = true; document.body.clas
 const keys = () => JSON.parse(localStorage.getItem("kissa-keys") || "{}");
 $("share").onclick = () => busy($("share"), "Saving...", async () => {
   if (!story.id) {
-    if (story.lines.reduce((n, l) => n + l.audio.length, 0) >= 5_300_000) throw new Error("This story is too long to share. Remove a few lines and perform it again.");
+    if (story.lines.reduce((n, l) => n + l.audio.length, 0) >= 4_200_000) throw new Error("This story is too long to share. Remove a few lines and perform it again.");
     const { parts = [], ...saved } = story;
     const { id, ownerKey } = await api("stories", saved);
     story.id = id; story.replies = [];

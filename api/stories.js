@@ -24,7 +24,7 @@ export const POST = route("save", 6, async (request) => {
   need(Array.isArray(s.lines) && s.lines.length > 0 && s.lines.length <= 16, "This story has no lines.");
   need(Array.isArray(s.characters) && s.characters.length <= 6, "This story has too many characters.");
   need(s.lines.every((l) => isAudio(l?.audio)), "Finish making the audio before you share.");
-  need(s.lines.reduce((n, l) => n + l.audio.length, 0) < 5_300_000, "This story is too long to share. Remove a few lines and perform it again.");
+  need(s.lines.reduce((n, l) => n + l.audio.length, 0) < 4_200_000, "This story is too long to share. Remove a few lines and perform it again.");
   const story = {
     id: newId(), ownerKey: newId(), createdAt: new Date().toISOString(),
     title: text(s.title, 120), setting: text(s.setting, 200), teller: text(s.teller, 60),
