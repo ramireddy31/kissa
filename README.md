@@ -4,7 +4,7 @@
 
 **[Try Kissa live](https://kissa-family.netlify.app)** · **[Watch the 80-second demo](https://x.com/KurraRamireddy/status/2136426039232668031)**
 
-No memory ready? Press **Hear a finished story**. It plays in one tap, in all 11 languages, with English subtitles.
+No memory ready? Press **Hear a finished story**. It plays in one tap, in all 11 languages, with English subtitles. It is an example story we wrote.
 
 Many families have grandparents who tell their best stories in one language and grandchildren who live in another. Kissa turns a short spoken memory into an acted scene with a narrator, characters and feeling. The family appears as leather shadow puppets, inspired by *tholu bommalata*, the shadow theatre of Andhra Pradesh.
 
@@ -34,7 +34,7 @@ Works with Telugu, Hindi, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati,
 | Bulbul and Sarvam's latest TTS model | Acts every line | [`api/speak.js`](api/speak.js), [`lib/voices.js`](lib/voices.js) |
 | Sarvam Translate | Works beside Sarvam 105B when a relative picks another language. Prism compares both with the original, line by line, and the faithful one is used | [`api/translate.js`](api/translate.js), [`lib/script.js`](lib/script.js) |
 | Dubbing (Content Studio) | Says a family reply again in another language, in the sender's own voice. Only for replies whose sender agreed | [`api/dub.js`](api/dub.js), [`lib/sarvam.js`](lib/sarvam.js) |
-| Managed Agents | An agent divides the story into pages by place, writes them in two languages, picks words to learn, and finds questions about what the memory leaves out. A book that misses a line is refused | [`api/book.js`](api/book.js), [`scripts/make-bookmaker.mjs`](scripts/make-bookmaker.mjs) |
+| Cowork (Managed Agents) | `kissa-bookmaker`, our agent in [Cowork](docs/cowork-agent.jpg), makes the storybook. The site gives it work through the Managed Agents API. It divides the story into pages by place, writes them in two languages, picks words to learn, and finds questions about what the memory leaves out. A book that misses a line is refused | [`api/book.js`](api/book.js), [`scripts/make-bookmaker.mjs`](scripts/make-bookmaker.mjs) |
 
 ## Run it
 
@@ -59,7 +59,7 @@ node scripts/make-sample.mjs   # record the finished story again (uses credits)
 
 **Talking to Kissa** is optional. Make an agent in [Sarvam Voice Agents](https://indus.sarvam.ai/samvaad/build/my-agents), create a Voice Agents key (it is separate), and set `VOICE_AGENTS_KEY` and `VOICE_AGENT` (`org/workspace/app`). The server asks Sarvam for a short-lived address for each call, so the browser never sees the key. Without them, the button stays hidden.
 
-**Storybooks** are optional too. Run `node scripts/make-bookmaker.mjs` once to create the agent, and set the `BOOK_AGENT` it prints. Films need no setup: they are made in the visitor's own browser.
+**Storybooks** are optional too. Run `node scripts/make-bookmaker.mjs` once to create the agent, and set the `BOOK_AGENT` it prints. The agent then also appears in Cowork, under Agents. Films need no setup: they are made in the visitor's own browser.
 
 ## Put it online
 
