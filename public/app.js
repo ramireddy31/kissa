@@ -225,7 +225,7 @@ $("sample").onclick = () => { wakeSound(); return busy($("sample"), "Opening the
   $("script").hidden = true; $("family").hidden = true;
   setStage(); $("player").hidden = false; play(0);
 }); };
-$("own").onclick = () => { stop(); $("tell").scrollIntoView({ behavior: "smooth" }); $("record").focus({ preventScroll: true }); };
+$("own").onclick = () => { stop(); openWay("record"); $("tell").scrollIntoView({ behavior: "smooth" }); $("record").focus({ preventScroll: true }); };
 
 function setStage() {
   for (const id of ["title", "setting"]) { delete $(id).dataset.en; $(id).textContent = story[id]; }

@@ -146,3 +146,16 @@ button,.file,label,.ways b,.ways span,h1,h2{max-width:100%;overflow-wrap:anywher
 #partLines .mood{color:var(--red);font-weight:600}#partLines .row{margin-block:12px 4px;align-items:center}#partLines .state{margin:4px 0;font-weight:600;color:var(--green)}
 #cast .big:not([hidden]){display:flex}
 @media(max-width:640px){#castPuppets{grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:8px}.part{padding:8px 0}.part .art{height:92px}.part b{font-size:15px;letter-spacing:-.02em}}
+
+/* A first-time visitor sees one thing to press, then one thing to press next. */
+.words .start{position:relative;width:fit-content;margin:16px auto 13px;padding:5px 16px;background:var(--green);color:#fff;border-radius:8px;font:700 19px/1.4 var(--display);animation:nudge .8s ease-in-out infinite alternate}
+.start::after{content:"";position:absolute;left:50%;top:100%;translate:-50%;border:9px solid transparent;border-top-color:var(--green);border-bottom:0}
+@keyframes nudge{to{transform:translateY(-5px)}}
+.words .start-note{margin:10px auto 0;font-size:16px}
+.words:not(:has(#sample:not([hidden]))) :is(.start,.start-note){display:none}
+#sample{font-size:23px;padding:14px 30px;gap:12px}
+@media(max-width:640px){#sample{font-size:20px;padding:14px 18px;gap:10px}}
+#sample::before{content:"";flex:none;border:10px solid transparent;border-left:16px solid;border-right:0}
+.ways em{font:700 15px/1.4 var(--display);background:var(--red);color:#fff;border-radius:6px;padding:2px 10px;margin-bottom:4px}
+.ways [data-way=record]{border-color:var(--red)}
+.player #play,.player progress{order:-2}.player #own{order:-1;flex:1 0 100%;font-size:20px}
