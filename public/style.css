@@ -22,7 +22,7 @@ header{display:flex;gap:20px;align-items:center;justify-content:space-between;mi
 .puppet svg{width:100%;height:100%;display:block;overflow:visible}
 .puppet.left svg{transform:scaleX(-1)}
 .playing .puppet{opacity:.38}
-.playing .puppet.on{opacity:1;transform:scale(1.12)}.playing .puppet.on:first-child:not(:only-child){transform:translateX(5%) scale(1.12)}.playing .puppet.on:last-child:not(:only-child){transform:translateX(-5%) scale(1.12)}
+.playing .puppet.on{opacity:1;transform:scale(1.12)}.playing .puppet.on.first{transform:translateX(5%) scale(1.12)}.playing .puppet.on.last{transform:translateX(-5%) scale(1.12)}
 .arm{transform-origin:62px 100px}
 .on .arm{animation:wave .9s ease-in-out infinite alternate}
 .lid{animation:blink 3.4s infinite}.puppet:nth-child(2) .lid{animation-delay:-1.3s}.puppet:nth-child(3) .lid{animation-delay:-2.2s}.puppet:nth-child(4) .lid{animation-delay:-.6s}
@@ -36,7 +36,20 @@ header{display:flex;gap:20px;align-items:center;justify-content:space-between;mi
 @keyframes sway{from{rotate:-1.8deg}to{rotate:2deg;translate:0 -3px}}
 .playing .puppet:nth-child(even):not(.on) .head{animation-duration:3.7s}
 @keyframes speak{from{rotate:-3deg}to{rotate:3.5deg;translate:0 -7px}}
-.playing .puppet:not(.on) .arm{animation:listen 2.6s ease-in-out infinite alternate}
+.playing .puppet.off{opacity:0!important;flex-basis:0;margin-inline:0}.puppet{transition:opacity .5s,transform .4s,flex-basis .6s,margin .6s}
+.playing .puppet.wide{margin-right:64px}.playing .puppet.wide.left{margin-right:0;margin-left:64px}
+.playing .puppet.holds .arm{animation:hold 1.7s ease-in-out infinite alternate}
+.playing .puppet.under{scale:.88}
+.playing .puppet.runs{animation:run .3s ease-in-out infinite alternate}
+.wag,.look,.bounce,.near .thing{transform-box:fill-box}.wag{transform-origin:0 100%}.look{transform-origin:100% 100%}.near .thing{transform-origin:50% 100%}
+.playing .wag{animation:wag .28s ease-in-out infinite alternate}.playing .look{animation:look 1.3s ease-in-out infinite alternate}.playing .bounce{animation:bounce .45s ease-out infinite alternate}.near .thing{animation:enter .6s}
+@keyframes hold{from{transform:rotate(-2deg)}to{transform:rotate(-13deg)}}
+@keyframes run{from{rotate:3deg}to{rotate:9deg;translate:0 -16px}}
+@keyframes wag{from{transform:rotate(-16deg)}to{transform:rotate(24deg)}}
+@keyframes look{from{transform:rotate(-5deg)}to{transform:rotate(9deg)}}
+@keyframes bounce{to{transform:translateY(-26px)}}
+@keyframes enter{from{opacity:0;transform:translateX(50px)}}
+.playing .puppet:not(.on,.holds) .arm{animation:listen 2.6s ease-in-out infinite alternate}
 @keyframes listen{from{transform:rotate(12deg)}to{transform:rotate(-6deg)}}
 .on.shout svg,.on.angry svg{filter:none}.on.shout .arm,.on.angry .arm{animation-duration:.35s}
 .on.sad .arm,.on.whisper .arm{animation-duration:2s}
@@ -101,8 +114,8 @@ header{flex-wrap:wrap}#notice{order:3}
 #told{border-top:1px solid var(--line);margin-top:18px;padding-top:18px;scroll-margin-top:8px}
 .place{position:absolute;inset:0;width:100%;height:100%;animation:appear .9s}
 @keyframes appear{from{opacity:0}}
-.scenic .lamp{display:none}.scenic.playing .puppet{opacity:1}.scenic .puppet:not(.on){filter:brightness(.78) saturate(.7)}
-.scenic.dark .puppet:not(.on){filter:brightness(.5) saturate(.8)}
+.scenic .lamp{display:none}.scenic.playing .puppet{opacity:1}.scenic .puppet:not(.on,.told){filter:brightness(.78) saturate(.7)}
+.scenic.dark .puppet:not(.on,.told){filter:brightness(.5) saturate(.8)}
 .agree{display:flex;gap:10px;align-items:flex-start;max-width:68ch;margin:14px 0;font-size:16px}
 .agree input{width:22px;height:22px;flex:none;margin-top:2px}
 .dub{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
@@ -110,7 +123,7 @@ header{flex-wrap:wrap}#notice{order:3}
 .caption small{display:block;margin-top:4px;font-size:.68em;opacity:.85}
 .caption small:empty{display:none}
 @media(max-width:640px){
-  .cloth{height:500px}.puppets{height:48%;gap:0}.words:has(#sample:not([hidden]))~.puppets{height:36%}.puppet{flex:0 0 112px;margin-inline:-13px}
+  .cloth{height:500px}.puppets{height:48%;gap:0;padding:0 34px}.words:has(#sample:not([hidden]))~.puppets{height:36%}.puppet{flex:0 1 112px;min-width:0;margin-inline:-13px}.playing .puppet.wide{margin-right:22px}.playing .puppet.wide.left{margin-right:-13px;margin-left:22px}
   #lines li{grid-template-columns:minmax(0,1fr) 130px}#lines textarea,#lines .warn{grid-column:1/-1}
   .player button{flex:1 1 140px}
 }

@@ -1,3 +1,4 @@
+import { THINGS, placed } from "./scenes.js";
 // Leather shadow puppets, drawn from a few parts. Holes let the lamplight through.
 const LOOK = {
   narrator: { main: "#0d6b5c", trim: "#c4123a", hair: "#2a0a14", turban: true, dhoti: true },
@@ -62,7 +63,8 @@ function draw(role) {
     <path d="M70 46Q78 39 87 46 79 52 70 46Z" fill="${HOLE}"/><circle cx="80" cy="46" r="2.8" fill="#2a0a14"/><g class="lid" opacity="0"><path d="M68 46Q78 36 89 46 79 55 68 46Z" fill="${skin}"/><path d="M70 47Q79 52 87 47" fill="none" stroke="#2a0a14" stroke-width="1.8"/></g>
     ${k.dhoti ? "" : `<circle cx="57" cy="64" r="4.5" fill="${HOLE}"/><circle cx="57" cy="64" r="2" fill="${k.trim}"/><circle cx="86" cy="36" r="2.6" fill="${k.trim}"/>`}
   </g>
-  <g class="arm"><path d="M54 94Q66 90 72 100L88 122 110 112 114 119 88 136 80 134 58 110Z" fill="${skin}"/><path d="M52 92Q68 86 74 102L78 109 62 118Q50 106 52 92Z" fill="${k.main}"/><path d="M108 111L122 103 124 107 117 112 125 113 124 117 112 121Z" fill="${skin}"/><path d="M99 115L105 125 102 127 95 118Z" fill="${HOLE}"/></g>
+  <g class="arm"><path d="M54 94Q66 90 72 100L88 122 110 112 114 119 88 136 80 134 58 110Z" fill="${skin}"/><path d="M52 92Q68 86 74 102L78 109 62 118Q50 106 52 92Z" fill="${k.main}"/><path d="M108 111L122 103 124 107 117 112 125 113 124 117 112 121Z" fill="${skin}"/><path d="M99 115L105 125 102 127 95 118Z" fill="${HOLE}"/><g class="held"></g></g>
+  <g class="near"></g>
 </svg>`;
 }
 
@@ -75,6 +77,23 @@ export function showPuppets(stage, characters) {
     el.innerHTML = draw(c.role); // Only our own drawing: no story text goes in here.
     return el;
   }));
+}
+// Who is on stage during a line, and what they hold. Without a scene, everyone comes back with empty hands.
+export function arrange(stage, scene, speaker) {
+  const here = [...stage.children].filter((el) => !scene || (scene.cast.includes(el.dataset.id) && (el.dataset.id !== "narrator" || speaker === "narrator")));
+  for (const el of stage.children) {
+    const i = here.indexOf(el), young = el.classList.contains("young"), k = young ? 1.3 : 1, things = scene && i >= 0 ? placed(scene.things, el.dataset.id) : [];
+    el.classList.toggle("off", i < 0);
+    el.classList.toggle("first", i === 0 && here.length > 1); el.classList.toggle("last", i > 0 && i === here.length - 1);
+    if (i >= 0) el.classList.toggle("left", !scene?.run && here.length > 1 && i >= here.length / 2);
+    el.classList.toggle("runs", Boolean(scene?.run) && el.dataset.id !== "narrator");
+    el.classList.toggle("told", speaker === "narrator" && Boolean(scene?.seen.includes(el.dataset.id))); el.classList.toggle("under", things.some((q) => q.name === "umbrella"));
+    el.classList.toggle("holds", things.some((q) => !q.ground)); el.classList.toggle("wide", things.some((q) => q.ground && q.name !== "milk"));
+    const names = things.map((q) => q.name).join(); if (el.dataset.things === names) continue; // Unchanged things keep moving smoothly.
+    el.dataset.things = names;
+    const art = (ground) => things.filter((q) => q.ground === ground).map((q) => `<g transform="translate(${q.x + (young && ground ? 8 : 0)} ${q.y}) scale(${k})"><g class="thing">${THINGS[q.name].art}</g></g>`).join(""); // Only our own drawings.
+    el.querySelector(".held").innerHTML = art(false); el.querySelector(".near").innerHTML = art(true);
+  }
 }
 export function spotlight(stage, id, emotion) {
   for (const el of stage.children) {

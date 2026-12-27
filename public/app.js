@@ -1,6 +1,7 @@
 import { split, startRecording, toSamples, toWav } from "./audio.js";
-import { loudness, openAt, showPuppets, speakWith, spotlight } from "./puppets.js";
+import { arrange, loudness, openAt, showPuppets, speakWith, spotlight } from "./puppets.js";
 import { showPlace } from "./scenery.js";
+import { direct } from "./scenes.js";
 import { actors, openParts, partFor, sendPart, showCast } from "./cast.js";
 import { learnPage, put, t, useLanguage } from "./i18n.js";
 
@@ -265,7 +266,8 @@ function play(index) {
   const floor = $("caption").offsetHeight;
   $("puppets").style.bottom = `${floor}px`; $("puppets").style.maxHeight = `calc(100% - ${floor + 8}px)`;
   spotlight($("puppets"), line.character, line.emotion);
-  showPlace($("cloth"), line, floor, $("puppets").querySelector(".on"));
+  const scene = direct(story)[index]; arrange($("puppets"), scene, line.character);
+  showPlace($("cloth"), line, floor, $("puppets").querySelector(".on"), index, scene.run);
   $("progress").value = index / story.lines.length;
   put($("play"), "Pause");
   const ours = withOurs() && partFor(story, index)?.audio;
@@ -290,7 +292,7 @@ async function moveMouth(puppet, sound) {
 function stop() {
   player.pause(); playing = null;
   $("cloth").classList.remove("playing", "has-caption"); $("caption").hidden = true; $("puppets").removeAttribute("style"); showPlace($("cloth"), null);
-  spotlight($("puppets"), null); put($("play"), "Play"); $("progress").value = 0;
+  spotlight($("puppets"), null); arrange($("puppets"), null); put($("play"), "Play"); $("progress").value = 0;
 }
 $("play").onclick = () => {
   if (!playing) return begin();

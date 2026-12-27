@@ -2,7 +2,8 @@
 // and rain where the memory had rain. It is filmed here in the browser, so nothing is uploaded.
 import { t } from "./i18n.js";
 import { MOUTH, drawPuppet, loudness, mouth, openAt } from "./puppets.js";
-import { paintPlace } from "./scenery.js";
+import { SPEED, camera as view, paintPlace } from "./scenery.js";
+import { THINGS, direct, placed } from "./scenes.js";
 
 const W = 864, H = 1080, PICTURE = 800; // Upright, so it fills a phone.
 const ease = (v) => { v = Math.min(1, Math.max(0, v)); return v * v * (3 - 2 * v); };
@@ -19,7 +20,12 @@ async function parts(role) {
   const only = (name) => (s) => [...s.children].forEach((e) => { if (!e.classList.contains(name)) e.remove(); });
   return [await cut((s) => s.querySelectorAll(".head,.arm").forEach((e) => e.remove())), await cut(only("head")), await cut(only("arm"))];
 }
-function puppet(x, [body, head, arm], at, ground, height, { flip = 1, swing = 0, nod = 0, shade = 0, lean = 0, hop = 0, open = 0, shut = false }) {
+async function pictures(names) {
+  const all = new Map();
+  for (const name of names) { const img = new Image(); img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="920" viewBox="-80 -150 160 230">${THINGS[name].art}</svg>`)}`; await img.decode(); all.set(name, img); }
+  return all;
+}
+function puppet(x, [body, head, arm], at, ground, height, { flip = 1, swing = 0, nod = 0, shade = 0, lean = 0, hop = 0, open = 0, shut = false, things = [], beat = 0, grow = 1 }) {
   const s = height / 240; x.save(); x.translate(at, ground - hop); x.rotate(lean); x.scale(s * flip, s); x.translate(-65, -236);
   if (shade) x.filter = `brightness(${1 - shade})`;
   x.drawImage(body, 0, -10, 130, 250);
@@ -30,7 +36,9 @@ function puppet(x, [body, head, arm], at, ground, height, { flip = 1, swing = 0,
   if (open > 0.05) { fill(m.gap, MOUTH.gap); if (m.teeth) fill(m.teeth, MOUTH.teeth); oval(m.tongue, MOUTH.tongue); }
   if (shut) { fill("M68 46Q78 36 89 46 79 55 68 46Z", MOUTH.skin); x.strokeStyle = "#2a0a14"; x.lineWidth = 1.8; x.stroke(new Path2D("M70 47Q79 52 87 47")); }
   x.restore();
-  x.translate(62, 100); x.rotate(swing); x.translate(-62, -100); x.drawImage(arm, 0, -10, 130, 250); x.restore();
+  const thing = ({ img, x: a, y: b, ground }) => { x.save(); x.translate(a + (ground && grow > 1 ? 8 : 0), b - (ground ? 3 * Math.abs(sin(beat * 5)) : 0)); x.rotate(ground ? 0.05 * sin(beat * 5) : 0); x.scale(grow, grow); x.drawImage(img, -80, -150, 160, 230); x.restore(); };
+  x.save(); x.translate(62, 100); x.rotate(swing); x.translate(-62, -100); x.drawImage(arm, 0, -10, 130, 250); things.filter((q) => !q.ground).forEach(thing); x.restore();
+  things.filter((q) => q.ground).forEach(thing); x.restore();
 }
 function lines(x, words, font, width) {
   x.font = font; const out = [""];
@@ -46,12 +54,15 @@ export async function makeFilm(story, { onProgress, signal }) {
   const loud = voices.map(loudness), blink = (T, i) => (T * 0.3 + i * 0.37) % 1 < 0.045;
   const role = new Map(story.characters.map((c) => [c.id, c.role])), cut = new Map();
   for (const r of new Set(role.values())) cut.set(r, await parts(r));
+  const scenes = direct(story), art = await pictures(new Set(scenes.flatMap((s) => s.things.map((q) => q.name))));
   const face = getComputedStyle(document.documentElement).getPropertyValue("--display"), plainFace = getComputedStyle(document.documentElement).getPropertyValue("--body");
   await document.fonts.ready;
 
   // The plan: a title, every line, an end. Times are in seconds.
   let at = 3; const shots = story.lines.map((line, i) => { const shot = { line, i, at, length: voices[i].duration + 0.45 }; at += shot.length; return shot; });
   shots.forEach((s, i) => { s.since = i && shots[i - 1].line.place === s.line.place && shots[i - 1].line.time === s.line.time && s.line.place ? shots[i - 1].since : s.at; });
+  for (const s of shots) { s.scene = scenes[s.i]; s.t0 = shots.some((q) => q.at < s.since && q.line.place === s.line.place) ? 20 : 0; s.runs = shots.find((q) => q.since === s.since && scenes[q.i].run)?.at ?? 0; }
+  const place = (s, T) => { const t1 = T - s.since + s.t0; paintPlace(x, s.line, t1, W, PICTURE, { ...view(s.i, t1), run: s.scene.run, scroll: s.scene.run ? (T - s.runs) * SPEED : 0 }); };
   const end = at, total = at + 3.2;
 
   const canvas = Object.assign(document.createElement("canvas"), { width: W, height: H }), x = canvas.getContext("2d", { alpha: false });
@@ -71,18 +82,26 @@ export async function makeFilm(story, { onProgress, signal }) {
     const s = shots.findLast((q) => T >= q.at), k = (T - s.at) / s.length, { line } = s;
     x.fillStyle = "#1d060e"; x.fillRect(0, 0, W, H); x.save(); x.beginPath(); x.rect(0, 0, W, PICTURE); x.clip();
     const zoom = 1.02 + 0.1 * ease(k), side = s.i % 2 ? -1 : 1; x.translate(W / 2, PICTURE * 0.62); x.scale(zoom, zoom); x.translate(-W / 2 + side * 16 * (k - 0.5), -PICTURE * 0.62);
-    if (line.place) paintPlace(x, line, T - s.since, W, PICTURE); else { x.save(); x.translate(0, -140); lamp(); x.restore(); }
-    // The one who speaks stands in the light. The one who spoke before listens.
-    const before = story.lines.slice(0, s.i).findLast((l) => l.character !== line.character && l.character !== "narrator" && l.place === line.place);
-    const me = role.get(line.character) ?? "narrator", dark = line.time === "night" ? 0.45 : 0.25, big = 560, strong = ["angry", "shout", "fear"].includes(line.emotion);
-    const open = openAt(loud[s.i], T - s.at - 0.1), arrive = 1 - ease((T - s.at) / 0.45); // The speaker steps in, and moves with the voice.
-    if (before && line.character !== "narrator") puppet(x, cut.get(role.get(before.character)), W / 2 + side * 215, PICTURE - 12, big * (small(role.get(before.character)) ? 0.72 : 1), { flip: -side, shade: dark, swing: 0.02 + 0.14 * sin(T * 2), nod: 0.06 * sin(T * 1.7), lean: 0.025 * sin(T * 1.9), shut: blink(T, 2) });
-    puppet(x, cut.get(me), before && line.character !== "narrator" ? W / 2 - side * (190 + 90 * arrive) : W / 2 - 40 - 90 * arrive, PICTURE - 12, big * (small(me) ? 0.76 : 1), { flip: before && line.character !== "narrator" ? side : 1, swing: -0.3 - 0.35 * open + (strong ? 0.36 : 0.3) * sin(T * (strong ? 8 : 3.6)), nod: 0.08 * sin(T * (strong ? 7 : 3.9)) - 0.06 * open, lean: 0.045 * sin(T * (strong ? 5 : 2.7)), hop: 12 * open + 26 * sin(Math.PI * arrive), open, shut: blink(T, s.i) });
+    if (line.place) place(s, T); else { x.save(); x.translate(0, -140); lamp(); x.restore(); }
+    const last = shots[s.i - 1], gone = s.since === s.at && last?.line.place && line.place ? (T - s.at) / 0.8 : 1; // The old place is pulled away like a painted cloth.
+    if (gone < 1) { x.save(); x.translate(-ease(gone) * W * 1.1, 0); x.beginPath(); x.rect(-20, -40, W + 40, PICTURE + 80); x.clip(); place(last, s.at); x.fillStyle = "#c4123a"; x.fillRect(W + 8, -40, 12, PICTURE + 80); x.restore(); }
+    // The one who speaks stands in the light. The people the words are about are there too, with what they hold.
+    const dark = line.time === "night" ? 0.45 : 0.25, strong = ["angry", "shout", "fear"].includes(line.emotion), open = openAt(loud[s.i], T - s.at - 0.1), arrive = 1 - ease((T - s.at) / 0.45);
+    const others = [...new Set([...s.scene.seen, ...[...s.scene.cast].reverse()])].filter((id) => id !== line.character && id !== "narrator" && role.has(id)).slice(0, 2);
+    const here = story.characters.map((c) => c.id).filter((id) => id === line.character || others.includes(id)), n = here.length, big = [560, 560, 540, 460][n];
+    const hold = here.map((id) => placed(s.scene.things, id).map((q) => ({ ...q, img: art.get(q.name) }))), room = here.map((_, i) => 1 + (hold[i].some((q) => q.ground && q.name !== "milk") ? 0.45 : 0)), all = room.reduce((p, q) => p + q, 0); let left = 0;
+    here.map((id, i) => {
+      const me = role.get(id), young = small(me), on = id === line.character, flip = !s.scene.run && n > 1 && i >= n / 2 ? -1 : 1, extra = room[i] - 1, runs = s.scene.run && id !== "narrator", held = hold[i].some((q) => !q.ground);
+      const at = W * (0.05 + (0.9 * (left + 0.5 + (flip < 0 ? extra : 0))) / all); left += room[i];
+      return { on, run: () => puppet(x, cut.get(me), at - (on ? flip * 90 * arrive : 0), PICTURE - 34, big * (young ? 0.74 : 1), { flip, things: hold[i], beat: T, grow: young ? 1.3 : 1, shade: on || (line.character === "narrator" && s.scene.seen.includes(id)) ? 0 : dark, shut: blink(T, i + s.i), open: on ? open : 0,
+        swing: held ? -0.12 + 0.1 * sin(T * 1.9) : on ? -0.3 - 0.35 * open + (strong ? 0.36 : 0.3) * sin(T * (strong ? 8 : 3.6)) : 0.02 + 0.14 * sin(T * 2 + i), nod: on ? 0.08 * sin(T * (strong ? 7 : 3.9)) - 0.06 * open : 0.06 * sin(T * 1.7 + i),
+        lean: runs ? flip * (0.1 + 0.05 * sin(T * 10)) : on ? 0.045 * sin(T * (strong ? 5 : 2.7)) : 0.025 * sin(T * 1.9 + i), hop: (runs ? 22 * Math.abs(sin(T * 10)) : 0) + (on ? 12 * open + 26 * sin(Math.PI * arrive) : 0) }) };
+    }).sort((p, q) => p.on - q.on).forEach((q) => q.run());
     x.restore();
     const v = x.createLinearGradient(0, PICTURE - 90, 0, PICTURE); v.addColorStop(0, "rgba(29,6,14,0)"); v.addColorStop(1, "#1d060e"); x.fillStyle = v; x.fillRect(0, PICTURE - 90, W, 90);
     const native = story.language !== "en-IN" && line.plain, long = line.text.length > 110, y = middle(line.text, PICTURE + 44, `600 ${long ? 33 : 40}px ${face}`, "#ffe3a3", W - 60, 1.32);
     if (native) middle(line.plain, y + 8, `400 ${long ? 25 : 28}px ${plainFace}`, "#fff", W - 70, 1.28);
-    if (T - s.since < 0.4 && s.since === s.at) { x.fillStyle = `rgba(29,6,14,${1 - (T - s.at) / 0.4})`; x.fillRect(0, 0, W, PICTURE); }
+    if (T - s.since < 0.4 && s.since === s.at && !(last?.line.place && line.place)) { x.fillStyle = `rgba(29,6,14,${1 - (T - s.at) / 0.4})`; x.fillRect(0, 0, W, PICTURE); }
     fade(T);
   }
   function fade(T) { const k = max(1 - T / 0.4, 1 - (total - T) / 0.6, 0); if (k > 0) { x.fillStyle = `rgba(0,0,0,${min(1, k)})`; x.fillRect(0, 0, W, H); } }

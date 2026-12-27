@@ -6,8 +6,8 @@ const { sin, cos, abs, floor, min, max, PI } = Math;
 const pick = (i) => { const v = sin(i * 127.1) * 43758.5453; return v - floor(v); }; // The same "random" value every time.
 // Some devices ask for less motion. There the scene moves slowly, and only while the play runs: the visitor pressed Play to see it.
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let moved = 20, last = 0;
-const calmTime = () => { const now = performance.now(); if (canvas.closest(".playing")) moved += min(100, now - last) / 2500; last = now; return moved; };
+let moved = 0, last = 0;
+const calmTime = () => { const now = performance.now(); if (canvas.closest(".playing")) moved += min(100, now - last) / 1600; last = now; return moved; };
 let x; // The canvas being painted.
 
 const rect = (a, b, w, h, f) => { x.fillStyle = f; x.fillRect(a, b, w, h); };
@@ -32,7 +32,7 @@ function outside(m, scene, t) {
   if (scene.time === "night" && !rain) { for (let i = 0; i < 60; i++) { x.globalAlpha = 0.4 + 0.5 * abs(sin(t + i)); circle(pick(i) * 2400 - 1200, pick(i + 70) * 330 - 60, 1.8, "#fff6d8"); } x.globalAlpha = 1; circle(430, 90, 38, "#fff1c4"); glow(430, 90, 190, "255,241,196", 0.5); }
   if (scene.time !== "night" && !rain) { const y = scene.time === "day" ? 90 : 430; circle(430, y, 46, "#ffe9a0"); glow(430, y, 280, "255,220,130", 0.7); }
   for (let i = 0; i < (rain ? 11 : 5); i++) { x.globalAlpha = rain ? 0.4 : 0.35; x.fillStyle = scene.time === "night" ? "#53618f" : rain ? "#76879c" : "#fff"; x.beginPath(); x.ellipse(((i * 331 + t * 7) % 2600) - 1300, 50 + pick(i) * 150, 170, 28 + pick(i + 9) * 22, 0, 0, 7); x.fill(); } x.globalAlpha = 1;
-  x.fillStyle = m.hill; x.beginPath(); x.moveTo(-1600, G); for (let i = 0; i <= 32; i++) { const a = -1600 + i * 100; x.lineTo(a, G - 150 - 60 * sin(a * 0.0031) - 34 * sin(a * 0.0083 + 2)); } x.lineTo(1600, G); x.fill();
+  x.fillStyle = m.hill; x.beginPath(); x.moveTo(-1600, G); for (let i = 0; i <= 32; i++) { const a = -1600 + i * 100; const b = a + (scene.scroll ?? 0) * 0.25; x.lineTo(a, G - 150 - 60 * sin(b * 0.0031) - 34 * sin(b * 0.0083 + 2)); } x.lineTo(1600, G); x.fill();
   rect(-1600, G - 6, 3200, 700, fade(G, G + 160, ...m.ground));
 }
 function palm(a, h, color, t) {
@@ -44,6 +44,8 @@ function hut(a, s, lit) {
   rect(a - 90 * s, G - 130 * s, 180 * s, 130 * s, "#b56a42"); rect(a - 90 * s, G - 22 * s, 180 * s, 22 * s, "#f1dfba"); rect(a - 22 * s, G - 92 * s, 44 * s, 92 * s, lit ? "#ffcf74" : "#5a2c20");
   shape([[a - 128 * s, G - 118 * s], [a, G - 232 * s], [a + 128 * s, G - 118 * s]], "#8a5a2c"); if (lit) glow(a, G - 50 * s, 170 * s, LAMP);
 }
+// When someone runs, the place passes by them. What leaves on the left comes back on the right.
+const roll = (a, scene, span = 2530) => ((((a - (scene.scroll ?? 0) + span / 2) % span) + span) % span) - span / 2;
 const PAINT = {
   home(m, scene, t) {
     const dark = scene.time !== "day"; rect(-1600, -900, 3200, 1600, fade(0, G, "#b8623c", "#d98a50"));
@@ -52,14 +54,14 @@ const PAINT = {
     rect(a + 106, b, 8, 230, "#5a2c20"); rect(a, b + 110, 220, 8, "#5a2c20"); rect(-650, G - 190, 260, 14, "#5a2c20"); for (const q of [-620, -555, -490, -425]) { x.fillStyle = "#e0ad52"; x.beginPath(); x.ellipse(q, G - 214, 24, 25, 0, 0, 7); x.fill(); rect(q - 15, G - 245, 30, 8, "#a8702c"); } rect(-645, G - 176, 12, 176, "#5a2c20"); rect(-407, G - 176, 12, 176, "#5a2c20");
     if (dark) { rect(-1600, -900, 3200, 2300, scene.time === "night" ? "rgba(24,10,40,.5)" : "rgba(60,16,30,.25)"); x.strokeStyle = "#2a120e"; x.lineWidth = 4; x.beginPath(); x.moveTo(-120, -300); x.lineTo(-120, 150); x.stroke(); shape([[-160, 180], [-80, 180], [-102, 150], [-138, 150]], "#2a120e"); rect(-138, 180, 36, 42, "#ffe08c"); glow(-120, 205, 620, LAMP, 1.15 + (0.06 * sin(t * 9))); }
   },
-  village(m, scene, t) { outside(m, scene, t); palm(-560, 330, m.tree, t); palm(610, 370, m.tree, t); hut(-330, 1.25, scene.time !== "day"); hut(420, 1, scene.time !== "day"); },
-  road(m, scene, t) { outside(m, scene, t); for (let i = -4; i < 5; i++) palm(i * 230 + pick(i + 9) * 90, 270 + pick(i + 5) * 130, m.tree, t); shape([[-240, G + 260], [240, G + 260], [46, G - 4], [-46, G - 4]], scene.time === "night" ? "#46517a" : "#e6cc98"); },
+  village(m, scene, t) { outside(m, scene, t); palm(roll(-560, scene), 330, m.tree, t); palm(roll(610, scene), 370, m.tree, t); hut(roll(-330, scene), 1.25, scene.time !== "day"); hut(roll(420, scene), 1, scene.time !== "day"); },
+  road(m, scene, t) { outside(m, scene, t); for (let i = -5; i < 6; i++) palm(roll(i * 230 + pick(i + 9) * 90, scene), 270 + pick(i + 5) * 130, m.tree, t); if (scene.run) { rect(-1600, G - 2, 3200, 60, scene.time === "night" ? "#46517a" : "#e6cc98"); for (let i = -5; i < 6; i++) { const a = roll(i * 230 + 60, scene); rect(a, G + 24, 90, 6, scene.time === "night" ? "#6a76a4" : "#c4a468"); } } else shape([[-240, G + 260], [240, G + 260], [46, G - 4], [-46, G - 4]], scene.time === "night" ? "#46517a" : "#e6cc98"); },
   station(m, scene, t) {
     outside(m, scene, t); const lit = scene.time !== "day"; palm(-760, 340, m.tree, t); palm(700, 350, m.tree, t);
     rect(-640, G - 270, 700, 270, "#a8623f"); shape([[-690, G - 266], [-570, G - 360], [-10, G - 360], [120, G - 266]], "#6b2c3a"); for (let i = 0; i < 15; i++) shape([[-690 + i * 54, G - 266], [-636 + i * 54, G - 266], [-663 + i * 54, G - 240]], i % 2 ? "#c4123a" : "#f4e4bc");
     for (const a of [-570, -360, -150]) { rect(a, G - 196, 110, 130, "#4a2520"); rect(a + 8, G - 188, 94, 114, lit ? "#ffd06e" : "#bfe0e4"); rect(a + 51, G - 188, 6, 114, "#4a2520"); if (lit) glow(a + 55, G - 130, 190, LAMP, 0.9); }
     circle(-290, G - 314, 29, "#3a1c20"); circle(-290, G - 314, 24, "#fff1c4"); x.strokeStyle = "#2a0a14"; x.lineWidth = 4; x.beginPath(); x.moveTo(-290, G - 332); x.lineTo(-290, G - 314); x.lineTo(-278, G - 307); x.stroke();
-    const k = calm ? 1 : 1 - (1 - min(1, t / 9)) ** 3, a = 1300 - k * 1130, y = G - 4; // A steam train comes in and stops.
+    const k = 1 - (1 - min(1, t / 9)) ** 3, a = 1300 - k * 1130, y = G - 4; // A steam train comes in and stops.
     rect(a, y - 150, 250, 100, "#1d1a26"); rect(a + 230, y - 196, 150, 146, "#262230"); rect(a + 256, y - 176, 44, 46, "#ffd06e"); rect(a + 318, y - 176, 44, 46, "#ffd06e"); rect(a + 34, y - 206, 32, 60, "#1d1a26"); circle(a + 6, y - 100, 46, "#262230"); circle(a - 6, y - 100, 18, "#fff6d8");
     for (let j = 0; j < 3; j++) { const o = a + 396 + j * 420; rect(o, y - 184, 404, 134, "#7a2838"); rect(o, y - 116, 404, 8, "#d9a852"); for (let i = 0; i < 5; i++) rect(o + 26 + i * 74, y - 166, 46, 42, lit ? "#ffd06e" : "#d6eef0"); for (const q of [60, 130, 280, 350]) circle(o + q, y - 28, 24, "#33303c"); }
     for (let i = 0; i < 4; i++) { const q = a + 50 + i * 84; circle(q, y - 30, 28, "#33303c"); x.strokeStyle = "#857e8c"; x.lineWidth = 4; for (let n = 0; n < 4; n++) { const r = a * 0.035 + n * 0.785; x.beginPath(); x.moveTo(q - cos(r) * 24, y - 30 - sin(r) * 24); x.lineTo(q + cos(r) * 24, y - 30 + sin(r) * 24); x.stroke(); } }
@@ -84,7 +86,7 @@ const PAINT = {
       for (let n = 0; n < 9; n++) circle(a + 26 + n * 24, G - 100 - (n % 2) * 12, 14, [["#e8662c", "#f0a03c"], ["#6aa03c", "#96bf4a"], ["#f2c230", "#e8a020"], ["#b83250", "#7a3a8a"]][i][n % 2]); if (lit) glow(a + 120, G - 160, 210, LAMP); });
   },
   field(m, scene, t) {
-    outside(m, scene, t); const n = scene.time === "night"; for (let r = 0; r < 4; r++) { x.strokeStyle = n ? ["#1f4038", "#234a40", "#28564a", "#2e6254"][r] : ["#5f9a3c", "#74ad44", "#8abf50", "#a2cf60"][r]; x.lineWidth = 5; for (let i = 0; i < 80; i++) { const a = -1200 + i * 30 + (r % 2) * 15, w = sin(t * 1.6 + a * 0.02) * 7; x.beginPath(); x.moveTo(a, G + r * 14); x.quadraticCurveTo(a, G - 26 + r * 12, a + 8 + w, G - 46 + r * 12); x.stroke(); } } palm(-600, 340, m.tree, t); hut(520, 0.9, scene.time !== "day");
+    outside(m, scene, t); const n = scene.time === "night"; for (let r = 0; r < 4; r++) { x.strokeStyle = n ? ["#1f4038", "#234a40", "#28564a", "#2e6254"][r] : ["#5f9a3c", "#74ad44", "#8abf50", "#a2cf60"][r]; x.lineWidth = 5; for (let i = 0; i < 80; i++) { const a = -1200 + i * 30 + (r % 2) * 15 - ((scene.scroll ?? 0) % 30), w = sin(t * 1.6 + a * 0.02) * 7; x.beginPath(); x.moveTo(a, G + r * 14); x.quadraticCurveTo(a, G - 26 + r * 12, a + 8 + w, G - 46 + r * 12); x.stroke(); } } palm(roll(-600, scene), 340, m.tree, t); hut(roll(520, scene), 0.9, scene.time !== "day");
   },
 };
 function drops(t, a, b, w, h, count) {
@@ -92,9 +94,12 @@ function drops(t, a, b, w, h, count) {
 }
 
 // Paints a place into any picture, "t" seconds after the scene began. Used by the film and the storybook.
-export function paintPlace(context, line, t, w, h) {
-  const before = x, z = max(h / 560, w / 1500), s = { place: line.place, time: MOOD[line.time] ? line.time : "day", weather: line.weather };
-  x = context; x.save(); x.translate(w / 2, h - 14 - G * z); x.scale(z, z); PAINT[s.place](MOOD[s.time], s, t); x.restore();
+// "view" is the camera: how far it looks to the side, how close it is, and how far a runner has come.
+export const camera = (i, t) => ({ side: [-40, 170, -150, 110, -200, 60][i % 6] + 70 * sin(t * 0.22 + i), close: [1.04, 1.2, 1.1, 1.26, 1.14, 1.3][i % 6] + 0.05 * sin(t * 0.17 + i * 2) });
+export const SPEED = 260;
+export function paintPlace(context, line, t, w, h, { side = 0, close = 1, run = false, scroll = 0 } = {}) {
+  const before = x, z = max(h / 560, w / 1500), s = { place: line.place, time: MOOD[line.time] ? line.time : "day", weather: line.weather, run, scroll };
+  x = context; x.save(); x.translate(w / 2, h - 14); x.scale(z * close, z * close); x.translate(-side, -G); PAINT[s.place](MOOD[s.time], s, t); x.restore();
   if (s.weather === "rain" && s.place !== "home") drops(t, 0, -20, w, h + 30, 150);
   x = before;
 }
@@ -104,27 +109,39 @@ export function picture(line, w = 1000, h = 520) {
 }
 export const known = (line) => PLACES.includes(line?.place);
 const same = (a, b) => a?.place === b?.place && a?.time === b?.time && a?.weather === b?.weather;
-let canvas, scene = null, since = 0, frame = 0, floor0 = 0, actor = null;
+let canvas, old, scene = null, since = 0, frame = 0, floor0 = 0, actor = null, shot = 0, eye = null, running = false, runFrom = 0, changed = 0;
+const been = new Set(); // A place we return to is as we left it: the train has already come in.
 
 // Shows the place of this line, or the plain cloth when there is none. "bottom" is the height of the caption.
-export function showPlace(cloth, line, bottom = 0, speaker = null) {
+export function showPlace(cloth, line, bottom = 0, speaker = null, index = 0, run = false) {
   canvas ??= Object.assign(document.createElement("canvas"), { className: "place", ariaHidden: "true" });
   if (!canvas.isConnected) cloth.prepend(canvas);
   const next = known(line) ? { place: line.place, time: MOOD[line.time] ? line.time : "day", weather: line.weather === "rain" ? "rain" : "clear" } : null;
-  floor0 = bottom; actor = speaker;
-  if (!same(next, scene)) { scene = next; since = performance.now(); canvas.style.animation = "none"; void canvas.offsetWidth; canvas.style.animation = ""; }
+  floor0 = bottom; actor = speaker; shot = index;
+  if (!same(next, scene)) {
+    if (scene && next && canvas.width) { old ??= document.createElement("canvas"); old.width = canvas.width; old.height = canvas.height; old.getContext("2d").drawImage(canvas, 0, 0); changed = performance.now(); } else changed = 0;
+    const start = next && been.has(next.place) ? 20 : 0; since = performance.now() - start * 1000; moved = start; last = performance.now();
+    scene = next; eye = null; running = false; if (scene) been.add(scene.place); else been.clear();
+  }
+  if (run && !running) runFrom = time(); running = run;
   canvas.hidden = !scene; cloth.classList.toggle("scenic", Boolean(scene)); cloth.classList.toggle("dark", Boolean(scene) && scene.time === "night");
   cancelAnimationFrame(frame); if (scene) paint();
 }
+const time = () => (calm ? calmTime() : (performance.now() - since) / 1000);
 function paint() {
   const w = canvas.clientWidth, h = canvas.clientHeight, dpr = min(1.5, devicePixelRatio || 1);
   if (w && h) {
     if (canvas.width !== floor(w * dpr) || canvas.height !== floor(h * dpr)) { canvas.width = floor(w * dpr); canvas.height = floor(h * dpr); }
-    x = canvas.getContext("2d"); const t = calm ? calmTime() : (performance.now() - since) / 1000, area = max(120, h - floor0), z = max(area / 560, w / 1500);
-    x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, canvas.width, canvas.height); x.setTransform(z * dpr, 0, 0, z * dpr, (w / 2) * dpr, (area - 14 - G * z) * dpr);
-    PAINT[scene.place](MOOD[scene.time], scene, t);
+    x = canvas.getContext("2d"); const t = time(), area = max(120, h - floor0), z = max(area / 560, w / 1500);
+    // Every line has its own view, and the camera glides from one to the next.
+    const to = camera(shot, t); eye ??= to; eye = { side: eye.side + (to.side - eye.side) * 0.05, close: eye.close + (to.close - eye.close) * 0.05 }; const q = z * eye.close * dpr;
+    x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, canvas.width, canvas.height); x.setTransform(q, 0, 0, q, (w / 2) * dpr - eye.side * q, (area - 14) * dpr - G * q);
+    PAINT[scene.place](MOOD[scene.time], { ...scene, run: running, scroll: running ? (t - runFrom) * SPEED : 0 }, t);
     x.setTransform(dpr, 0, 0, dpr, 0, 0); if (scene.weather === "rain" && scene.place !== "home") { rect(0, 0, w, h, "rgba(20,30,60,.16)"); drops(t, 0, -20, w, area + 30, floor(w / 6)); }
     if (actor && scene.time !== "day") { const a = actor.getBoundingClientRect(), c = canvas.getBoundingClientRect(); glow(a.left + a.width / 2 - c.left, a.top + a.height * 0.45 - c.top, a.height * 0.85, "255,206,130", 0.75); }
   }
+  // The old place is pulled away like a painted cloth. With less motion, it fades.
+  const gone = changed ? (performance.now() - changed) / 900 : 1;
+  if (w && gone < 1) { const e = gone * gone * (3 - 2 * gone); x.setTransform(1, 0, 0, 1, 0, 0); if (calm) x.globalAlpha = 1 - e; x.drawImage(old, calm ? 0 : -e * canvas.width, 0); x.globalAlpha = 1; if (!calm) rect((1 - e) * canvas.width - 8, 0, 10, canvas.height, "#c4123a"); }
   frame = requestAnimationFrame(paint);
 }
