@@ -1,6 +1,7 @@
 import { split, startRecording, toSamples, toWav } from "./audio.js";
 import { showPuppets, spotlight } from "./puppets.js";
 import { showPlace } from "./scenery.js";
+import { actors, openParts, partFor, sendPart, showCast } from "./cast.js";
 import { learnPage, put, t, useLanguage } from "./i18n.js";
 
 const $ = (id) => document.getElementById(id);
@@ -155,8 +156,8 @@ $("write").onclick = () => busy($("write"), "Writing the drama...", async () => 
   const teller = $("teller").value.trim();
   const script = await api("script", { memory: $("memory").value, language: $("language").value, teller });
   stop(); run++;
-  story = { ...script, teller }; versions = { [story.language]: story };
-  $("player").hidden = true; $("family").hidden = true;
+  story = { ...script, teller, parts: [] }; versions = { [story.language]: story };
+  $("player").hidden = true; $("family").hidden = true; $("cast").hidden = true;
   setStage(); listLines();
   $("script").hidden = false; $("script").scrollIntoView({ behavior: "smooth" });
 });
@@ -206,7 +207,7 @@ async function voiceAll(s, button) {
 }
 $("perform").onclick = () => { stop(); wakeSound(); return busy($("perform"), "Recording voices...", async () => {
   try { await voiceAll(story, $("perform")); } finally { put($("perform"), "Perform it"); }
-  versions = { [story.language]: story }; delete story.id;
+  versions = { [story.language]: story }; delete story.id; story.parts = [];
   setStage(); $("player").hidden = false;
   scrollTo({ top: 0, behavior: "smooth" });
   play(0);
@@ -232,6 +233,25 @@ function setStage() {
   $("sample").hidden = true; $("share").hidden = Boolean(story.sample); $("own").hidden = !story.sample;
   showPuppets($("puppets"), story.characters);
   $("hearIn").value = story.language; $("progress").value = 0;
+  setCast();
+}
+// Relatives act in the language the story was saved in. A translation is made again on every phone, so it cannot keep their voices.
+function setCast() {
+  $("cast").hidden = Boolean(story.copy) || !story.lines.every((l) => l.audio);
+  if ($("cast").hidden) { $("partLines").replaceChildren(); $("castPuppets").replaceChildren(); }
+  else showCast(story, { api, hush: stop, changed: showOurs });
+  put($("castNote"), story.id ? "Kissa sends each recording to Sarvam AI to check the words. Anyone with the link to this story can hear it." : "Kissa sends each recording to Sarvam AI to check the words. It stays in this browser until you share the story.");
+  showOurs();
+}
+const withOurs = () => $("ours").checked && Boolean(story.parts?.length);
+function showOurs() { $("oursBox").hidden = !story.parts?.length; $("download").hidden = withOurs(); }
+$("ours").onchange = () => { stop(); showOurs(); };
+$("playOurs").onclick = () => { $("ours").checked = true; showOurs(); stop(); scrollTo({ top: 0, behavior: "smooth" }); begin(); };
+// Starts the play, after the family's recordings have arrived.
+function begin() {
+  if (!withOurs() || story.lines.every((_, i) => partFor(story, i)?.audio || !partFor(story, i))) return play(0);
+  wakeSound(); const told = story;
+  return busy($("play"), "Opening...", () => openParts(told, api)).then(() => { if (story === told) play(0); });
 }
 
 function play(index) {
@@ -248,7 +268,8 @@ function play(index) {
   showPlace($("cloth"), line, floor, $("puppets").querySelector(".on"));
   $("progress").value = index / story.lines.length;
   put($("play"), "Pause");
-  player.src = `data:audio/mpeg;base64,${line.audio}`;
+  const ours = withOurs() && partFor(story, index)?.audio;
+  player.src = ours ? `data:audio/wav;base64,${ours}` : `data:audio/mpeg;base64,${line.audio}`;
   player.onended = () => { const at = playing; setTimeout(() => { if (playing === at) play(index + 1); }, 350); };
   player.play().catch(() => { put($("play"), "Play"); });
 }
@@ -258,7 +279,7 @@ function stop() {
   spotlight($("puppets"), null); put($("play"), "Play"); $("progress").value = 0;
 }
 $("play").onclick = () => {
-  if (!playing) return play(0);
+  if (!playing) return begin();
   if (player.ended) return;
   if (player.paused) { player.play(); put($("play"), "Pause"); } else { player.pause(); put($("play"), "Play"); }
 };
@@ -273,7 +294,7 @@ $("hearIn").onchange = async () => {
     if (from.sample) { story = versions[to] = await sample(to); setStage(); return; }
     const { title, setting, language, characters, lines, checked, plain } = from;
     const t = await api("translate", { to, story: { title, setting, language, checked, plain, characters, lines: lines.map(({ audio, ...l }) => l) } });
-    const next = { ...from, ...t };
+    const next = { ...from, ...t, parts: [], copy: Boolean(from.id) };
     await voiceAll(next, $("play"));
     versions[to] = next; story = next; setStage();
   });
@@ -297,8 +318,10 @@ $("film").onclick = async () => {
   $("filmScreen").replaceChildren(); $("filmProgress").hidden = false; $("filmProgress").value = 0;
   put($("filmTitle"), "Making your film"); put($("filmState"), "It plays once while it is filmed. Keep this page open."); $("filmBox").showModal();
   try {
-    const { makeFilm } = await import("./film.js");
-    const film = await makeFilm(told, { signal: job.signal, onProgress: (done, canvas) => { $("filmProgress").value = done; if (!canvas.isConnected) $("filmScreen").replaceChildren(canvas); } });
+    const { makeFilm } = await import("./film.js"), ours = withOurs();
+    if (ours) await openParts(told, api);
+    const voiced = ours ? { ...told, actors: actors(told), acted: told.lines.filter((_, i) => partFor(told, i)?.audio).length, lines: told.lines.map((l, i) => ({ ...l, audio: partFor(told, i)?.audio ?? l.audio })) } : told;
+    const film = await makeFilm(voiced, { signal: job.signal, onProgress: (done, canvas) => { $("filmProgress").value = done; if (!canvas.isConnected) $("filmScreen").replaceChildren(canvas); } });
     const url = URL.createObjectURL(film), name = `${told.title.replace(/[\\/:*?"<>|]/g, "") || "kissa"}.${film.type.includes("mp4") ? "mp4" : "webm"}`, file = new File([film], name, { type: film.type });
     const video = Object.assign(document.createElement("video"), { src: url, controls: true, playsInline: true }); $("filmScreen").replaceChildren(video);
     $("filmProgress").hidden = true; put($("filmTitle"), "Your film is ready"); put($("filmState"), "Save it, or send it to the family.");
@@ -341,10 +364,13 @@ const keys = () => JSON.parse(localStorage.getItem("kissa-keys") || "{}");
 $("share").onclick = () => busy($("share"), "Saving...", async () => {
   if (!story.id) {
     if (story.lines.reduce((n, l) => n + l.audio.length, 0) >= 5_300_000) throw new Error("This story is too long to share. Remove a few lines and perform it again.");
-    const { id, ownerKey } = await api("stories", story);
+    const { parts = [], ...saved } = story;
+    const { id, ownerKey } = await api("stories", saved);
     story.id = id; story.replies = [];
     localStorage.setItem("kissa-keys", JSON.stringify({ ...keys(), [id]: ownerKey }));
     history.replaceState(null, "", `/s/${id}`); showFamily();
+    for (const part of parts) await sendPart(story, part, api);
+    setCast();
   }
   $("link").value = `${location.origin}/s/${story.id}`; $("shareBox").showModal();
 });

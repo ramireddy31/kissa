@@ -57,7 +57,8 @@ export async function makeFilm(story, { onProgress, signal }) {
     if (T < 3 || T >= end) {
       const opening = T < 3, k = opening ? T : T - end; lamp(); x.save(); x.globalAlpha = ease(k / 0.6);
       if (opening) { const y = middle(story.title, 190, `700 74px ${face}`, "#3b0d1c"); if (story.teller) middle(t("A memory told by {name}", { name: story.teller }), y + 10, `600 34px ${plainFace}`, "#5a1a2a"); }
-      else { middle("Kissa", 230, `700 120px ${face}`, "#3b0d1c"); middle(t("Family memories, performed"), 310, `600 36px ${plainFace}`, "#5a1a2a"); middle(location.host, 372, `600 32px ${plainFace}`, "#c4123a"); middle(t("The voices are made by AI."), 1040, `600 24px ${plainFace}`, "#ffe3a3"); }
+      else { middle("Kissa", 230, `700 120px ${face}`, "#3b0d1c"); middle(t("Family memories, performed"), 310, `600 36px ${plainFace}`, "#5a1a2a"); middle(location.host, 372, `600 32px ${plainFace}`, "#c4123a"); if (story.actors?.length) middle(t("With the voices of {names}", { names: story.actors.join(", ") }), 440, `700 38px ${face}`, "#3b0d1c");
+        if (story.acted !== story.lines.length) middle(t(story.acted ? "The other voices are made by AI." : "The voices are made by AI."), 1040, `600 24px ${plainFace}`, "#ffe3a3"); }
       row(T, 390, 960); x.restore(); return fade(T);
     }
     const s = shots.findLast((q) => T >= q.at), k = (T - s.at) / s.length, { line } = s;

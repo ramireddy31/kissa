@@ -17,7 +17,7 @@ export function layBook(root, story, book, second, names) {
   const [a, b] = [story.language, second], twice = a !== b;
   const pair = (words, other, tag = "p") => { const box = make("div", "pair"); box.append(make(tag, "", words, a)); if (twice && other) box.append(make("p", "second", other, b)); return box; };
   const page = (kind, ...parts) => { const el = make("section", `leaf ${kind}`); el.append(...parts); return el; };
-  const cover = page("cover", scene(story, story.lines, true), make("h1", "", story.title, a), make("p", "by", story.teller ? t("A memory told by {name}", { name: story.teller }) : t("A family memory")), pair(book.dedication, book.dedicationSecond));
+  const cover = page("cover", scene(story, story.lines, true), make("h1", "", story.title, a), make("p", "by", story.teller ? t("A memory told by {name}", { name: story.teller }) : t("A family memory")), ...(story.sample ? [] : [pair(book.dedication, book.dedicationSecond)])); // The finished story is an example, not a family's own.
   const pages = book.pages.map((p, i) => page("", scene(story, story.lines.slice(p.first - 1, p.last)), pair(p.words, p.second), make("span", "number", String(i + 1))));
   const treasure = make("dl"); for (const w of book.treasure) { const row = make("div"); row.append(make("dt", "", w.word, a), make("dd", "say", w.say), make("dd", "", w.meaning, b)); treasure.append(row); }
   const asks = make("ol"); for (const q of book.questions) { const li = make("li"); li.append(pair(q.words, q.second), make("div", "answer")); asks.append(li); }

@@ -16,7 +16,8 @@ Many families have grandparents who tell their best stories in one language and 
 2. **Check.** Kissa writes a script and compares every line with the memory. Lines that may be invented are marked, so the family can fix them.
 3. **Perform.** Each character gets a voice, and each line its own emotion. Behind the puppets, the stage shows where the memory happened: a rainy station at night, a temple full of lamps, the sea at sunrise. Only what the memory says is painted.
 4. **Share.** Relatives open one private link, choose their language, and reply in their own voice. A grandchild can reply in Hindi, and Ammamma hears it in Telugu, still in the grandchild's voice.
-5. **Keep.** One tap turns the story into a film for the family chat, with puppets, places, subtitles and the acted voices. Another makes a picture book in two languages, with words to learn and questions to ask next time, ready to print.
+5. **Act.** Relatives take the parts. Each one picks a puppet, hears how Kissa acts the line, and says it in their own voice, from their own phone. Saaras checks the words, and their voices replace the AI ones in the play and the film, with their names at the end. Try it on the finished story: nothing is saved.
+6. **Keep.** One tap turns the story into a film for the family chat, with puppets, places, subtitles and the acted voices. Another makes a picture book in two languages, with words to learn and questions to ask next time, ready to print.
 
 Works with Telugu, Hindi, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia and English. The page itself is in all 11 too, so a grandparent never has to read English. Sarvam 105B wrote those words, a second model proofread them, and a test makes sure none is missing.
 
@@ -26,12 +27,12 @@ Works with Telugu, Hindi, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati,
 |---|---|---|
 | Voice Agents | "Talk to Kissa": a gentle voice interviews the grandparent about one memory, in 11 languages. The answers become the memory | [`api/interview.js`](api/interview.js), [`public/interview.js`](public/interview.js) |
 | Dictate | Hears the spoken memory and tidies it: "I was seven, no no, eight" becomes "I was eight". The exact words are one tap away | [`lib/sarvam.js`](lib/sarvam.js), [`api/transcribe.js`](api/transcribe.js) |
-| Saaras | Writes down the family's spoken replies word for word, and steps in if Dictate is unavailable | [`lib/sarvam.js`](lib/sarvam.js), [`api/replies.js`](api/replies.js) |
+| Saaras | Checks the words when a relative acts a line, writes down spoken replies, and steps in if Dictate is unavailable | [`lib/sarvam.js`](lib/sarvam.js), [`api/parts.js`](api/parts.js), [`api/replies.js`](api/replies.js) |
 | Document AI | Reads old letters and diary pages, printed or handwritten | [`api/letter.js`](api/letter.js) |
 | Token Factory | An open model plans the scene (who speaks, when, and with what feeling) and proofreads the finished lines | [`lib/script.js`](lib/script.js) |
 | Sarvam 105B | Writes the scene the way families speak in each language | [`lib/script.js`](lib/script.js) |
 | Sarvam Prism | Gives the probability that each line is faithful to the memory. Doubtful lines are marked, and invented narration is removed | [`lib/script.js`](lib/script.js) |
-| Bulbul and Sarvam's latest TTS model | Acts every line | [`api/speak.js`](api/speak.js), [`lib/voices.js`](lib/voices.js) |
+| Bulbul and Sarvam's latest TTS model | Acts every line, and shows relatives how a line can sound before they say it | [`api/speak.js`](api/speak.js), [`lib/voices.js`](lib/voices.js) |
 | Sarvam Translate | Works beside Sarvam 105B when a relative picks another language. Prism compares both with the original, line by line, and the faithful one is used | [`api/translate.js`](api/translate.js), [`lib/script.js`](lib/script.js) |
 | Dubbing (Content Studio) | Says a family reply again in another language, in the sender's own voice. Only for replies whose sender agreed | [`api/dub.js`](api/dub.js), [`lib/sarvam.js`](lib/sarvam.js) |
 | Cowork (Managed Agents) | `kissa-bookmaker`, our agent in [Cowork](docs/cowork-agent.jpg), makes the storybook. The site gives it work through the Managed Agents API. It divides the story into pages by place, writes them in two languages, picks words to learn, and finds questions about what the memory leaves out. A book that misses a line is refused | [`api/book.js`](api/book.js), [`scripts/make-bookmaker.mjs`](scripts/make-bookmaker.mjs) |

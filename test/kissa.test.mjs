@@ -265,3 +265,43 @@ test("a storybook tells every line once, or is not shown", async () => {
     assert.equal((await call("/api/book?session=../x&turn=y&lines=2")).status, 400);
   } finally { delete process.env.BOOK_AGENT; delete process.env.AGENTS_BASE_URL; fake.state.badBook = false; }
 });
+
+test("relatives act in the play, in their own voices", async () => {
+  const HEARD = "నాన్న రైల్వే స్టేషన్ లో పని చేసేవారు"; // What the stand-in always hears.
+  const story = { title: "T", language: "te-IN", characters: [{ id: "n", name: "N", role: "narrator" }], lines: [HEARD.replace("లో ", "లో, ") + "!", "పూర్తిగా వేరే మాటలు ఇవి కదా"].map((text) => ({ character: "n", text, emotion: "sad", sound: "none", audio: "QUJD" })) };
+  const { id, ownerKey } = await (await post("/api/stories", story)).json();
+  const act = (fields) => { const f = new FormData(); for (const [k, v] of Object.entries({ by: "Ravi", audio: toWav(new Float32Array(16000)), ...fields })) f.append(k, v); return post("/api/parts", f); };
+  const good = await (await act({ id, line: 0 })).json();
+  assert.equal(good.kept, true); assert.equal(good.match, 1, "punctuation and spaces do not count");
+  const other = await (await act({ id, line: 1 })).json();
+  assert.deepEqual([other.kept, other.heard], [false, HEARD], "other words are pointed out, not kept");
+  const asked = fake.seen.length, sure = await (await act({ id, line: 1, by: "Priya", sure: "yes" })).json();
+  assert.equal(sure.kept, true); assert.equal(fake.seen.length, asked, "words are not checked twice");
+  assert.equal((await act({ id, line: 2 })).status, 400);
+  assert.equal((await act({ id: "A".repeat(22), line: 0 })).status, 404);
+
+  const read = async () => (await (await call(`/api/stories?id=${id}`)).json()).parts;
+  assert.deepEqual((await read()).map((p) => [p.line, p.by, p.key]), [[0, "Ravi", undefined], [1, "Priya", undefined]]);
+  const sound = () => call(`/api/parts?story=${id}&id=${good.part.id}`);
+  assert.ok((await (await sound()).json()).audio.startsWith("UklGR"));
+  assert.equal((await post("/api/parts", { story: id, id: good.part.id, key: sure.part.key }, "DELETE")).status, 403, "only the actor removes a line");
+  assert.equal((await post("/api/parts", { story: id, id: sure.part.id, key: sure.part.key }, "DELETE")).status, 200);
+  assert.equal((await read()).length, 1);
+  await post("/api/stories", { id, ownerKey }, "DELETE");
+  assert.equal((await sound()).status, 404, "deleting the story deletes the voices");
+});
+
+test("acting in the example story keeps nothing", async () => {
+  const f = new FormData(); for (const [k, v] of [["text", "నాన్న రైల్వే స్టేషన్ లో పని చేసేవారు"], ["language", "te-IN"], ["line", "0"], ["audio", toWav(new Float32Array(16000))]]) f.append(k, v);
+  const out = await (await post("/api/parts", f)).json();
+  assert.deepEqual([out.kept, out.part], [true, undefined]);
+});
+
+test("a recording loses its silence and gets a steady loudness", async () => {
+  const { tidyVoice } = await import("../public/cast.js");
+  const quiet = Float32Array.from({ length: 48000 }, (_, i) => (i > 16000 && i < 32000 ? 0.03 * Math.sin(i / 8) : 0));
+  const out = tidyVoice(quiet);
+  assert.ok(out.length > 16000 && out.length < 23000, `${out.length} samples`);
+  assert.ok(Math.abs(Math.max(...out) - 0.155) < 0.03, `peak ${Math.max(...out)}`);
+  assert.equal(tidyVoice(new Float32Array(16000)), null);
+});

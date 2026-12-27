@@ -35,6 +35,7 @@
       <button id="play" class="main">Play</button>
       <progress id="progress" max="1" value="0" aria-label="Story progress"></progress>
       <label class="inline">Hear it in <select id="hearIn"></select></label>
+      <label class="inline" id="oursBox" hidden><input type="checkbox" id="ours" checked> With our voices</label>
       <button id="download">Download</button>
       <button id="film">Make a film</button>
       <button id="book" hidden>Make a storybook</button>
@@ -92,6 +93,16 @@
     <p id="checkNote"></p>
     <ol id="lines"></ol>
     <button id="perform" class="main big">Perform it</button>
+  </section>
+
+  <section class="panel" id="cast" hidden>
+    <h2>Act in the play</h2>
+    <p>Choose a puppet. Hear how Kissa acts each line, then say it in your own voice. Your voice goes into the play and the film.</p>
+    <label class="actor">Your name, for the end of the film <input id="actorName" maxlength="40"></label>
+    <div id="castPuppets" role="group" aria-label="Choose a puppet"></div>
+    <ol id="partLines"></ol>
+    <button id="playOurs" class="main big" hidden>Play it with our voices</button>
+    <p class="fine" id="castNote"></p>
   </section>
 
   <section class="panel" id="family" hidden>

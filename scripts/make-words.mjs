@@ -7,14 +7,14 @@ import { FIXES } from "./word-fixes.mjs";
 
 const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
 // Messages from the server that a visitor can really meet.
-const SERVER = ["Kissa cannot talk right now. You can record or type the memory instead.", "Please tell a little more. One or two sentences is enough.", "That memory is too long. Try one moment from it.", "Sarvam took too long to answer. Please try again.", "Sarvam is busy right now. Please try again in a minute.", "Sarvam returned an error.", "The photo is too large.", "This page could not be read. Try a brighter, straighter photo.", "The recording is empty.", "Replies can be up to 30 seconds.", "This story already has 30 replies.", "This story does not exist, or the family removed it.", "Only the person who made this story can delete it.", "The script came back empty. Please try again.", "The script came back incomplete. Please try again.", "Sarvam could not translate this reply.", "This story is too long.",
+const SERVER = ["Kissa cannot talk right now. You can record or type the memory instead.", "Please tell a little more. One or two sentences is enough.", "That memory is too long. Try one moment from it.", "Sarvam took too long to answer. Please try again.", "Sarvam is busy right now. Please try again in a minute.", "Sarvam returned an error.", "The photo is too large.", "This page could not be read. Try a brighter, straighter photo.", "The recording is empty.", "Replies can be up to 30 seconds.", "This story already has 30 replies.", "This play already has 80 recordings.", "This recording was not found.", "One line can be up to 28 seconds.", "This story does not exist, or the family removed it.", "Only the person who made this story can delete it.", "The script came back empty. Please try again.", "The script came back incomplete. Please try again.", "Sarvam could not translate this reply.", "This story is too long.",
   "Kissa has performed all it can for today. Shared stories still play, and new ones open again after midnight in India.", "You have made many stories today. Shared stories still play, and you can make more after midnight in India."];
 const EMOTIONS = ["neutral", "happy", "sad", "angry", "fear", "confused", "whisper", "shout"];
 
 // Every text on the page, found in the page itself so that none is forgotten.
 export function allWords() {
   const html = read("public/index.html").match(/<body>[\s\S]*<\/body>/)[0].replace(/<script[\s\S]*?<\/script>/g, "").replace(/<(\w+)[^>]*data-same[^>]*>[^<]*/g, "<$1>");
-  const app = `${read("public/app.js")}\n${read("public/book.js")}\n${read("public/film.js")}`;
+  const app = `${read("public/app.js")}\n${read("public/book.js")}\n${read("public/film.js")}\n${read("public/cast.js")}`;
   const found = [
     ...[...html.matchAll(/>([^<]+)</g)].map((m) => m[1]), ...[...html.matchAll(/(?:placeholder|aria-label)="([^"]+)"/g)].map((m) => m[1]),
     ...app.split("\n").filter((l) => /\bput\(|\bt\(|\bsay\(|Error\(|\bbusy\(|^    : |checkNote/.test(l) && !l.includes("SARVAM_API_KEY")).flatMap((l) => [...l.matchAll(/"((?:[A-Z]|\{)[^"\\]*)"/g)].map((m) => m[1])),

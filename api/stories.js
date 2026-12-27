@@ -13,7 +13,9 @@ export const GET = route("read", 60, async (request) => {
   if (!story) throw new AppError(404, "This story does not exist, or the family removed it.");
   const { ownerKey, ...shared } = story;
   const replies = await Promise.all((await keys(`replies/${id}`)).map(read));
-  return { ...shared, replies: replies.filter(Boolean).sort((a, b) => a.createdAt.localeCompare(b.createdAt)) };
+  const parts = await Promise.all((await keys(`parts/${id}`)).map(read));
+  const inOrder = (list) => list.filter(Boolean).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  return { ...shared, replies: inOrder(replies), parts: inOrder(parts).map(({ key, ...part }) => part) };
 });
 
 export const POST = route("save", 6, async (request) => {
@@ -41,8 +43,8 @@ export const DELETE = route("delete", 10, async (request) => {
   if (!story) throw new AppError(404, "This story is already gone.");
   const a = Buffer.from(String(ownerKey ?? "")), b = Buffer.from(story.ownerKey);
   if (a.length !== b.length || !timingSafeEqual(a, b)) throw new AppError(403, "Only the person who made this story can delete it.");
-  await remove(`stories/${id}`); // First, so no new reply can be added.
-  const replies = [...(await keys(`replies/${id}`)), ...(await keys(`sounds/${id}`)), ...(await keys(`dubs/${id}`))];
+  await remove(`stories/${id}`); // First, so no new reply or recording can be added.
+  const replies = [...(await keys(`replies/${id}`)), ...(await keys(`sounds/${id}`)), ...(await keys(`dubs/${id}`)), ...(await keys(`parts/${id}`)), ...(await keys(`takes/${id}`))];
   await Promise.all(replies.map(remove));
   return { deleted: true };
 });

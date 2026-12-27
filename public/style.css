@@ -132,3 +132,17 @@ button,.file,label,.ways b,.ways span,h1,h2{max-width:100%;overflow-wrap:anywher
 @media print{@page{size:A4 landscape;margin:0}body{background:#fff}#bookView{padding:0}#bookView .bar{display:none}.leaf{width:297mm;height:210mm;margin:0;aspect-ratio:auto;outline-offset:-14px;padding:12mm;break-after:page;break-inside:avoid}.leaf:last-child{break-after:auto}.leaf .pair p{font-size:15pt}}
 
 #filmBox{width:min(560px,94vw);max-height:96vh}#filmScreen{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center}#filmScreen :is(canvas,video){max-width:100%;max-height:56vh;border-radius:6px;background:#1d060e}#filmProgress{width:100%;margin-top:14px;accent-color:var(--red)}#filmScreen canvas{height:auto}
+
+/* The family acts */
+.actor{display:block;max-width:420px;margin-inline:0}#cast>.actor{margin-inline:auto;max-width:1000px}.actor input{max-width:420px;display:block}
+#oursBox input{width:22px;min-height:22px;accent-color:var(--red)}
+#castPuppets{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:12px;margin-block:20px}
+.part{flex-direction:column;gap:2px;padding:12px 8px;background:var(--cloth);border-color:var(--line);color:var(--ink);line-height:1.25;overflow-wrap:anywhere}
+.part[aria-pressed=true]{border-color:var(--red);background:var(--glow)}
+.part .art{height:120px}.part svg{height:100%;display:block}.part b{font:700 19px var(--display)}.part small{color:var(--green);font-weight:600}
+#partLines{list-style:none;padding:0;margin-block:0 24px}
+#partLines li{padding:18px 0;border-bottom:1px solid var(--line)}
+#partLines .say{font:500 clamp(21px,2.6vw,27px)/1.4 var(--display);margin:2px 0}#partLines .fine{margin:0}
+#partLines .mood{color:var(--red);font-weight:600}#partLines .row{margin-block:12px 4px;align-items:center}#partLines .state{margin:4px 0;font-weight:600;color:var(--green)}
+#cast .big:not([hidden]){display:flex}
+@media(max-width:640px){#castPuppets{grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:8px}.part{padding:8px 0}.part .art{height:92px}.part b{font-size:15px;letter-spacing:-.02em}}
