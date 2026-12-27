@@ -26,6 +26,10 @@ header{display:flex;gap:20px;align-items:center;justify-content:space-between;mi
 .arm{transform-origin:62px 100px}
 .on .arm{animation:wave 1s ease-in-out infinite alternate}
 .on .head{transform-origin:64px 84px;animation:nod .7s ease-in-out infinite alternate}
+.playing .puppet.on{animation:speak 1.5s ease-in-out infinite alternate}
+.playing .puppet:not(.on) .head{transform-origin:64px 84px;animation:nod 2.8s ease-in-out infinite alternate}
+.playing .puppet:nth-child(even):not(.on) .head{animation-duration:3.7s}
+@keyframes speak{from{rotate:-1.4deg}to{rotate:1.6deg;translate:0 -4px}}
 .on.shout svg,.on.angry svg{filter:none}.on.shout .arm,.on.angry .arm{animation-duration:.35s}
 .on.sad .arm,.on.whisper .arm{animation-duration:2s}
 @keyframes wave{from{transform:rotate(6deg)}to{transform:rotate(-34deg)}}
@@ -102,7 +106,8 @@ header{flex-wrap:wrap}#notice{order:3}
   #lines li{grid-template-columns:minmax(0,1fr) 130px}#lines textarea,#lines .warn{grid-column:1/-1}
   .player button{flex:1 1 140px}
 }
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Less motion was asked for, so only the puppet who speaks moves, and gently. The visitor pressed Play to see it. */
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.playing .puppet.on .arm{animation:wave 2.4s ease-in-out infinite alternate!important}.playing .puppet.on .head{animation:nod 2s ease-in-out infinite alternate!important}}
 
 /* Some languages need more room than English. The first screen grows with its words, so nothing is covered. */
 .cloth:has(#sample:not([hidden])){height:auto;min-height:clamp(440px,64vh,620px);display:flex;flex-direction:column;justify-content:space-between}
