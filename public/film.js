@@ -1,7 +1,7 @@
 // Turns a performed story into a short film: painted places, moving puppets, subtitles, the acted voices,
 // and rain where the memory had rain. It is filmed here in the browser, so nothing is uploaded.
 import { t } from "./i18n.js";
-import { drawPuppet } from "./puppets.js";
+import { MOUTH, drawPuppet, loudness, mouth, openAt } from "./puppets.js";
 import { paintPlace } from "./scenery.js";
 
 const W = 864, H = 1080, PICTURE = 800; // Upright, so it fills a phone.
@@ -19,11 +19,17 @@ async function parts(role) {
   const only = (name) => (s) => [...s.children].forEach((e) => { if (!e.classList.contains(name)) e.remove(); });
   return [await cut((s) => s.querySelectorAll(".head,.arm").forEach((e) => e.remove())), await cut(only("head")), await cut(only("arm"))];
 }
-function puppet(x, [body, head, arm], at, ground, height, { flip = 1, swing = 0, nod = 0, shade = 0 }) {
-  const s = height / 240; x.save(); x.translate(at, ground); x.scale(s * flip, s); x.translate(-65, -236);
+function puppet(x, [body, head, arm], at, ground, height, { flip = 1, swing = 0, nod = 0, shade = 0, lean = 0, hop = 0, open = 0, shut = false }) {
+  const s = height / 240; x.save(); x.translate(at, ground - hop); x.rotate(lean); x.scale(s * flip, s); x.translate(-65, -236);
   if (shade) x.filter = `brightness(${1 - shade})`;
   x.drawImage(body, 0, -10, 130, 250);
-  x.save(); x.translate(64, 84); x.rotate(nod); x.translate(-64, -84); x.drawImage(head, 0, -10, 130, 250); x.restore();
+  x.save(); x.translate(64, 84); x.rotate(nod); x.translate(-64, -84);
+  const m = mouth(open), oval = ([a, b, c, d], color) => { x.fillStyle = color; x.beginPath(); x.ellipse(a, b, c, d, 0, 0, 7); x.fill(); }, fill = (d, color) => { x.fillStyle = color; x.fill(new Path2D(d)); };
+  if (open > 0.05) oval(m.jaw, MOUTH.skin);
+  x.drawImage(head, 0, -10, 130, 250);
+  if (open > 0.05) { fill(m.gap, MOUTH.gap); if (m.teeth) fill(m.teeth, MOUTH.teeth); oval(m.tongue, MOUTH.tongue); }
+  if (shut) { fill("M68 46Q78 36 89 46 79 55 68 46Z", MOUTH.skin); x.strokeStyle = "#2a0a14"; x.lineWidth = 1.8; x.stroke(new Path2D("M70 47Q79 52 87 47")); }
+  x.restore();
   x.translate(62, 100); x.rotate(swing); x.translate(-62, -100); x.drawImage(arm, 0, -10, 130, 250); x.restore();
 }
 function lines(x, words, font, width) {
@@ -37,6 +43,7 @@ export async function makeFilm(story, { onProgress, signal }) {
   if (!type || !HTMLCanvasElement.prototype.captureStream) throw new Error("This browser cannot make films. Try Chrome.");
   const audio = new AudioContext(); await audio.resume();
   const voices = await Promise.all(story.lines.map((l) => audio.decodeAudioData(Uint8Array.from(atob(l.audio), (c) => c.charCodeAt(0)).buffer)));
+  const loud = voices.map(loudness), blink = (T, i) => (T * 0.3 + i * 0.37) % 1 < 0.045;
   const role = new Map(story.characters.map((c) => [c.id, c.role])), cut = new Map();
   for (const r of new Set(role.values())) cut.set(r, await parts(r));
   const face = getComputedStyle(document.documentElement).getPropertyValue("--display"), plainFace = getComputedStyle(document.documentElement).getPropertyValue("--body");
@@ -51,7 +58,7 @@ export async function makeFilm(story, { onProgress, signal }) {
   const middle = (words, y, font, color, width = W - 90, gap = 1.3) => { x.textAlign = "center"; x.fillStyle = color; const rows = lines(x, words, font, width), size = parseInt(font.match(/(\d+)px/)[1], 10); rows.forEach((r, i) => x.fillText(r, W / 2, y + i * size * gap)); return y + rows.length * size * gap; };
   const lamp = () => { x.fillStyle = "#3b0d1c"; x.fillRect(0, 0, W, H); const g = x.createRadialGradient(W / 2, 620, 0, W / 2, 620, 760); g.addColorStop(0, "#fff1c0"); g.addColorStop(0.55, "#e9b860"); g.addColorStop(1, "rgba(59,13,28,0)"); x.fillStyle = g; x.fillRect(0, 0, W, H); };
   const cast = story.characters.slice(0, 5), small = (r) => ["girl", "boy"].includes(r);
-  const row = (T, height, ground) => cast.forEach((c, i) => puppet(x, cut.get(c.role), W * (i + 0.5) / cast.length * 0.9 + W * 0.05, ground, height * (small(c.role) ? 0.72 : 1), { flip: i < cast.length / 2 ? 1 : -1, swing: -0.25 + 0.14 * sin(T * 3 + i), nod: 0.03 * sin(T * 2 + i) }));
+  const row = (T, height, ground) => cast.forEach((c, i) => puppet(x, cut.get(c.role), W * (i + 0.5) / cast.length * 0.9 + W * 0.05, ground, height * (small(c.role) ? 0.72 : 1), { flip: i < cast.length / 2 ? 1 : -1, swing: -0.3 + 0.3 * sin(T * 3 + i), nod: 0.07 * sin(T * 2 + i), lean: 0.03 * sin(T * 2.4 + i), hop: 8 * Math.abs(sin(T * 2.6 + i)), shut: blink(T, i) }));
 
   function draw(T) {
     if (T < 3 || T >= end) {
@@ -68,8 +75,9 @@ export async function makeFilm(story, { onProgress, signal }) {
     // The one who speaks stands in the light. The one who spoke before listens.
     const before = story.lines.slice(0, s.i).findLast((l) => l.character !== line.character && l.character !== "narrator" && l.place === line.place);
     const me = role.get(line.character) ?? "narrator", dark = line.time === "night" ? 0.45 : 0.25, big = 560, strong = ["angry", "shout", "fear"].includes(line.emotion);
-    if (before && line.character !== "narrator") puppet(x, cut.get(role.get(before.character)), W / 2 + side * 215, PICTURE - 12, big * (small(role.get(before.character)) ? 0.72 : 1), { flip: -side, shade: dark, swing: -0.05 + 0.03 * sin(T * 2), nod: 0.02 * sin(T * 1.7) });
-    puppet(x, cut.get(me), before && line.character !== "narrator" ? W / 2 - side * 190 : W / 2 - 40, PICTURE - 12, big * (small(me) ? 0.76 : 1), { flip: before && line.character !== "narrator" ? side : 1, swing: -0.28 + (strong ? 0.26 : 0.16) * sin(T * (strong ? 11 : 4.5)), nod: 0.045 * sin(T * (strong ? 9 : 5)) });
+    const open = openAt(loud[s.i], T - s.at - 0.1), arrive = 1 - ease((T - s.at) / 0.45); // The speaker steps in, and moves with the voice.
+    if (before && line.character !== "narrator") puppet(x, cut.get(role.get(before.character)), W / 2 + side * 215, PICTURE - 12, big * (small(role.get(before.character)) ? 0.72 : 1), { flip: -side, shade: dark, swing: 0.02 + 0.14 * sin(T * 2), nod: 0.06 * sin(T * 1.7), lean: 0.025 * sin(T * 1.9), shut: blink(T, 2) });
+    puppet(x, cut.get(me), before && line.character !== "narrator" ? W / 2 - side * (190 + 90 * arrive) : W / 2 - 40 - 90 * arrive, PICTURE - 12, big * (small(me) ? 0.76 : 1), { flip: before && line.character !== "narrator" ? side : 1, swing: -0.3 - 0.35 * open + (strong ? 0.36 : 0.3) * sin(T * (strong ? 8 : 3.6)), nod: 0.08 * sin(T * (strong ? 7 : 3.9)) - 0.06 * open, lean: 0.045 * sin(T * (strong ? 5 : 2.7)), hop: 12 * open + 26 * sin(Math.PI * arrive), open, shut: blink(T, s.i) });
     x.restore();
     const v = x.createLinearGradient(0, PICTURE - 90, 0, PICTURE); v.addColorStop(0, "rgba(29,6,14,0)"); v.addColorStop(1, "#1d060e"); x.fillStyle = v; x.fillRect(0, PICTURE - 90, W, 90);
     const native = story.language !== "en-IN" && line.plain, long = line.text.length > 110, y = middle(line.text, PICTURE + 44, `600 ${long ? 33 : 40}px ${face}`, "#ffe3a3", W - 60, 1.32);

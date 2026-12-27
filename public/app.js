@@ -1,5 +1,5 @@
 import { split, startRecording, toSamples, toWav } from "./audio.js";
-import { showPuppets, spotlight } from "./puppets.js";
+import { loudness, openAt, showPuppets, speakWith, spotlight } from "./puppets.js";
 import { showPlace } from "./scenery.js";
 import { actors, openParts, partFor, sendPart, showCast } from "./cast.js";
 import { learnPage, put, t, useLanguage } from "./i18n.js";
@@ -272,6 +272,20 @@ function play(index) {
   player.src = ours ? `data:audio/wav;base64,${ours}` : `data:audio/mpeg;base64,${line.audio}`;
   player.onended = () => { const at = playing; setTimeout(() => { if (playing === at) play(index + 1); }, 350); };
   player.play().catch(() => { put($("play"), "Play"); });
+  moveMouth($("puppets").querySelector(".on"), ours || line.audio);
+}
+// The puppet's mouth follows the voice. The sound is only measured here, and played by the player as before.
+async function moveMouth(puppet, sound) {
+  const now = playing; if (!puppet) return;
+  let levels = null;
+  new OfflineAudioContext(1, 24000, 24000).decodeAudioData(Uint8Array.from(atob(sound), (c) => c.charCodeAt(0)).buffer).then((b) => { levels = loudness(b); }, () => {});
+  const step = () => {
+    if (playing !== now) return speakWith(puppet, 0);
+    const at = player.currentTime; // Without a measurement the mouth still talks.
+    speakWith(puppet, player.paused || player.ended ? 0 : levels ? openAt(levels, at) : 0.35 + 0.35 * Math.sin(at * 17));
+    $("puppets").classList.toggle("rest", player.paused && !player.ended); requestAnimationFrame(step);
+  };
+  step();
 }
 function stop() {
   player.pause(); playing = null;
