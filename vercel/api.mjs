@@ -3,8 +3,8 @@ import { answer } from "../lib/node.js";
 import { hasRedis, redis } from "../lib/redis.js";
 import { usePlace } from "../lib/store.js";
 
-process.env.DAILY_CREDITS ||= "80";
-process.env.VISITOR_CREDITS ||= "25";
+process.env.DAILY_CREDITS ||= "200";
+process.env.VISITOR_CREDITS ||= "60";
 usePlace(redis);
 
 export default async function api(req, res) {
