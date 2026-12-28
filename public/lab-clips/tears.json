@@ -1,0 +1,12 @@
+{"made":"2026-12-28","about":"Two readings each. wordsOnly is the first reading with tears, without the crying after the words. after is how long the crying went on after the words, in seconds.","languages":{
+"te-IN":{"plain":[205,186],"sad":[174,195],"sigh":[182,190],"tears":[258,348],"wordsOnly":258,"after":[2.26,7.53]},
+"hi-IN":{"plain":[182,178],"sad":[178,163],"sigh":[186,174],"tears":[250,242],"wordsOnly":250,"after":[1.5,1.07]},
+"ta-IN":{"plain":[174,170],"sad":[178,174],"sigh":[186,178],"tears":[229,250],"wordsOnly":235,"after":[1.54,1.06]},
+"kn-IN":{"plain":[178,186],"sad":[163,186],"sigh":[186,190],"tears":[276,276],"wordsOnly":276,"after":[1.42,0.87]},
+"ml-IN":{"plain":[216,182],"sad":[190,182],"sigh":[200,178],"tears":[276,320],"wordsOnly":276,"after":[0.67,4.04]},
+"mr-IN":{"plain":[190,186],"sad":[178,211],"sigh":[174,178],"tears":[276,286],"wordsOnly":276,"after":[1.87,1.91]},
+"bn-IN":{"plain":[178,205],"sad":[182,174],"sigh":[178,174],"tears":[267,267],"wordsOnly":267,"after":[1.08,1.12]},
+"gu-IN":{"plain":[200,186],"sad":[182,178],"sigh":[170,182],"tears":[258,444],"wordsOnly":258,"after":[1.88,6.46]},
+"pa-IN":{"plain":[205,195],"sad":[195,205],"sigh":[178,174],"tears":[216,276],"wordsOnly":216,"after":[1.12,0.87]},
+"od-IN":{"plain":[229,229],"sad":[200,186],"sigh":[186,195],"tears":[267,286],"wordsOnly":267,"after":[1.95,1.21]},
+"en-IN":{"plain":[190,178],"sad":[170,170],"sigh":[178,178],"tears":[286,286],"wordsOnly":286,"after":[1.38,0.85]}}}
