@@ -12,8 +12,8 @@ export const POST = route("script", 8, async (request) => {
   const script = await createScript({ memory: memory.trim(), language, teller: String(teller ?? "").slice(0, 60) });
   // A failed check must not lose the script. The page says when lines were not checked.
   try {
-    const checks = await checkAgainstMemory(memory, script.lines);
-    script.lines = keepTrue(script.lines.map((line, i) => ({ ...line, ...checks[i] })));
+    const checks = await checkAgainstMemory(memory, script.lines, script.characters);
+    script.lines = keepTrue(script.lines.map((line, i) => ({ ...line, ...checks[i], check: checks[i].check || line.check === true })));
     script.checked = checks.every((c) => c.faithful !== null);
   } catch {
     script.checked = false;
