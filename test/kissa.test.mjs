@@ -157,6 +157,29 @@ test("the narrator cannot tell something that is not in the memory", async () =>
   assert.equal(s.lines[2].check, true, "a doubtful line by a character stays, marked for the family");
 });
 
+test("a line or title that lost its meaning is written again", async () => {
+  const ask = async (language = "te-IN") => (await post("/api/script", { memory: MEMORY, language })).json();
+  try {
+    fake.state.badLine = 3;
+    const s = await ask();
+    assert.equal(s.lines[3].text, "te-IN Here, look!", "the weak line is replaced");
+    assert.equal(s.lines[1].text, "నాన్నా! ఎక్కడున్నారు?", "the good lines stay as they were written");
+    assert.equal(s.lines[3].check, false);
+    fake.state.badLine = 5;
+    assert.equal((await ask()).title, "te-IN Station", "the title is compared too");
+    fake.seen.length = 0;
+    await ask("en-IN");
+    assert.equal(fake.seen.filter((r) => r.path === "/v2/systemone").length, 1, "English needs only the check against the memory");
+  } finally { fake.state.badLine = undefined; }
+});
+
+test("the check against the memory knows who is speaking", async () => {
+  await post("/api/script", { memory: MEMORY, language: "te-IN", teller: "Ammamma" });
+  const asked = Object.values(fake.seen.filter((r) => r.path === "/v2/systemone").at(-1).body.questions).map((q) => q.instructions);
+  assert.match(asked[0], /spoken by the teller, looking back:/);
+  assert.match(asked[3], /spoken by నాన్న:/);
+});
+
 test("the script is proofread, and a bad proofreading is ignored", async () => {
   const first = async () => (await (await post("/api/script", { memory: MEMORY, language: "te-IN" })).json()).lines[0].text;
   assert.equal(await first(), "ఆ రాత్రి వర్షం ఆగనే లేదు.");
