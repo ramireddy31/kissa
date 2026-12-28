@@ -3,6 +3,7 @@ import { arrange, loudness, openAt, showPuppets, speakWith, spotlight } from "./
 import { showPlace } from "./scenery.js";
 import { direct } from "./scenes.js";
 import { actors, openParts, partFor, sendPart, showCast } from "./cast.js";
+import { showCall } from "./call.js";
 import { learnPage, put, t, useLanguage } from "./i18n.js";
 
 const $ = (id) => document.getElementById(id);
@@ -237,7 +238,7 @@ function setStage() {
   $("title").lang = $("setting").lang = $("caption").lang = story.language;
   $("sample").hidden = true; $("share").hidden = Boolean(story.sample); $("own").hidden = !story.sample;
   showPuppets($("puppets"), story.characters);
-  $("hearIn").value = story.language; $("progress").value = 0;
+  $("hearIn").value = story.language; $("progress").value = 0; $("call").hidden = true;
   setCast();
 }
 // Relatives act in the language the story was saved in. A translation is made again on every phone, so it cannot keep their voices.
@@ -260,7 +261,10 @@ function begin() {
 }
 
 function play(index) {
-  if (index >= story.lines.length) return stop();
+  if (index >= story.lines.length) {
+    stop(); showCall(story, $("ui").value);
+    return $("call").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
   const line = story.lines[index];
   playing = { index };
   $("cloth").classList.add("playing", "has-caption");
@@ -312,8 +316,8 @@ $("hearIn").onchange = async () => {
   wakeSound();
   await busy($("play"), from.sample ? "Opening..." : "Translating...", async () => {
     if (from.sample) { story = versions[to] = await sample(to); setStage(); return; }
-    const { title, setting, language, characters, lines, checked, plain } = from;
-    const t = await api("translate", { to, story: { title, setting, language, checked, plain, characters, lines: lines.map(({ audio, ...l }) => l) } });
+    const { title, setting, language, characters, lines, checked, plain, questions } = from;
+    const t = await api("translate", { to, story: { title, setting, language, checked, plain, characters, questions, lines: lines.map(({ audio, ...l }) => l) } });
     const next = { ...from, ...t, parts: [], copy: Boolean(from.id) };
     await voiceAll(next, $("play"));
     versions[to] = next; story = next; setStage();
@@ -474,6 +478,7 @@ async function pageIn(code) {
   $("ui").value = code;
   if (code !== "en-IN") for (const id of ["language", "letterLanguage", "talkLanguage"]) $(id).value = code;
   await useLanguage(code);
+  if (!$("call").hidden) showCall(story, code);
 }
 $("ui").onchange = () => { localStorage.setItem("kissa-language", $("ui").value); pageIn($("ui").value); };
 {

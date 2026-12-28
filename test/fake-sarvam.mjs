@@ -34,6 +34,7 @@ export async function startFake() {
     }
     if (req.url === "/v2/chat/completions") {
       const answer = (o) => send(200, { choices: [{ finish_reason: "stop", message: { content: typeof o === "string" ? o : JSON.stringify(o) } }] });
+      if (body.response_format?.json_schema.name === "questions") return answer({ questions: [{ english: "What was the last train called?", words: "ఆఖరి రైలు పేరు <b>ఏమిటి?</b>" }, { english: "Who waited with you?", words: "Who waited?" }] });
       if (state.brokenOnce) { state.brokenOnce = false; return answer('{"title": "Sta'); }
       if (body.response_format.json_schema.name === "scene_plan") {
         return answer({ teller: "elder_woman", title: "Station", setting: "A rainy night", lines: [

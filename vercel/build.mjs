@@ -5,6 +5,7 @@ import { SECURITY } from "../lib/security.js";
 const root = new URL("../", import.meta.url), out = new URL(".vercel/output/", root), api = new URL("functions/api.func/", out);
 rmSync(out, { recursive: true, force: true }); mkdirSync(api, { recursive: true });
 cpSync(new URL("public/", root), new URL("static/", out), { recursive: true });
+cpSync(new URL("docs/scenes.jpg", root), new URL("static/preview.jpg", out)); // The picture beside a shared link.
 for (const folder of ["lib", "api", "vercel"]) cpSync(new URL(`${folder}/`, root), new URL(`${folder}/`, api), { recursive: true });
 rmSync(new URL("vercel/build.mjs", api)); // Only needed here.
 const json = (file, base, data) => writeFileSync(new URL(file, base), JSON.stringify(data, null, 1));

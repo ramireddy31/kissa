@@ -24,6 +24,20 @@ before(async () => {
 beforeEach(() => { visitor++; fake.seen.length = 0; Object.assign(process.env, { TTS_MODEL: "secret-model", TTS_EXPRESSIVE: "1" }); fake.state.failExpressive = false; });
 after(() => { server.close(); server.closeAllConnections(); fake.close(); rmSync(dir, { recursive: true, force: true }); });
 
+test("a story ends with questions for a call home", async () => {
+  const s = await (await post("/api/script", { memory: MEMORY, language: "te-IN" })).json();
+  assert.deepEqual(s.questions, [{ text: "ఆఖరి రైలు పేరు ఏమిటి?", plain: "What was the last train called?" }], "a question in the wrong language is left out");
+  const hindi = await (await post("/api/translate", { story: s, to: "hi-IN" })).json();
+  assert.equal(hindi.questions[0].text, "hi-IN What was the last train called?");
+  const { nextSunday, questionsFor, reminder } = await import("../public/call.js");
+  const { LANGUAGES, inScript } = await import("../lib/languages.js");
+  for (const language of Object.keys(LANGUAGES)) assert.ok(questionsFor({ language }).length === 3 && questionsFor({ language }).every((q) => inScript(q.text, language)), language);
+  assert.equal(nextSunday(new Date(2026, 11, 28)), "20270103T18");
+  assert.equal(nextSunday(new Date(2027, 0, 3)), "20270110T18", "on a Sunday, the next one");
+  assert.match(reminder("Call home", s.questions, false), /RRULE%3AFREQ%3DWEEKLY%3BBYDAY%3DSU/);
+  assert.match(decodeURIComponent(reminder("Call, home", s.questions, true)), /SUMMARY:Call\\, home\r\n/);
+});
+
 test("a memory becomes a cast, checked script", async () => {
   const s = await (await post("/api/script", { memory: MEMORY, language: "te-IN", teller: "Ammamma" })).json();
   assert.equal(s.lines.length, 5);
