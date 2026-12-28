@@ -22,8 +22,13 @@ export const THINGS = {
   radio: { words: /\b(radio|transistor)\b/i, ground: true, art: `<rect x="-24" y="-32" width="48" height="32" rx="4" fill="#8a4a28"/><circle cx="-9" cy="-16" r="10" fill="#2a0a14"/>${dot(12, -22, 4)}${dot(12, -9, 4)}<path d="M18-32L30-56" stroke="#2a0a14" stroke-width="2.5"/>` },
   flowers: { words: /\b(flowers?|garland|jasmine)\b/i, art: `<path d="M0 4L6-16M2 4L16-10M0 4L-6-14" stroke="#2f7a46" stroke-width="3"/>${dot(6, -20, 7, "#f0a03c")}${dot(18, -13, 7, "#fffaf0")}${dot(-7, -18, 7, "#d24a60")}` },
 };
-const none = (name) => new RegExp(`\\b(no|without|not|never)\\b[^.!?,]{0,12}${name.source}`, "i"); // "We had no umbrella."
-const RUNS = /\b(ran|run|running|raced|rushed|hurried|chased)\b/i;
+// Words that say something was not there: "We had no umbrella", "He didn't bring a lantern", "We ran out of milk".
+// The search stays inside one part of the sentence, and "not only the dog" or "never let go of the lantern" still count as there.
+const NOT = String.raw`(?:\b(?:no|without|not|never|cannot)\b|n['’]t\b)(?! only\b)`;
+const NEAR = String.raw`(?:(?!\b(?:and|but|so|because|until|let go|drop|forget|forgot|forgotten|lose|lost|leave)\b)[^.!?,;]){0,20}`;
+const NEVER_FORGOT = new RegExp(String.raw`${NOT} (?:forgot|forgotten)\b`, "gi"), NOT_RUNNING = new RegExp(String.raw`${NOT} (?:\w+ )?(?:ran|run|running|raced|rushed|hurried|chased)\b`, "gi");
+const missing = (words, name) => new RegExp(String.raw`${NOT}${NEAR}${name.source}|\b(?:forgot|forgotten) (?:\w+ ){0,2}${name.source}|\bout of (?:\w+ )?${name.source}`, "i").test(words.replace(NEVER_FORGOT, ""));
+const runs = (words) => /\b(?:ran|run|running|raced|rushed|hurried|chased)\b(?! (?:late|out of (?:\w+ )?(?:milk|money|food|rice|water|oil|petrol|time)\b))/i.test(words.replace(NOT_RUNNING, ""));
 const HE = /^(father|dad|papa|he|him|his|himself|uncle|husband)$/, SHE = /^(mother|mom|mum|she|her|herself|aunt|wife)$/, OLD_HE = /^(grandfather|grandpa)$/, OLD_SHE = /^(grandmother|grandma)$/, ME = /^(i|me|us|we|myself)$/;
 
 // What the audience sees during each line: { cast, seen, things: [{ name, by }], run }.
@@ -42,13 +47,13 @@ export function direct(story) {
     else { seen.add(line.character); if (/\byou\b/i.test(words)) { const id = child && child.id !== line.character ? child.id : other; if (id) seen.add(id); } }
     for (const [name, thing] of Object.entries(THINGS)) {
       const at = words.search(thing.words);
-      if (at < 0 || none(thing.words).test(words) || scene.things.some((t) => t.name === name)) continue;
+      if (at < 0 || missing(words, thing.words) || scene.things.some((t) => t.name === name)) continue;
       // The last person named before the thing has it: "I saw him, holding his umbrella".
       const before = (words.slice(0, at).toLowerCase().match(/[a-z]+/g) ?? []).reverse().map((w) => (!tells && /^(i|me|my)$/.test(w) ? line.character : w === "you" ? [...seen].find((id) => id !== line.character) : w === "my" ? child?.id : who(w))).find(Boolean);
       const by = before ?? (tells ? child?.id ?? "narrator" : line.character);
       scene.things.push({ name, by }); if (by !== "narrator") seen.add(by);
     }
-    if (RUNS.test(words) && ["road", "village", "field"].includes(line.place)) scene.run = true;
+    if (runs(words) && ["road", "village", "field"].includes(line.place)) scene.run = true;
     scene.cast.add(line.character); seen.forEach((id) => scene.cast.add(id));
     return { cast: [...scene.cast], seen: [...seen], things: [...scene.things], run: scene.run };
   });
