@@ -176,12 +176,16 @@ function listLines() {
     who.textContent = c?.role === "narrator" ? c.name || t("Narrator") : c?.name ?? "";
     const text = document.createElement("textarea");
     text.rows = 2; text.maxLength = 440; text.value = line.text; text.lang = story.language; text.setAttribute("aria-label", t("Line for {name}", { name: who.textContent }));
-    text.oninput = () => { line.text = text.value; delete line.audio; delete line.plain; };
+    // For someone who cannot read the story's language. It goes away when the line is changed.
+    const plain = document.createElement("p");
+    plain.className = "plain"; plain.lang = "en"; plain.textContent = line.plain ?? "";
+    plain.hidden = !line.plain || story.language === "en-IN" || story.language === $("ui").value;
+    text.oninput = () => { line.text = text.value; delete line.audio; delete line.plain; plain.hidden = true; };
     const mood = document.createElement("select");
     mood.setAttribute("aria-label", t("Emotion"));
     mood.append(...EMOTIONS.map((e) => new Option(t(e), e, false, e === line.emotion)));
     mood.onchange = () => { line.emotion = mood.value; delete line.audio; };
-    li.append(who, text, mood);
+    li.append(who, text, mood, plain);
     if (line.check) { const p = document.createElement("p"); p.className = "warn"; put(p, "This may not be in the memory. Please check it."); li.append(p); }
     return li;
   }));
