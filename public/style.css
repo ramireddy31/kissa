@@ -91,6 +91,7 @@ textarea{font-size:18px;resize:vertical}
 #lines li{display:grid;grid-template-columns:150px minmax(0,1fr) 130px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 #lines b{font-family:var(--display);color:var(--green)}
 #lines textarea{min-height:48px;field-sizing:content;min-width:0;padding:8px 10px}
+#lines .plain{grid-column:2/-1;margin:-4px 0 0;font-size:15px;opacity:.8}
 #lines .warn{grid-column:2/-1;margin:0;color:#9d0d2d;font-weight:600;font-size:15px}
 #script .big{display:flex;margin-top:24px}
 #replies{list-style:none;padding:0}
@@ -98,7 +99,7 @@ textarea{font-size:18px;resize:vertical}
 audio{width:100%;max-width:460px;display:block;margin-top:6px}
 dialog{border:0;border-top:10px solid var(--green);border-radius:6px;background:var(--paper);color:var(--ink);padding:28px;width:min(480px,92vw)}
 dialog::backdrop{background:#1a0510cc}
-footer{color:var(--glow);padding:24px max(4vw,16px)}
+footer{color:var(--glow);padding:24px max(4vw,16px)}footer a{color:inherit}
 .words:has(#sample:not([hidden]))~.puppets{height:50%}
 .way{margin:16px 0}
 #talkLines{list-style:none;margin:0;padding:0;max-width:68ch}
@@ -124,7 +125,7 @@ header{flex-wrap:wrap}#notice{order:3}
 .caption small:empty{display:none}
 @media(max-width:640px){
   .cloth{height:500px}.puppets{height:48%;gap:0;padding:0 34px}.words:has(#sample:not([hidden]))~.puppets{height:36%}.puppet{flex:0 1 112px;min-width:0;margin-inline:-13px}.playing .puppet.wide{margin-right:22px}.playing .puppet.wide.left{margin-right:-13px;margin-left:22px}
-  #lines li{grid-template-columns:minmax(0,1fr) 130px}#lines textarea,#lines .warn{grid-column:1/-1}
+  #lines li{grid-template-columns:minmax(0,1fr) 130px}#lines textarea,#lines .plain,#lines .warn{grid-column:1/-1}#lines .plain{order:1}#lines select{order:2}#lines .warn{order:3}
   .player button{flex:1 1 140px}
 }
 /* Where less motion was asked for, the page stays still. The puppets still act, because the visitor pressed Play to see them. */
