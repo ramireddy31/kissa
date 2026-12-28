@@ -163,7 +163,7 @@ button,.file,label,.ways b,.ways span,h1,h2{max-width:100%;overflow-wrap:anywher
 /* After the story: call home */
 #asks{list-style:none;padding:0;margin-block:16px}#asks li{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line)}
 #asks p{flex:1 1 260px;margin:0;font:500 21px/1.4 var(--display)}#asks small{display:block;font:15px/1.4 var(--body);opacity:.8}#asks small:empty{display:none}
-#callActs{max-width:1000px}#call .file{text-decoration:none}#call .go{background:var(--red);border-color:var(--red);color:#fff}
+#callActs{max-width:1000px}#call .file,#labDoor .file{text-decoration:none}#call .go,#labDoor .go{background:var(--red);border-color:var(--red);color:#fff}
 
 /* The family acts */
 .actor{display:block;max-width:420px;margin-inline:0}#cast>.actor{margin-inline:auto;max-width:1000px}.actor input{max-width:420px;display:block}
