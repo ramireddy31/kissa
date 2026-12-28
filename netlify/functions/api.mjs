@@ -3,8 +3,8 @@ import { getStore } from "@netlify/blobs";
 import { handle } from "../../lib/routes.js";
 import { blobs, usePlace } from "../../lib/store.js";
 
-process.env.DAILY_CREDITS ||= "80";
-process.env.VISITOR_CREDITS ||= "25";
+process.env.DAILY_CREDITS ||= "200";
+process.env.VISITOR_CREDITS ||= "60";
 
 export default async (request, context) => {
   usePlace(blobs(getStore({ name: "kissa", consistency: "strong" })));

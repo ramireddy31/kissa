@@ -12,9 +12,10 @@ export const POST = route("speak", 60, async (request) => {
   need(ALL_VOICES.has(voice), "That voice is not in the cast.");
   need(isLanguage(language), "That language is not supported.");
 
-  await spend(request, COST.speech(line.text), { finishing: true });
   const model = process.env.TTS_MODEL || PUBLIC_MODEL;
   const expressive = process.env.TTS_EXPRESSIVE === "1";
+  const takes = expressive && line.sound === "cry" && line.emotion !== "whisper" ? 2 : 1; // A line with tears is recorded twice.
+  await spend(request, takes * COST.speech(line.text), { finishing: true });
   try {
     return { audio: await perform(line, { voice, language, model, expressive }), acted: expressive };
   } catch (e) {
