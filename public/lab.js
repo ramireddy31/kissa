@@ -1,5 +1,6 @@
 import { showPuppets, spotlight } from "./puppets.js";
 import { learnPage, put, t, useLanguage } from "./i18n.js";
+import { askSadder, getClips } from "./sadder.js";
 
 const $ = (id) => document.getElementById(id);
 const NATIVE = { "te-IN": "తెలుగు", "hi-IN": "हिन्दी", "ta-IN": "தமிழ்", "kn-IN": "ಕನ್ನಡ", "ml-IN": "മലയാളം", "mr-IN": "मराठी", "bn-IN": "বাংলা", "gu-IN": "ગુજરાતી", "pa-IN": "ਪੰਜਾਬੀ", "od-IN": "ଓଡ଼ିଆ", "en-IN": "English" };
@@ -11,23 +12,24 @@ const say = (text = "") => { put($("notice"), text); $("notice").hidden = !text;
 /* One player for the whole page */
 const player = new Audio();
 const file = (language, name) => `/lab-clips/${language}-${name}.mp3`;
-function hear(language, name, onend) {
-  player.src = file(language, name);
+const hear = (language, name) => play(file(language, name));
+function play(source, onend) {
+  player.src = source;
   spotlight($("puppets"), "voice"); // The puppet never shows the feeling: that would give it away.
-  player.onended = player.onpause = () => { spotlight($("puppets"), null); };
-  if (onend) player.addEventListener("ended", onend, { once: true });
+  player.onpause = () => { spotlight($("puppets"), null); };
+  player.onended = () => { spotlight($("puppets"), null); onend?.(); };
   player.play().catch(() => spotlight($("puppets"), null));
 }
 
 /* 1. The listening test */
 let test = null; // { language, order, guesses }
 const shuffle = (list) => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const show = (id) => { for (const part of ["intro", "round", "done"]) $(part).hidden = part !== id; };
+const show = (id) => { for (const part of ["intro", "round", "last", "done"]) $(part).hidden = part !== id; };
 
-$("start").onclick = () => { say(); test = { language: $("language").value, order: shuffle(FEELINGS), guesses: {} }; show("round"); next(); };
+$("start").onclick = () => { say(); test = { language: $("language").value, order: shuffle(FEELINGS), guesses: {} }; show("round"); next(); getClips(); };
 function next() {
   const number = Object.keys(test.guesses).length;
-  if (number === FEELINGS.length) return finish();
+  if (number === FEELINGS.length) return last();
   put($("count"), "Voice {number} of 8", { number: number + 1 });
   hear(test.language, test.order[number]);
 }
@@ -37,6 +39,11 @@ $("choices").append(...FEELINGS.map((feeling) => {
   b.onclick = () => { test.guesses[test.order[Object.keys(test.guesses).length]] = feeling; b.blur(); next(); };
   return b;
 }));
+async function last() {
+  player.pause(); $("last").replaceChildren(); show("last");
+  test.sadder = await askSadder($("last"), test.language, $("ui").value, play, () => player.pause());
+  finish();
+}
 function finish() {
   player.pause(); show("done"); $("join").hidden = false;
   put($("score"), "You heard {count} of 8", { count: FEELINGS.filter((f) => test.guesses[f] === f).length });
@@ -53,7 +60,7 @@ function finish() {
 for (const b of $("join").querySelectorAll("button")) b.onclick = async () => {
   const both = [...$("join").querySelectorAll("button")]; both.forEach((x) => { x.disabled = true; });
   try {
-    const res = await fetch("/api/lab", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ language: test.language, speaks: b.dataset.speaks === "1", guesses: FEELINGS.map((f) => test.guesses[f]) }) });
+    const res = await fetch("/api/lab", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ language: test.language, speaks: b.dataset.speaks === "1", guesses: FEELINGS.map((f) => test.guesses[f]), sadder: test.sadder }) });
     if (!res.ok) throw new Error();
     $("join").hidden = true; say("Thank you. Your answers are in the results."); await people();
   } catch { say("Your answers could not be saved. Please try again."); } finally { both.forEach((x) => { x.disabled = false; }); }
@@ -66,16 +73,19 @@ $("share").onclick = async () => {
 };
 
 /* 2. What people heard */
-let results = null;
+let results; // Not known until the answer is here.
 async function people() {
   results = await fetch("/api/lab").then((r) => (r.ok ? r.json() : null)).catch(() => null);
   drawPeople();
 }
 function drawPeople() {
   $("ears").replaceChildren();
+  if (results === undefined) return put($("people"));
   if (!results) return put($("people"), "The results could not be opened. Please try again.");
   if (!results.listeners) return put($("people"), "Nobody has added their answers yet. Be the first.");
   put($("people"), results.listeners === 1 ? "One listener so far. The line shows how often each feeling was heard correctly." : "{count} listeners so far. The line shows how often each feeling was heard correctly.", { count: results.listeners });
+  const votes = Object.values(results.sadder ?? {}), count = (pick) => votes.reduce((n, v) => n + v[pick], 0), asked = count("sad") + count("tears") + count("same");
+  if (asked) $("votes").textContent = `${asked === 1 ? "One listener has" : `${asked} listeners have`} compared the two so far. Sadder with tears: ${count("tears")}. Sadder without: ${count("sad")}. No difference: ${count("same")}.`;
   const all = Object.values(results.languages);
   $("ears").replaceChildren(...results.feelings.map((feeling, i) => {
     const heard = results.feelings.map((_, j) => all.reduce((n, l) => n + l[i][j], 0)), total = heard.reduce((a, b) => a + b, 0), share = Math.round((100 * heard[i]) / total);
@@ -115,6 +125,7 @@ async function measurements() {
     bar.style.setProperty("--share", `${share}%`); row.append(make("span", "", name), bar, make("b", "", `${share}%`)); return row;
   }));
 }
+for (const b of document.querySelectorAll("[data-sad]")) b.onclick = async () => { const [language, kind] = b.dataset.sad.split(" "), got = (await getClips())[kind === "sad" ? 0 : 1]; if (got) play(got[language]); };
 for (const b of document.querySelectorAll("[data-clip]")) b.onclick = () => { const [language, name] = [b.dataset.clip.slice(0, 5), b.dataset.clip.slice(6)]; hear(language, name); };
 
 /* Start */
