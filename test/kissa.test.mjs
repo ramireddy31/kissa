@@ -26,7 +26,7 @@ after(() => { server.close(); server.closeAllConnections(); fake.close(); rmSync
 
 test("a story ends with questions for a call home", async () => {
   const s = await (await post("/api/script", { memory: MEMORY, language: "te-IN" })).json();
-  assert.deepEqual(s.questions, [{ text: "ఆఖరి రైలు పేరు ఏమిటి?", plain: "What was the last train called?" }], "a question in the wrong language is left out");
+  assert.deepEqual(s.questions, [{ text: "ఆఖరి రైలు పేరు ఏమిటి?", plain: "What was the last train called?" }], "a question in the wrong language, or one the memory answers, is left out");
   const hindi = await (await post("/api/translate", { story: s, to: "hi-IN" })).json();
   assert.equal(hindi.questions[0].text, "hi-IN What was the last train called?");
   const { nextSunday, questionsFor, reminder } = await import("../public/call.js");
@@ -183,13 +183,13 @@ test("a line or title that lost its meaning is written again", async () => {
     assert.equal((await ask()).title, "te-IN Station", "the title is compared too");
     fake.seen.length = 0;
     await ask("en-IN");
-    assert.equal(fake.seen.filter((r) => r.path === "/v2/systemone").length, 1, "English needs only the check against the memory");
+    assert.equal(fake.seen.filter((r) => r.path === "/v2/systemone" && !r.body.questions.open_0).length, 1, "English lines need only the check against the memory");
   } finally { fake.state.badLine = undefined; }
 });
 
 test("the check against the memory knows who is speaking", async () => {
   await post("/api/script", { memory: MEMORY, language: "te-IN", teller: "Ammamma" });
-  const asked = Object.values(fake.seen.filter((r) => r.path === "/v2/systemone").at(-1).body.questions).map((q) => q.instructions);
+  const asked = Object.values(fake.seen.filter((r) => r.path === "/v2/systemone" && r.body.questions.line_0 && !r.body.questions.open_0).at(-1).body.questions).map((q) => q.instructions);
   assert.match(asked[0], /spoken by the teller, looking back:/);
   assert.match(asked[3], /spoken by నాన్న:/);
 });
