@@ -6,6 +6,10 @@
 <title>Kissa: family memories, performed</title>
 <meta name="description" content="Record a grandparent's memory. Kissa turns it into an acted audio drama in the grandchild's language.">
 <meta name="theme-color" content="#3b0d1c">
+<meta property="og:title" content="Kissa: their memory, performed for the whole family">
+<meta property="og:description" content="A grandparent tells it once. Shadow puppets act it, in the language each of you speaks.">
+<meta property="og:image" content="https://kissa-family.vercel.app/preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -44,6 +48,13 @@
       <button id="share">Share with family</button>
       <button id="own" class="main" hidden>Tell your own memory</button>
     </div>
+  </section>
+
+  <section class="panel" id="call" data-same aria-live="polite" hidden>
+    <h2 id="callTitle"></h2>
+    <p id="callNote"></p>
+    <ul id="asks"></ul>
+    <div class="row" id="callActs"></div>
   </section>
 
   <section class="panel" id="tell">
