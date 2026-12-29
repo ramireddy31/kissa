@@ -7,13 +7,13 @@
 | First | Problem | How often | What we suggest | What Kissa does today |
 |---|---|---|---|---|
 | **1** | A long whisper turns back into a normal voice, **even inside one long sentence** | 31 of 33 tests: 3 voices, 11 languages | Carry the feeling to the end of a request, or start it again at each sentence | Records each sentence on its own, and cuts long ones at commas |
-| **2** | Sad sounds close to a plain reading in some voices | Passed chance in 0, 1 and 8 of 11 languages, depending on the voice. In our listening test it was heard in 5 of 20 | Make `<sad>` do in every voice what it does in `mohit_hi_conversational`, or add a strength setting | Adds tears where the memory has them |
+| **2** | Sad sounds close to a plain reading in some voices | Read 20 times by each of 3 voices, it showed in 13, 0 and 0. In our listening test it was heard in 5 of 20 | Make `<sad>` do in every voice what it does in `mohit_hi_conversational`, or add a strength setting | Adds tears where the memory has them |
 | **3** | Crying runs on for seconds after the words | 3 of 22 readings (95% range: 5 to 33%) | A limit on how long a sound may last | Records twice, keeps the shorter one, and tries twice more if both ran on |
-| **4** | The same plain request comes back clearly higher or lower | 4 of 22 pairs, by 3 semitones or more | Less variation by default, or a seed | Nothing yet |
+| **4** | In some voices, the same plain request comes back clearly higher or lower | 7 of 19 back-to-back readings by one voice, none by two others | Less variation by default, or a seed | Nothing yet |
 
-**Check your own clips:** the [Feeling Check](https://kissa-family.vercel.app/check.html) shows the second a whisper breaks. It runs in the browser, uploads nothing and needs no key. The same check works in a build: `node scripts/feeling-check.mjs whisper clip.mp3`.
+**Check your own clips:** the [Feeling Check](https://kissa-family.vercel.app/check.html) shows the second a whisper breaks. It runs in the browser, uploads nothing and needs no key. The same check works in a build: `node scripts/feeling-check.mjs whisper clip.mp3`. The page also cuts a long line into pieces that a whisper can last, and lets you whisper against the AI.
 
-Made by [Kissa](https://kissa-family.vercel.app), a family story app, with its [Voice Lab](https://kissa-family.vercel.app/lab), December 2026. 506 recordings in all.
+Made by [Kissa](https://kissa-family.vercel.app), a family story app, with its [Voice Lab](https://kissa-family.vercel.app/lab), December 2026. 626 recordings in all.
 
 **The same settings everywhere:** voice `simran_hi_conversation` unless another is named, `pace` 1, `output_audio_codec` mp3, `speech_sample_rate` 24000, and nothing else set. Feelings are asked for with a tag at the start of the text, sounds with a tag in capital letters.
 
@@ -82,6 +82,14 @@ Angry, whisper and shout pass chance in both readings in all 11 languages. Sad d
 
 **It depends on the voice.** With `suman_hi_companion`, sad passed chance in both readings in 1 of 11 languages. With `mohit_hi_conversational` it passed in 8: he gets 23% slower and almost 3 semitones lower. So the model can sound sad, and some voices do not get there. The numbers are in [`voices.json`](../public/lab-clips/voices.json).
 
+**Then we repeated it.** Each voice read one Hindi line 20 times plainly and 20 times with `<sad>`. We counted the sad readings that the Feeling Check could tell from a plain one ([`repeats.json`](../public/lab-clips/repeats.json)).
+
+| Voice | Sad shows | 95% range | Plain readings taken for a feeling |
+|---|---|---|---|
+| `mohit_hi_conversational` | **13 of 20** | 43 to 82% | 0 of 20 |
+| `simran_hi_conversation` | **0 of 20** | 0 to 16% | 0 of 20 |
+| `suman_hi_companion` | **0 of 20** | 0 to 16% | 0 of 20 |
+
 **One clue:** adding `[CRY]` raised the pitch of the words themselves in all 11 languages, by about 5 semitones, before any crying was heard. Adding `[SIGH]` changed almost nothing. In this voice, `<sad>` alone does not bring that out. The numbers are in [`tears.json`](../public/lab-clips/tears.json).
 
 **People hear it the same way.** In our listening test, taken 20 times so far, the whisper was heard 19 times (95% range: 76 to 99%) and the sad reading 5 times (11 to 47%). One guess in eight would be right by luck. The sad reading was taken for plain 5 times, fear 4, confused 4, happy once and a whisper once. When people compared a sad line with and without tears, all 11 answers said the tears made it sadder. [Same Words](https://github.com/pritpatel2412/same-words), another team in this hackathon, ran its own blind test with its own recordings, and sad came last there too: 4 of 18.
@@ -125,6 +133,8 @@ Angry, whisper and shout pass chance in both readings in all 11 languages. Sad d
 
 These 4 of 22 pairs differ by 3 semitones or more. The other 18 are closer. A story is recorded line by line, so a jump like this can make one character sound like two. The guide advises two or three takes of important lines, and this shows how much they can differ.
 
+**Then we repeated it.** In 20 plain readings of one Hindi line, `mohit_hi_conversational` went from 114 to 170 Hz, and 7 of 19 times the next reading was 3 semitones or more away from the last one. `simran_hi_conversation` and `suman_hi_companion` never jumped that far. So this too depends on the voice: the one that acts sadness best is also the least steady.
+
 ## What worked well
 
 - Whisper, shout and anger are clear in all 11 languages. A long shout mostly holds: it starts 9.5 semitones above a plain reading and is still 7.5 above in the second half.
@@ -135,7 +145,7 @@ These 4 of 22 pairs differ by 3 semitones or more. The other 18 are closer. A st
 - Three voices, one everyday sentence and one long passage per language. Other voices may behave differently.
 - Fear, confusion, crying and the listening test were tried with the first voice only.
 - Sarvam's guide lists some voices as better at whispering. We tested story and conversation voices, not those.
-- Two readings of each short line, and one of each long passage. The ranges above show how unsure the small numbers are.
+- Two readings of each short line, and one of each long passage. The 20 repeats are one Hindi line. The ranges above show how unsure the small numbers are.
 - Measurements show that a voice changed, not that it moved anyone. People judge that in the [listening test](https://kissa-family.vercel.app/lab), and [their answers](https://kissa-family.vercel.app/api/lab) are open to everyone.
 - The Feeling Check hears how a voice sounds, not whether it moves anyone. We set it with two voices and tried it on the third: it caught all 77 clips that were not whispers, and passed 8 of 11 short whispers. In the other 3 the normal voice sounded for a third of the time or more.
 
