@@ -13,9 +13,9 @@
 
 **Check your own clips:** the [Feeling Check](https://kissa-family.vercel.app/check.html) shows the second a whisper breaks. It runs in the browser, uploads nothing and needs no key. The same check works in a build: `node scripts/feeling-check.mjs whisper clip.mp3`. The page also cuts a long line into pieces that a whisper can last, and lets you whisper against the AI.
 
-**20 more problems, in how the voice reads dates, prices and short forms:** [the bug report](bugs.md) has them with every request ID, and [this page](https://kissa-family.vercel.app/bugs.html) plays them.
+**24 more problems, in how the voice reads doses, blood groups, dates, prices and short forms:** [the bug report](bugs.md) has them with every request ID, and [this page](https://kissa-family.vercel.app/bugs.html) plays them.
 
-Made by [Kissa](https://kissa-family.vercel.app), a family story app, with its [Voice Lab](https://kissa-family.vercel.app/lab), December 2026. 626 recordings in this report, 303 in the other.
+Made by [Kissa](https://kissa-family.vercel.app), a family story app, with its [Voice Lab](https://kissa-family.vercel.app/lab), December 2026. 626 recordings in this report, 353 in the other.
 
 **The same settings everywhere:** voice `simran_hi_conversation` unless another is named, `pace` 1, `output_audio_codec` mp3, `speech_sample_rate` 24000, and nothing else set. Feelings are asked for with a tag at the start of the text, sounds with a tag in capital letters.
 
