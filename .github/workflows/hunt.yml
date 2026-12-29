@@ -1,0 +1,27 @@
+# Runs the bug hunt through the live site when its lines change, and puts the clips and request IDs on the branch "hunt".
+name: Bug hunt
+on:
+  push:
+    branches: [main]
+    paths: [scripts/bug-lines.mjs]
+permissions:
+  contents: write
+jobs:
+  hunt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sleep 90
+      - run: node scripts/bug-hunt.mjs
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan hunt-results
+          git reset -q
+          git add -f hunt
+          git commit -qm "Bug hunt results"
+          git push -f origin HEAD:refs/heads/hunt-${{ github.run_number }}
