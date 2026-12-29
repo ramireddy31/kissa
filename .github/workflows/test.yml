@@ -1,0 +1,18 @@
+name: Tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+      - name: The Feeling Check passes a real whisper
+        run: node scripts/feeling-check.mjs whisper public/lab-clips/bn-IN-whisper.mp3
+      - name: The Feeling Check catches a whisper that breaks
+        run: "! node scripts/feeling-check.mjs whisper public/lab-clips/te-IN-long-whisper.mp3"
