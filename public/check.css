@@ -1,0 +1,11 @@
+.back{color:inherit}
+.panel h1{font-size:clamp(30px,4.4vw,48px)}
+.panel a{color:var(--green)}
+.panel>.choices,.panel>.inputs,.panel>.pair{margin-block:14px}.inputs{display:grid;gap:14px}.inputs label{display:grid;gap:6px;font-weight:600}
+.inputs input{font:inherit;padding:10px;border:2px solid var(--line);border-radius:8px;background:#fff;width:100%;max-width:560px}
+#result{border-top:1px solid var(--line);margin-top:22px;padding-top:18px}
+#verdict.good{color:var(--green)}#verdict.bad{color:var(--red)}
+#line{width:100%;height:120px;display:block;border-radius:6px;background:#fff}
+#player{width:100%;margin-top:10px}
+.scale span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:7px;vertical-align:-2px}.breath::before{background:var(--green)}.voice::before{background:var(--red)}
+pre{overflow-x:auto;background:var(--wall);color:var(--glow);padding:14px;border-radius:8px}
