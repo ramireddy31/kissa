@@ -2,7 +2,7 @@
 
 **Record a grandparent's memory. Hear it performed as an audio drama, in the grandchild's language.**
 
-**[Try Kissa live](https://kissa-family.vercel.app)** · **[Take the listening test](https://kissa-family.vercel.app/lab)** · **[Watch the one-minute family film](https://x.com/KurraRamireddy/status/2137038063385907431)**
+**[Watch the 2-minute demo](https://youtu.be/umxET9CYhdw)** · **[Try Kissa live](https://kissa-family.vercel.app)** · **[Take the listening test](https://kissa-family.vercel.app/lab)** · **[Watch the one-minute family film](https://x.com/KurraRamireddy/status/2137038063385907431)**
 
 Kissa is two things: an app that families can use today, and a test bench for the new Sarvam voice that acts in it. What the tests found is already built into the app. **[See what we found](#voice-lab-we-tested-the-new-voice-and-kissa-got-better)**.
 
