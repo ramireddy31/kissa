@@ -1,12 +1,12 @@
 # Test report for Sarvam's voice team
 
-**In short:** the latest TTS model acts whispers, shouts and anger well in all 11 languages. Four things get in the way of telling a story with it, and a transcript cannot show any of them, because almost every word is right. Each one below has the text to send, how often it happened, and what we suggest. We also built a free tool that catches the first three.
+**In short:** the latest TTS model acts whispers, shouts and anger well in all 11 languages. Four things get in the way of telling a story with it, and a transcript cannot show any of them, because almost every word is right. Each one below has the text to send, how often it happened, and what we suggest. Sarvam's own guide already warns about part of problem 1, and we say which part is new. We also built a free tool that catches the first three.
 
 **Hear problem 1 in under a minute:** [the whisper in one piece](https://kissa-family.vercel.app/lab-clips/te-IN-long-whisper.mp3), then [the same words, sentence by sentence](https://kissa-family.vercel.app/lab-clips/te-IN-long-fixed.mp3).
 
 | First | Problem | How often | What we suggest | What Kissa does today |
 |---|---|---|---|---|
-| **1** | A long whisper turns back into a normal voice | 31 of 33 tests: 3 voices, 11 languages | Carry the feeling to the end of a request, or start it again at each sentence | Records each sentence on its own, and cuts long ones at commas |
+| **1** | A long whisper turns back into a normal voice, **even inside one long sentence** | 31 of 33 tests: 3 voices, 11 languages | Carry the feeling to the end of a request, or start it again at each sentence | Records each sentence on its own, and cuts long ones at commas |
 | **2** | Sad sounds close to a plain reading in some voices | Passed chance in 0, 1 and 8 of 11 languages, depending on the voice. In our listening test it was heard in 5 of 20 | Make `<sad>` do in every voice what it does in `mohit_hi_conversational`, or add a strength setting | Adds tears where the memory has them |
 | **3** | Crying runs on for seconds after the words | 3 of 22 readings (95% range: 5 to 33%) | A limit on how long a sound may last | Records twice, keeps the shorter one, and tries twice more if both ran on |
 | **4** | The same plain request comes back clearly higher or lower | 4 of 22 pairs, by 3 semitones or more | Less variation by default, or a seed | Nothing yet |
@@ -42,6 +42,8 @@ A whisper has no sounding voice, so we measured how much of the second half has 
 | Punjabi | 78% | 75% | 33% |
 | Odia | 76% | 68% | 26% |
 | English | 76% | 67% | 57% |
+
+**What was known, and what is new.** Sarvam's guide says that a whisper fades after its first sentence, that repeating the tag does not stop it, and that each sentence should be its own request. Our tests agree. New here: how far it fades (all the way back to a plain reading), that it happens in all 11 languages, that one long sentence fades too, and a tool that shows the second it happens.
 
 Repeating the tag before every sentence of one request did not help. Sending each sentence as its own request did, in all 11 languages: on average the second half went from 74% to 40%, where a plain reading has 74%. That suggests the feeling fades as the audio gets longer, though we cannot see inside the model. Code: [`lib/perform.js`](../lib/perform.js).
 
@@ -121,7 +123,7 @@ Angry, whisper and shout pass chance in both readings in all 11 languages. Sad d
 | Older woman | Telugu | 258 Hz | 211 Hz |
 | Older woman | Odia | 250 Hz | 205 Hz |
 
-These 4 of 22 pairs differ by 3 semitones or more. The other 18 are closer. A story is recorded line by line, so a jump like this can make one character sound like two.
+These 4 of 22 pairs differ by 3 semitones or more. The other 18 are closer. A story is recorded line by line, so a jump like this can make one character sound like two. The guide advises two or three takes of important lines, and this shows how much they can differ.
 
 ## What worked well
 
@@ -132,6 +134,7 @@ These 4 of 22 pairs differ by 3 semitones or more. The other 18 are closer. A st
 
 - Three voices, one everyday sentence and one long passage per language. Other voices may behave differently.
 - Fear, confusion, crying and the listening test were tried with the first voice only.
+- Sarvam's guide lists some voices as better at whispering. We tested story and conversation voices, not those.
 - Two readings of each short line, and one of each long passage. The ranges above show how unsure the small numbers are.
 - Measurements show that a voice changed, not that it moved anyone. People judge that in the [listening test](https://kissa-family.vercel.app/lab), and [their answers](https://kissa-family.vercel.app/api/lab) are open to everyone.
 - The Feeling Check hears how a voice sounds, not whether it moves anyone. We set it with two voices and tried it on the third: it caught all 77 clips that were not whispers, and passed 8 of 11 short whispers. In the other 3 the normal voice sounded for a third of the time or more.
