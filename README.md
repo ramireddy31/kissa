@@ -46,7 +46,7 @@ Behind both are 506 recordings by Sarvam's latest TTS model, in 11 languages. Ev
 
 | What we found | What Kissa does about it |
 |---|---|
-| **A long whisper wears off,** with three voices, in 31 of 33 tests. By the second half the normal voice is about as present as in a plain reading | Long whispers are recorded sentence by sentence. Then our own test caught a gap: one long sentence with only commas still faded. Kissa now cuts at commas too, and that was better in 22 of 22 tests: the normal voice in the second half fell from 59% to 19% ([`lib/perform.js`](lib/perform.js)) |
+| **A long whisper wears off,** with three voices, in 31 of 33 tests. Sarvam's guide warns that it fades between sentences. We found that it goes all the way back to a plain reading, and that one long sentence fades too | Whispers are recorded sentence by sentence, as the guide advises. Kissa also cuts long sentences at commas, which was better in 22 of 22 tests: the normal voice in the second half fell from 59% to 19% ([`lib/perform.js`](lib/perform.js)) |
 | **Whisper, shout and anger are clear** in all 11 languages | Nothing to fix |
 | **Whether sadness shows depends on the voice.** It passed chance in 8 of 11 languages with a man's voice, in 1 with an older woman's, and in none with the first voice. There, tears lift the pitch of the words in all 11 languages, while a sigh changes almost nothing | Where the memory has tears, Kissa adds them, so a sad line does not depend on the feeling alone |
 | **Crying can run on.** In 3 of 22 readings it went on for 4 to 8 seconds after the words | A line with tears is recorded twice and the shorter reading is kept. If both ran on, it is recorded twice more |
