@@ -140,6 +140,10 @@
     <h2>We tested the AI voice, then fixed what we could</h2>
     <p>Ask Sarvam's newest voice to whisper a long story, and it slips back to a normal voice. Kissa now cuts a long whisper into short breaths. With two voices in 11 languages, that was better in 22 of 22 tests.</p>
     <p class="drop"><b>59%</b><span aria-hidden="true">→</span><b>19%</b><span>normal voice left in the second half of a whisper</span></p>
+    <div class="versus" id="versus" hidden>
+      <figure><figcaption><b>Before</b> An older woman's voice, asked to whisper it all at once</figcaption><audio controls preload="none" data-src="/lab-clips/whisper-before.mp3"></audio></figure>
+      <figure><figcaption><b>After</b> The same words, the way Kissa records them now</figcaption><audio controls preload="none" data-src="/lab-clips/whisper-after.mp3"></audio></figure>
+    </div>
     <p>It comes from 626 recordings. We found 4 problems and wrote them up for Sarvam's voice team.</p>
     <p class="doors"><a class="file go" href="/check.html">See the second a whisper breaks</a><a class="file" href="https://github.com/ramireddy31/kissa/blob/main/docs/voice-report.md">Read the test report</a></p>
   </section>
@@ -175,5 +179,6 @@
 
 <footer><p><a href="/lab">Voice Lab: can you hear the feeling?</a></p><p><a href="/check.html" data-same lang="en">Feeling Check: did an AI voice keep its feeling?</a></p><p>Kissa means story. Built with Sarvam AI for the Sarvam Year-End Hackathon.</p></footer>
 <script type="module" src="/app.js"></script>
+<script type="module" src="/proof.js"></script>
 </body>
 </html>
