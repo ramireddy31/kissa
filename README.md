@@ -10,11 +10,11 @@ Built solo for the Sarvam Year-End Hackathon, December 2026, **Beta Testers** tr
 
 | | What we did | See it |
 |---|---|---|
-| **Tested** | 979 recordings in 11 languages: how the voice acts, and how it reads what families write | [Raw numbers](public/lab-clips) |
-| **Found** | 28 problems, each with the exact text, what we suggest and request IDs that Sarvam can look up | [Hear them](https://kissa-family.vercel.app/bugs.html), [bug report](docs/bugs.md), [acting report](docs/voice-report.md) |
-| **Fixed** | 22 of the 24 reading problems no longer reach a family, and 74 of 74 fixed lines came out right. Long whispers hold much better too: the normal voice in the second half fell from 59% to 19% | [`lib/readable.js`](lib/readable.js), [`lib/perform.js`](lib/perform.js) |
+| **Tested** | 1055 recordings in 11 languages: how the voice acts, and how it reads what families write | [Raw numbers](public/lab-clips) |
+| **Found** | 35 problems, each with the exact text, what we suggest and request IDs that Sarvam can look up | [Hear them](https://kissa-family.vercel.app/bugs.html), [bug report](docs/bugs.md), [acting report](docs/voice-report.md) |
+| **Fixed** | 29 of the 31 reading problems no longer reach a family, and 103 of 103 fixed lines came out right. Long whispers hold much better too: the normal voice in the second half fell from 59% to 19% | [`lib/readable.js`](lib/readable.js), [`lib/perform.js`](lib/perform.js) |
 | **Shared** | A free checker that shows the second a whisper breaks, in the browser or in a build, with no key | [Feeling Check](https://kissa-family.vercel.app/check.html) |
-| **Asked people** | A blind listening test, taken 23 times so far, with live results | [Voice Lab](https://kissa-family.vercel.app/lab) |
+| **Asked people** | A blind listening test, taken 50 times so far, with live results | [Voice Lab](https://kissa-family.vercel.app/lab) |
 | **Used it** | A working app in 11 languages, built on 11 Sarvam products | [Kissa](https://kissa-family.vercel.app) |
 
 ```mermaid
@@ -69,12 +69,12 @@ Behind both are 626 recordings by Sarvam's latest TTS model, in 11 languages. Ev
 | What we found | What Kissa does about it |
 |---|---|
 | **A long whisper wears off,** with three voices, in 31 of 33 tests. Sarvam's guide warns that it fades between sentences. We found that it goes all the way back to a plain reading, and that one long sentence fades too | Whispers are recorded sentence by sentence, as the guide advises. Kissa also cuts long sentences at commas, which was better in 22 of 22 tests: the normal voice in the second half fell from 59% to 19% ([`lib/perform.js`](lib/perform.js)) |
-| **Whisper, shout and anger measure clearly** in all 11 languages. People know the whisper, but in 14 of 46 answers they took anger for a shout or a shout for anger | Nothing yet |
+| **Whisper, shout and anger measure clearly** in all 11 languages. People know the whisper, but in 26 of 100 answers they took anger for a shout or a shout for anger | Nothing yet |
 | **Whether sadness shows depends on the voice.** Read 20 times by each of three voices, a sad line showed 13 times in a man's voice and never in two women's voices. In the younger woman's voice, tears lift the pitch of the words in all 11 languages, while a sigh changes almost nothing | Where the memory has tears, Kissa adds them, so a sad line does not depend on the feeling alone |
 | **Crying can run on.** In 3 of 22 readings it went on for 4 to 8 seconds after the words | A line with tears is recorded twice and the shorter reading is kept. If both ran on, it is recorded twice more |
 | **The words survive the acting.** All 176 short clips matched their sentence by at least 94% | |
 
-**What people heard.** The test has been taken 23 times so far, in Telugu, English, Hindi, Tamil, Kannada and Marathi. The whisper was heard 22 times out of 23, but the sad reading only 8 times. All 14 answers that compared a sad line with and without tears said the tears made it sadder. This is a small group, and [the live results](https://kissa-family.vercel.app/lab) keep growing.
+**What people heard.** The test has been taken 50 times so far, in Telugu, English, Hindi, Tamil, Kannada and Marathi. The whisper was heard 46 times out of 50, the sad reading 31 times and the confused one only 7 times. Of 41 answers that compared a sad line with and without tears, 34 said the tears made it sadder. This is a small group, and [the live results](https://kissa-family.vercel.app/lab) keep growing.
 
 **What we would ask Sarvam to improve:** keep a long whisper to the end without cutting the text, make sadness work in every voice, and pull fear and confusion further away from a plain reading.
 
@@ -149,7 +149,7 @@ In the new project's settings, add `SARVAM_API_KEY` under Environment variables,
 npx netlify-cli deploy --prod
 ```
 
-**Daily limits protect your credits.** Every request that costs credits is counted before it runs. By default the whole site can use 200 credits a day and each visitor 60, and the count starts again at midnight in India. Set `DAILY_CREDITS` and `VISITOR_CREDITS` to change them. On your own computer there is no limit unless you set one. The code is in [`lib/budget.js`](lib/budget.js).
+**Daily limits protect your credits.** Every request that costs credits is counted before it runs. The live site can use 300 credits a day and each visitor 60, and the count starts again at midnight in India. Set `DAILY_CREDITS` and `VISITOR_CREDITS` to change them. On your own computer there is no limit unless you set one. The code is in [`lib/budget.js`](lib/budget.js).
 
 ## Privacy
 
