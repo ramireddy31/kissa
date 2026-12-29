@@ -28,11 +28,28 @@ export const BUGS = [
 ];
 // Found last and shown first, because a mistake here can harm someone. Their numbers follow the others, so that old links and request IDs still fit.
 export const SERIOUS = [
-  { title: "“.5 mg” is read as five milligrams", level: "High", means: "Ten times the dose. The point is dropped without a pause", ask: "Read a number that starts with a point as “zero point five”", lines: { "en-dose-point": /^(?!.*point)/i, "hi-dose-point": /^(?!.*(शून्य|दशमलव|पॉइंट|पॉइन्ट|प्वाइंट))/, "te-dose-point": /^(?!.*(సున్నా|పాయింట్|దశాంశ)).*ఐదు/ } },
-  { title: "The blood group O- loses its minus", level: "High", means: "“Blood group is O”, which is a different blood group", ask: "Read + and - after a blood group as “positive” and “negative”", lines: { "en-blood": /^(?!.*(negative|minus))/i, "hi-blood": /^(?!.*(नेगेटिव|नेगटिव|निगेटिव|माइनस))/, "te-blood": /^(?!.*(నెగ|మైనస్))/ } },
-  { title: "₹5L is read as “five rupees L”", level: "High", means: "Five lakh rupees becomes five rupees, and ₹1.2Cr becomes “one point two rupees cr”", ask: "Read L and Cr after an amount as “lakh” and “crore”", lines: { "en-lakh": /^(?!.*lakh)/i, "en-crore": /^(?!.*crore)/i, "hi-lakh": /^(?!.*लाख)/, "te-lakh": /^(?!.*లక్ష)/ } },
-  { title: "8:30 PM loses its PM in Hindi and Telugu", level: "High", means: "“Eight thirty”, with no morning or night, for a medicine", ask: "Say the part of the day, such as रात or రాత్రి", lines: { "hi-evening": /^(?!.*(रात|शाम|पी ?एम))/, "te-evening": /^(?!.*(రాత్రి|సాయంత్రం|పీ ?ఎం|పి ?ఎం))/ } },
+  { title: "“.5 mg” is read as five milligrams", level: "High", means: "Ten times the dose. The point is dropped without a pause", ask: "Read a number that starts with a point as “zero point five”", lines: { "en-dose-point": /^(?!.*point)/i, "hi-dose-point": /^(?!.*(शून्य|दशमलव|पॉइंट|पॉइन्ट|प्वाइंट))/, "te-dose-point": /^(?!.*(సున్నా|పాయింట్|దశాంశ)).*ఐదు/,
+    "ta-medicine": /^(?!.*(பூஜ்|பூச்சி|புள்ளி|பாயிண்ட்))/, "kn-medicine": /^(?!.*(ಸೊನ್ನೆ|ಶೂನ್ಯ|ಪಾಯಿಂಟ್|ದಶಾಂಶ|ಬಿಂದು))/, "ml-medicine": /^(?!.*(പൂജ്യ|പോയിന്റ|പോയന്റ|ദശാംശ))/, "mr-medicine": /^(?!.*(शून्य|पॉइंट|पॉईंट|दशांश))/,
+    "bn-medicine": /^(?!.*(শূন্য|দশমিক|পয়েন্ট))/, "gu-medicine": /^(?!.*(શૂન્ય|પોઇન્ટ|પોઈન્ટ|દશાંશ|દશમલવ))/, "pa-medicine": /^(?!.*(ਸਿਫ਼ਰ|ਸਿਫਰ|ਜ਼ੀਰੋ|ਦਸ਼ਮਲਵ|ਪੁਆਇੰਟ|ਪੌਇੰਟ))/, "od-medicine": /^(?!.*(ଶୂନ|ଦଶମିକ|ପଏଣ୍ଟ))/ } },
+  { title: "The blood group O- loses its minus", level: "High", means: "“Blood group is O”, which is a different blood group", ask: "Read + and - after a blood group as “positive” and “negative”", lines: { "en-blood": /^(?!.*(negative|minus))/i, "hi-blood": /^(?!.*(नेगेटिव|नेगटिव|निगेटिव|माइनस))/, "te-blood": /^(?!.*(నెగ|మైనస్))/,
+    "ta-papers": /^(?!.*(நெக|மைனஸ்))/, "kn-papers": /^(?!.*(ನೆಗ|ಮೈನಸ್))/, "ml-papers": /^(?!.*(നെഗ|മൈനസ്))/, "mr-papers": /^(?!.*(निगे|नेगे|मायनस))/, "bn-papers": /^(?!.*(নেগে|মাইনাস))/, "gu-papers": /^(?!.*(નેગે|માઇનસ|માઈનસ))/, "pa-papers": /^(?!.*(ਨੈਗੇ|ਨੈਗਟਿਵ|ਨੇਗੇ|ਮਾਈਨਸ|ਮਾਇਨਸ))/, "od-papers": /^(?!.*(ନେଗେ|ନେଗା|ମାଇନସ))/ } },
+  { title: "₹5L is read as “five rupees L”", level: "High", means: "Five lakh rupees becomes five rupees, and ₹1.2Cr becomes “one point two rupees cr”", ask: "Read L and Cr after an amount as “lakh” and “crore”", lines: { "en-lakh": /^(?!.*lakh)/i, "en-crore": /^(?!.*crore)/i, "hi-lakh": /^(?!.*लाख)/, "te-lakh": /^(?!.*లక్ష)/,
+    "ta-papers": /^(?!.*(லட்ச|இலட்ச))/, "kn-papers": /^(?!.*ಲಕ್ಷ)/, "ml-papers": /^(?!.*ലക്ഷ)/, "mr-papers": /^(?!.*लाख)/, "bn-papers": /^(?!.*(লাখ|লক্ষ))/, "gu-papers": /^(?!.*લાખ)/, "pa-papers": /^(?!.*ਲੱਖ)/, "od-papers": /^(?!.*ଲକ୍ଷ)/ } },
+  { title: "8:30 PM loses its PM in ten Indian languages", level: "High", means: "“Eight thirty”, with no morning or night, for a medicine", ask: "Say the part of the day, such as रात or రాత్రి", lines: { "hi-evening": /^(?!.*(रात|शाम|पी ?एम))/, "te-evening": /^(?!.*(రాత్రి|సాయంత్రం|పీ ?ఎం|పి ?ఎం))/,
+    "ta-medicine": /^(?!.*(இரவு|மாலை|பி ?எம்))/, "kn-medicine": /^(?!.*(ರಾತ್ರಿ|ಸಂಜೆ|ಪಿ ?ಎಂ))/, "ml-medicine": /^(?!.*(രാത്രി|വൈകു|പി ?എം))/, "mr-medicine": /^(?!.*(रात्र|संध्याकाळ|पी ?एम))/, "bn-medicine": /^(?!.*(রাত|সন্ধ্যা|পি ?এম))/, "gu-medicine": /^(?!.*(રાત|સાંજ|પી ?એમ))/, "pa-medicine": /^(?!.*(ਰਾਤ|ਸ਼ਾਮ|ਪੀ ?ਐ[ਮੱ]))/, "od-medicine": /^(?!.*(ରାତି|ସନ୍ଧ୍ୟା|ପି ?ଏମ))/ } },
+  { title: "A hidden character changes the amount", level: "High", means: "₹12,480 becomes “twelve rupees four hundred and eighty”. Text copied from a web page can carry a character that nobody sees", ask: "Drop zero-width characters before reading a number", lines: { "en-hidden": /^(?!.*twelve thousand)/i } },
+  { title: "½ tablet loses its half", level: "High", means: "The dose is gone from the sentence", ask: "Read ½ as “half”, in each language", lines: { "en-tablet": /^(?!.*half)/i, "hi-tablet": /^(?!.*आध)/ } },
+  { title: "50 mcg is not read as micrograms", level: "High", means: "Saaras heard “fifty mg” in English, a thousand times the dose. In Hindi the unit was not a word", ask: "Read mcg and µg as “micrograms”, and say that word clearly in English: written in full, it came out as “micromats”", lines: { "en-mcg": /^(?!.*microgram)/i, "en-micrograms": /^(?!.*microgram)/i, "hi-mcg": /^(?!.*माइक्रोग्राम)/ } },
+  { title: "-₹500 loses its minus", level: "High", means: "“Balance was five hundred rupees”: a debt sounds like savings", ask: "Say “minus” before the amount", lines: { "en-minus": /^(?!.*(minus|negative))/i, "hi-minus": /^(?!.*(माइनस|ऋण))/ } },
 ];
+// Three more from the last runs. They come after the others.
+export const MORE = [
+  { title: "“2h 45m” is not read as hours and minutes", level: "Medium", means: "“Two h forty five meter”, so minutes become metres", ask: "Read h and m after numbers as “hours” and “minutes”", lines: { "en-journey": /^(?!.*hours?.*minutes)/i } },
+  { title: "A number plate is read as kilometres", level: "Medium", means: "“MH 03 KM 4118” becomes “three kilometer”", ask: "Leave units alone after a state code", lines: { "en-plate": /kilomet/i } },
+  { title: "44 in Hindi is said with the wrong word", level: "Medium", means: "Heard as चौंतालीस. The word is चौवालीस", ask: "Correct 44 in the Hindi number list", lines: { "hi-forty-four": /चौं?ता?लीस/ } },
+];
+// Mistakes recorded on purpose: the counting below must call every one of them wrong.
+const PLANTED = { "planted-dose": "en-dose-point", "planted-blood": "en-blood", "planted-lakh": "en-lakh", "planted-evening": "hi-evening", "planted-range": "en-range", "planted-hidden": "en-hidden", "planted-tablet": "en-tablet", "planted-minus": "en-minus" };
 export const ACTING = [
   { title: "A long whisper turns back into a normal voice", level: "High", often: "31 of 33 tests, 3 voices, 11 languages", lines: ["te-long-whisper", "hi-long-whisper"], kissa: "Records it in short pieces" },
   { title: "Sad sounds close to a plain reading in some voices", level: "Medium", often: "Read 20 times by each of 3 voices, it showed in 13, 0 and 0", lines: ["hi-sad", "hi-plain"], kissa: "Adds tears where the memory has them" },
@@ -45,14 +62,17 @@ const all = readdirSync(from).sort((a, b) => a.split("-")[1] - b.split("-")[1]).
 const NAMES = { en: "English", hi: "Hindi", te: "Telugu", ta: "Tamil", kn: "Kannada", ml: "Malayalam", mr: "Marathi", bn: "Bengali", gu: "Gujarati", pa: "Punjabi", od: "Odia" };
 rmSync("public/bugs", { recursive: true, force: true }); mkdirSync("public/bugs", { recursive: true });
 
-BUGS[0].lines = { ...BUGS[0].lines, "en-dose-range": /one zero/, "hi-dose-range": /एक शून्य/, "te-dose-range": /ఒకటి సున్నా/ }; // 5-10 ml is the same problem as 20-25 people.
-const numbered = [...SERIOUS.map((bug, i) => ({ ...bug, n: BUGS.length + ACTING.length + i + 1, serious: true })), ...BUGS.map((bug, i) => ({ ...bug, n: i + 1 }))];
+BUGS[0].lines = { ...BUGS[0].lines, "en-dose-range": /one zero/, "hi-dose-range": /एक शून्य/, "te-dose-range": /ఒకటి సున్నా/, "en-price-range": /^(?!.*eight hundred( rupees)? to)/i }; // 5-10 ml and ₹800-1,200 are the same problem as 20-25 people.
+const before = BUGS.length + ACTING.length;
+const numbered = [...SERIOUS.map((bug, i) => ({ ...bug, n: before + i + 1, serious: true })), ...BUGS.map((bug, i) => ({ ...bug, n: i + 1 })), ...MORE.map((bug, i) => ({ ...bug, n: before + SERIOUS.length + i + 1 }))];
+const checks = Object.assign({}, ...numbered.map((bug) => bug.lines));
+const planted = all.filter((r) => PLANTED[r.name]), caught = planted.filter((r) => checks[PLANTED[r.name]].test(r.heard)).length;
 const bugs = numbered.map((bug) => {
   const tried = [], after = [];
   for (const [name, wrong] of Object.entries(bug.lines)) {
     const readings = all.filter((r) => r.name === name), first = bug.serious ? readings.at(-1) : readings[0], sends = readable(first.text, first.language); // An early run used the name en-lakh for another line.
     tried.push(...readings.filter((r) => r.text === first.text).map((r) => ({ ...r, bad: wrong.test(r.heard) })));
-    if (sends !== first.text) after.push(...all.filter((r) => r.text === sends && r.language === first.language).map((r) => ({ ...r, bad: wrong.test(r.heard) })));
+    if (sends !== first.text) after.push(...all.filter((r) => r.text === sends && r.language === first.language && !after.some((a) => a.request === r.request)).map((r) => ({ ...r, bad: wrong.test(r.heard) })));
   }
   const bad = tried.filter((r) => r.bad), shown = bad[0], sends = readable(shown.text, shown.language);
   const mended = after.find((r) => r.text === sends && !r.bad), n = bug.n;
@@ -69,7 +89,7 @@ const acting = ACTING.map((a, i) => ({ n: BUGS.length + i + 1, title: a.title, l
 const wrongIds = new Set(bugs.flatMap((b) => b.requests.map((r) => r.id))), warned = all.filter((r) => wrongIds.has(r.request) && r.warnings?.length).length; // One reading can show two problems.
 const again = new Map(bugs.flatMap((b) => b.afterAll).map((r) => [r.request, r])), right = [...again.values()].filter((r) => !r.bad).length;
 for (const b of bugs) delete b.afterAll;
-const total = { bugs: bugs.length + acting.length, fixed: bugs.filter((b) => b.after).length, readings: all.length, warned, wrong: wrongIds.size, right, again: again.size };
+const total = { bugs: bugs.length + acting.length, fixed: bugs.filter((b) => b.after).length, readings: all.length, warned, wrong: wrongIds.size, right, again: again.size, planted: planted.length, caught };
 writeFileSync("public/bugs/bugs.json", JSON.stringify({ total, bugs, acting }));
 
 const cell = (s) => String(s).replace(/\|/g, "\\|").replace(/</g, "&lt;");
@@ -90,7 +110,9 @@ ${acting.map((a) => `| ${a.n} | ${a.level} | [${a.title}](#problem-${a.n}) | ${a
 
 **Settings:** voice \`simran_hi_conversation\` unless named, \`pace\` 1, mp3, 24000 Hz. **Level** is our judgement: High changes the meaning or loses the word.
 
-**Not only ours.** Other teams found some of these too, with their own lines: [vox-trace](https://github.com/kBrutal/vox-trace) has “/-”, “St.” and words in capitals. [Bulbul Says](https://github.com/brightyorcerf/sarvam-hackathon) published “.5 mg”, “O-”, “₹5L”, “5-10 ml” and the lost PM before us, and we then checked them with family lines of our own. Two teams who hear the same thing make it more likely to be real.
+**Not only ours.** Other teams found some of these too, with their own lines: [vox-trace](https://github.com/kBrutal/vox-trace) has “/-”, “St.” and words in capitals. It also reported the hidden character, the number plates, “2h 17m” and the Hindi 44 before us. [Bulbul Says](https://github.com/brightyorcerf/sarvam-hackathon) published “.5 mg”, “O-”, “₹5L”, “-₹500”, “½ tablet”, “5-10 ml” and the lost PM before us, most of them in 11 languages. [Anomaly](https://github.com/srishtipandey1/Anomaly) published “mcg” before us. We then checked each one with family lines of our own, and fixed them inside a working app. Two teams who hear the same thing make it more likely to be real.
+
+**Who checks the checker?** We recorded ${planted.length} mistakes on purpose, such as “Give Thatha five milligram at night”. The counting on this page called ${caught} of ${planted.length} wrong. A test also makes sure that our fixes leave ordinary lines alone, including every line of our example story in 11 languages.
 
 **What this cannot say.** Saaras can mishear, so we count a problem only when it comes back in repeats, and a line that failed once in five (an Odia year) is not listed. Some languages were tried once per line. A native speaker should confirm number 20.
 
@@ -125,6 +147,6 @@ ${a.requests.map((r) => `| \`${r.id}\` | ${cell(r.sent)} | ${r.seconds} |`).join
 `).join("\n")}
 ## Run it yourself
 
-[\`scripts/bug-lines.mjs\`](../scripts/bug-lines.mjs) has the lines of the last run, [\`scripts/bug-hunt.mjs\`](../scripts/bug-hunt.mjs) sends them, and [\`scripts/bug-report.mjs\`](../scripts/bug-report.mjs) counts and writes this page. No number here was typed by hand, except in the acting table.
+[\`scripts/bug-lines.mjs\`](../scripts/bug-lines.mjs) has the lines of the last two runs,[\`scripts/bug-hunt.mjs\`](../scripts/bug-hunt.mjs) sends them, and [\`scripts/bug-report.mjs\`](../scripts/bug-report.mjs) counts and writes this page. No number here was typed by hand, except in the acting table.
 `);
 console.log(total);
