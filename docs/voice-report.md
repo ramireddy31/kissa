@@ -7,15 +7,15 @@
 | First | Problem | How often | What we suggest | What Kissa does today |
 |---|---|---|---|---|
 | **1** | A long whisper turns back into a normal voice, **even inside one long sentence** | 31 of 33 tests: 3 voices, 11 languages | Carry the feeling to the end of a request, or start it again at each sentence | Records each sentence on its own, and cuts long ones at commas |
-| **2** | Sad sounds close to a plain reading in some voices | Read 20 times by each of 3 voices, it showed in 13, 0 and 0. In our listening test it was heard in 8 of 23 | Make `<sad>` do in every voice what it does in `mohit_hi_conversational`, or add a strength setting | Adds tears where the memory has them |
+| **2** | Sad sounds close to a plain reading in some voices | Read 20 times by each of 3 voices, it showed in 13, 0 and 0. In our listening test it was heard in 31 of 50 | Make `<sad>` do in every voice what it does in `mohit_hi_conversational`, or add a strength setting | Adds tears where the memory has them |
 | **3** | Crying runs on for seconds after the words | 3 of 22 readings (95% range: 5 to 33%) | A limit on how long a sound may last | Records twice, keeps the shorter one, and tries twice more if both ran on |
 | **4** | In some voices, the same plain request comes back clearly higher or lower | 7 of 19 back-to-back readings by one voice, none by two others | Less variation by default, or a seed | Nothing yet |
 
 **Check your own clips:** the [Feeling Check](https://kissa-family.vercel.app/check.html) shows the second a whisper breaks. It runs in the browser, uploads nothing and needs no key. The same check works in a build: `node scripts/feeling-check.mjs whisper clip.mp3`. The page also cuts a long line into pieces that a whisper can last, and lets you whisper against the AI.
 
-**24 more problems, in how the voice reads doses, blood groups, dates, prices and short forms:** [the bug report](bugs.md) has them with every request ID, and [this page](https://kissa-family.vercel.app/bugs.html) plays them.
+**31 more problems, in how the voice reads doses, blood groups, dates, prices and short forms:** [the bug report](bugs.md) has them with every request ID, and [this page](https://kissa-family.vercel.app/bugs.html) plays them.
 
-Made by [Kissa](https://kissa-family.vercel.app), a family story app, with its [Voice Lab](https://kissa-family.vercel.app/lab), December 2026. 626 recordings in this report, 353 in the other.
+Made by [Kissa](https://kissa-family.vercel.app), a family story app, with its [Voice Lab](https://kissa-family.vercel.app/lab), December 2026. 626 recordings in this report, 429 in the other.
 
 **The same settings everywhere:** voice `simran_hi_conversation` unless another is named, `pace` 1, `output_audio_codec` mp3, `speech_sample_rate` 24000, and nothing else set. Feelings are asked for with a tag at the start of the text, sounds with a tag in capital letters.
 
@@ -94,7 +94,7 @@ Angry, whisper and shout pass chance in both readings in all 11 languages. Sad d
 
 **One clue:** adding `[CRY]` raised the pitch of the words themselves in all 11 languages, by about 5 semitones, before any crying was heard. Adding `[SIGH]` changed almost nothing. In this voice, `<sad>` alone does not bring that out. The numbers are in [`tears.json`](../public/lab-clips/tears.json).
 
-**People often miss it too.** In our listening test, taken 23 times so far, the whisper was heard 22 times (95% range: 79 to 99%) and the sad reading 8 times (19 to 55%). One guess in eight would be right by luck. The sad reading was taken for plain 5 times, fear 4, confused 4, happy once and a whisper once. Only the confused reading was heard less often, 6 times. When people compared a sad line with and without tears, all 14 answers said the tears made it sadder. [Same Words](https://github.com/pritpatel2412/same-words), another team in this hackathon, ran its own blind test with its own recordings, and sad came last there: 4 of 18.
+**People hear it better than our measurements do, but not always.** In our listening test, taken 50 times so far, the whisper was heard 46 times (95% range: 81 to 97%) and the sad reading 31 times (48 to 74%). One guess in eight would be right by luck. The sad reading was taken for plain 7 times, fear 5, confused 5, happy once and a whisper once. The confused reading was heard least, 7 times. When people compared a sad line with and without tears, 34 of 41 answers said the tears made it sadder. **The two halves of the test disagree:** sad was heard in 8 of the first 23 tests and in 23 of the next 27. We save nothing about who listened, so we cannot say why, or whether someone took the test twice. [Same Words](https://github.com/pritpatel2412/same-words), another team in this hackathon, ran its own blind test with its own recordings, and sad came last there: 4 of 18.
 
 ## 3. Crying that does not stop
 
@@ -139,7 +139,7 @@ These 4 of 22 pairs differ by 3 semitones or more. The other 18 are closer. A st
 
 ## What worked well
 
-- Whisper, shout and anger measure clearly in all 11 languages. People are less sure about two of them: in 14 of 46 answers they took anger for a shout or a shout for anger. A long shout mostly holds: it starts 9.5 semitones above a plain reading and is still 7.5 above in the second half.
+- Whisper, shout and anger measure clearly in all 11 languages. People are less sure about two of them: in 26 of 100 answers they took anger for a shout or a shout for anger. A long shout mostly holds: it starts 9.5 semitones above a plain reading and is still 7.5 above in the second half.
 - The words survive the acting: all 176 short clips matched their sentence by at least 94% when Saaras wrote them down.
 
 ## What this test cannot say
