@@ -7,7 +7,7 @@
 | First | Problem | How often | What we suggest | What Kissa does today |
 |---|---|---|---|---|
 | **1** | A long whisper turns back into a normal voice, **even inside one long sentence** | 31 of 33 tests: 3 voices, 11 languages | Carry the feeling to the end of a request, or start it again at each sentence | Records each sentence on its own, and cuts long ones at commas |
-| **2** | Sad sounds close to a plain reading in some voices | Read 20 times by each of 3 voices, it showed in 13, 0 and 0. In our listening test it was heard in 5 of 20 | Make `<sad>` do in every voice what it does in `mohit_hi_conversational`, or add a strength setting | Adds tears where the memory has them |
+| **2** | Sad sounds close to a plain reading in some voices | Read 20 times by each of 3 voices, it showed in 13, 0 and 0. In our listening test it was heard in 8 of 23 | Make `<sad>` do in every voice what it does in `mohit_hi_conversational`, or add a strength setting | Adds tears where the memory has them |
 | **3** | Crying runs on for seconds after the words | 3 of 22 readings (95% range: 5 to 33%) | A limit on how long a sound may last | Records twice, keeps the shorter one, and tries twice more if both ran on |
 | **4** | In some voices, the same plain request comes back clearly higher or lower | 7 of 19 back-to-back readings by one voice, none by two others | Less variation by default, or a seed | Nothing yet |
 
@@ -92,7 +92,7 @@ Angry, whisper and shout pass chance in both readings in all 11 languages. Sad d
 
 **One clue:** adding `[CRY]` raised the pitch of the words themselves in all 11 languages, by about 5 semitones, before any crying was heard. Adding `[SIGH]` changed almost nothing. In this voice, `<sad>` alone does not bring that out. The numbers are in [`tears.json`](../public/lab-clips/tears.json).
 
-**People hear it the same way.** In our listening test, taken 20 times so far, the whisper was heard 19 times (95% range: 76 to 99%) and the sad reading 5 times (11 to 47%). One guess in eight would be right by luck. The sad reading was taken for plain 5 times, fear 4, confused 4, happy once and a whisper once. When people compared a sad line with and without tears, all 11 answers said the tears made it sadder. [Same Words](https://github.com/pritpatel2412/same-words), another team in this hackathon, ran its own blind test with its own recordings, and sad came last there too: 4 of 18.
+**People often miss it too.** In our listening test, taken 23 times so far, the whisper was heard 22 times (95% range: 79 to 99%) and the sad reading 8 times (19 to 55%). One guess in eight would be right by luck. The sad reading was taken for plain 5 times, fear 4, confused 4, happy once and a whisper once. Only the confused reading was heard less often, 6 times. When people compared a sad line with and without tears, all 14 answers said the tears made it sadder. [Same Words](https://github.com/pritpatel2412/same-words), another team in this hackathon, ran its own blind test with its own recordings, and sad came last there: 4 of 18.
 
 ## 3. Crying that does not stop
 
@@ -137,7 +137,7 @@ These 4 of 22 pairs differ by 3 semitones or more. The other 18 are closer. A st
 
 ## What worked well
 
-- Whisper, shout and anger are clear in all 11 languages. A long shout mostly holds: it starts 9.5 semitones above a plain reading and is still 7.5 above in the second half.
+- Whisper, shout and anger measure clearly in all 11 languages. People are less sure about two of them: in 14 of 46 answers they took anger for a shout or a shout for anger. A long shout mostly holds: it starts 9.5 semitones above a plain reading and is still 7.5 above in the second half.
 - The words survive the acting: all 176 short clips matched their sentence by at least 94% when Saaras wrote them down.
 
 ## What this test cannot say
