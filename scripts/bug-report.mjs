@@ -50,7 +50,7 @@ const numbered = [...SERIOUS.map((bug, i) => ({ ...bug, n: BUGS.length + ACTING.
 const bugs = numbered.map((bug) => {
   const tried = [], after = [];
   for (const [name, wrong] of Object.entries(bug.lines)) {
-    const readings = all.filter((r) => r.name === name), first = readings[0], sends = readable(first.text, first.language);
+    const readings = all.filter((r) => r.name === name), first = bug.serious ? readings.at(-1) : readings[0], sends = readable(first.text, first.language); // An early run used the name en-lakh for another line.
     tried.push(...readings.filter((r) => r.text === first.text).map((r) => ({ ...r, bad: wrong.test(r.heard) })));
     if (sends !== first.text) after.push(...all.filter((r) => r.text === sends && r.language === first.language).map((r) => ({ ...r, bad: wrong.test(r.heard) })));
   }
