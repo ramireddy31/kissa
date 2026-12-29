@@ -11,7 +11,7 @@ export const POST = route("transcribe", 20, async (request) => {
   need(audio.size < 1_500_000, "Each part of the recording must be 30 seconds or shorter.");
   need(language === "unknown" || isLanguage(language), "That language is not supported.");
   await spend(request, COST.hearing);
-  if (language !== "unknown") return transcribe(audio, language);
+  if (language !== "unknown") return transcribe(audio, language, form.get("mode") === "verbatim" ? "verbatim" : "transcribe"); // The bug hunt wants every word as it was said.
   try {
     return await dictate(audio);
   } catch (e) {
