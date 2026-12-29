@@ -64,3 +64,12 @@ test("sadness shows in one voice of three when each reads 20 times", () => {
   const jumps = (list) => list.slice(1).filter((p, i) => Math.abs(12 * Math.log2(p / list[i])) >= 3).length;
   assert.deepEqual(Object.values(voices).map((v) => jumps(v.plainPitch)), [0, 7, 0]);
 });
+
+test("a line is written the way the voice can read it, and other numbers stay as they are", async () => {
+  const { readable } = await import("../lib/readable.js");
+  assert.equal(readable("Dr. Rao fed 20-25 people for Rs. 250/- and used 1/2 kg.", "en-IN"), "Dr. Rao fed 20 to 25 people for Rs. 250 and used half kg.");
+  assert.equal(readable("Lakshmi, w/o Rao, walked w/o shoes.", "en-IN"), "Lakshmi, wife of Rao, walked without shoes.");
+  assert.equal(readable("माझा जन्म १९६५ साली झाला.", "mr-IN"), "माझा जन्म एकोणीसशे 65 साली झाला.");
+  assert.equal(readable("మా నాన్న 15/08/1947న పుట్టారు.", "te-IN"), "మా నాన్న 15 ఆగస్టు 1947న పుట్టారు.");
+  for (const same of ["We won 3-2 in 1965-66.", "Call 040-2345.", "The date was 12-05-1960.", "NTR met MGR."]) assert.equal(readable(same, "en-IN"), same);
+});
