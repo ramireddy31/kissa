@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { breaths } from "../lib/perform.js";
+import { cut } from "../public/cut.js";
 import { feelingShows, soundStops, whisperHolds } from "../public/feeling-check.js";
 
 const RATE = 8000;
@@ -49,4 +50,17 @@ test("the numbers from the two extra voices match what the report says", () => {
   assert.equal(all.filter((l) => l.longFixed < l.longWhisper).length, 22, "cutting at commas helped every time");
   assert.equal(Object.values(voices.man.languages).filter((l) => l.sadLeast > 1).length, 8);
   assert.equal(Object.values(voices.elder.languages).filter((l) => l.sadLeast > 1).length, 1);
+});
+
+test("the page cuts a text exactly as Kissa does", () => {
+  const { languages } = JSON.parse(readFileSync(new URL("../public/lab-clips/results.json", import.meta.url), "utf8"));
+  for (const { long } of Object.values(languages)) for (const text of [long, long.replace(/[.।](?=\s)/g, ","), `<whisper>${long}`]) assert.deepEqual(cut(text), breaths(text));
+  assert.deepEqual(cut(""), []);
+});
+
+test("sadness shows in one voice of three when each reads 20 times", () => {
+  const { voices } = JSON.parse(readFileSync(new URL("../public/lab-clips/repeats.json", import.meta.url), "utf8"));
+  assert.deepEqual(Object.values(voices).map((v) => [v.sadShows, v.plainShows, v.plainPitch.length]), [[0, 0, 20], [13, 0, 20], [0, 0, 20]]);
+  const jumps = (list) => list.slice(1).filter((p, i) => Math.abs(12 * Math.log2(p / list[i])) >= 3).length;
+  assert.deepEqual(Object.values(voices).map((v) => jumps(v.plainPitch)), [0, 7, 0]);
 });
