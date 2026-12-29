@@ -1,8 +1,7 @@
-# Counts the bug hunt again when the report script changes, and writes docs/bugs.md, the clips and the numbers for /bugs.html.
+# Counts the bug hunt again when the report script changes, on any branch, and writes docs/bugs.md, the clips and the numbers for /bugs.html.
 name: Bug report
 on:
   push:
-    branches: [main]
     paths: [scripts/bug-report.mjs, lib/readable.js]
 permissions:
   contents: write
@@ -15,7 +14,7 @@ jobs:
         with:
           node-version: 22
       - run: |
-          for n in 1 2 3 4; do
+          for n in 1 2 3 4 5; do
             git fetch -q origin "hunt-$n"
             mkdir -p "/tmp/runs/run-$n"
             git archive FETCH_HEAD hunt | tar -x -C "/tmp/runs/run-$n"
