@@ -1,18 +1,21 @@
 # Test report for Sarvam's voice team
 
-**In short:** the latest TTS model acts whispers, shouts and anger well in all 11 languages. Three things get in the way of telling a story with it, and a transcript cannot show any of them, because almost every word is right. Each one below has the exact text to send, how often it happened, and what we suggest.
+**In short:** the latest TTS model acts whispers, shouts and anger well in all 11 languages. Four things get in the way of telling a story with it, and a transcript cannot show any of them, because almost every word is right. Each one below has the text to send, how often it happened, and what we suggest. We also built a free tool that catches the first three.
 
 **Hear problem 1 in under a minute:** [the whisper in one piece](https://kissa-family.vercel.app/lab-clips/te-IN-long-whisper.mp3), then [the same words, sentence by sentence](https://kissa-family.vercel.app/lab-clips/te-IN-long-fixed.mp3).
 
 | First | Problem | How often | What we suggest | What Kissa does today |
 |---|---|---|---|---|
-| **1** | A long whisper turns back into a normal voice | 11 of 11 languages | Carry the feeling to the end of a request, or start it again at each sentence | Records each sentence on its own |
-| **2** | Sad sounds close to a plain reading | 11 of 11 languages. In our listening test it was heard in 5 of 20 | Bring some of what `[CRY]` does to the words into `<sad>`, or add a strength setting | Adds tears where the memory has them |
+| **1** | A long whisper turns back into a normal voice | 31 of 33 tests: 3 voices, 11 languages | Carry the feeling to the end of a request, or start it again at each sentence | Records each sentence on its own, and cuts long ones at commas |
+| **2** | Sad sounds close to a plain reading in some voices | Passed chance in 0, 1 and 8 of 11 languages, depending on the voice. In our listening test it was heard in 5 of 20 | Make `<sad>` do in every voice what it does in `mohit_hi_conversational`, or add a strength setting | Adds tears where the memory has them |
 | **3** | Crying runs on for seconds after the words | 3 of 22 readings (95% range: 5 to 33%) | A limit on how long a sound may last | Records twice, keeps the shorter one, and tries twice more if both ran on |
+| **4** | The same plain request comes back clearly higher or lower | 4 of 22 pairs, by 3 semitones or more | Less variation by default, or a seed | Nothing yet |
 
-Made by [Kissa](https://kissa-family.vercel.app), a family story app, with its [Voice Lab](https://kissa-family.vercel.app/lab), December 2026.
+**Check your own clips:** the [Feeling Check](https://kissa-family.vercel.app/check.html) shows the second a whisper breaks. It runs in the browser, uploads nothing and needs no key. The same check works in a build: `node scripts/feeling-check.mjs whisper clip.mp3`.
 
-**The same settings everywhere:** voice `simran_hi_conversation`, `pace` 1, `output_audio_codec` mp3, `speech_sample_rate` 24000, and nothing else set. Feelings are asked for with a tag at the start of the text, sounds with a tag in capital letters.
+Made by [Kissa](https://kissa-family.vercel.app), a family story app, with its [Voice Lab](https://kissa-family.vercel.app/lab), December 2026. 506 recordings in all.
+
+**The same settings everywhere:** voice `simran_hi_conversation` unless another is named, `pace` 1, `output_audio_codec` mp3, `speech_sample_rate` 24000, and nothing else set. Feelings are asked for with a tag at the start of the text, sounds with a tag in capital letters.
 
 ## 1. A long whisper wears off
 
@@ -42,9 +45,18 @@ A whisper has no sounding voice, so we measured how much of the second half has 
 
 Repeating the tag before every sentence of one request did not help. Sending each sentence as its own request did, in all 11 languages: on average the second half went from 74% to 40%, where a plain reading has 74%. That suggests the feeling fades as the audio gets longer, though we cannot see inside the model. Code: [`lib/perform.js`](../lib/perform.js).
 
+**Two more voices do the same.** We sent the passage as one long sentence, with commas in place of the full stops, to `mohit_hi_conversational` (a man) and `suman_hi_companion` (an older woman). The whisper was lost in 10 of 11 languages with each.
+
+| Normal voice in the second half, average of 11 languages | Plain reading | Whisper, in one piece | Whisper, cut at the commas |
+|---|---|---|---|
+| Man | 39% | 47% | 17% |
+| Older woman | 73% | 70% | 20% |
+
+That test also caught a gap in our own fix, which cut only at full stops. Kissa now cuts long sentences at commas too. The result was better in 22 of 22 tests, and the clips that pass the Feeling Check went from 1 of 22 to 17 of 22. Tamil and Kannada still fail with both voices, so this is a way around the problem, not a cure.
+
 **Hear it:** [Telugu, in one piece](https://kissa-family.vercel.app/lab-clips/te-IN-long-whisper.mp3) and [Telugu, sentence by sentence](https://kissa-family.vercel.app/lab-clips/te-IN-long-fixed.mp3).
 
-## 2. Sad, fear and confused are hard to tell from plain
+## 2. Sad, fear and confused can be hard to tell from plain
 
 **Send** `<sad>`, `<fear>` or `<confused>` before the same Telugu line, and compare with the line without a tag.
 
@@ -66,9 +78,11 @@ The number is how far a feeling moved the voice from a plain reading, in pitch, 
 
 Angry, whisper and shout pass chance in both readings in all 11 languages. Sad does in none: on average it is about a quarter slower, at about the same pitch.
 
-**One clue:** adding `[CRY]` raised the pitch of the words themselves in all 11 languages, by about 5 semitones, before any crying was heard. Adding `[SIGH]` changed almost nothing. So the model can sound different when it is sad, but `<sad>` alone does not bring it out. The numbers are in [`tears.json`](../public/lab-clips/tears.json).
+**It depends on the voice.** With `suman_hi_companion`, sad passed chance in both readings in 1 of 11 languages. With `mohit_hi_conversational` it passed in 8: he gets 23% slower and almost 3 semitones lower. So the model can sound sad, and some voices do not get there. The numbers are in [`voices.json`](../public/lab-clips/voices.json).
 
-**People hear it the same way.** In our listening test, taken 20 times so far, the whisper was heard 19 times (95% range: 76 to 99%) and the sad reading 5 times (11 to 47%). One guess in eight would be right by luck. When people compared a sad line with and without tears, all 11 answers said the tears made it sadder. [Same Words](https://github.com/pritpatel2412/same-words), another team in this hackathon, ran its own blind test with its own recordings, and sad came last there too: 4 of 18.
+**One clue:** adding `[CRY]` raised the pitch of the words themselves in all 11 languages, by about 5 semitones, before any crying was heard. Adding `[SIGH]` changed almost nothing. In this voice, `<sad>` alone does not bring that out. The numbers are in [`tears.json`](../public/lab-clips/tears.json).
+
+**People hear it the same way.** In our listening test, taken 20 times so far, the whisper was heard 19 times (95% range: 76 to 99%) and the sad reading 5 times (11 to 47%). One guess in eight would be right by luck. The sad reading was taken for plain 5 times, fear 4, confused 4, happy once and a whisper once. When people compared a sad line with and without tears, all 11 answers said the tears made it sadder. [Same Words](https://github.com/pritpatel2412/same-words), another team in this hackathon, ran its own blind test with its own recordings, and sad came last there too: 4 of 18.
 
 ## 3. Crying that does not stop
 
@@ -96,17 +110,32 @@ Angry, whisper and shout pass chance in both readings in all 11 languages. Sad d
 
 **What would help:** a limit on how long a sound may last, or a setting for it.
 
+## 4. The same request, a different pitch
+
+**Send** the same line with no tag twice, and compare the middle pitch of the two.
+
+| Voice | Language | First | Second |
+|---|---|---|---|
+| Man | Hindi | 170 Hz | 140 Hz |
+| Man | Malayalam | 129 Hz | 160 Hz |
+| Older woman | Telugu | 258 Hz | 211 Hz |
+| Older woman | Odia | 250 Hz | 205 Hz |
+
+These 4 of 22 pairs differ by 3 semitones or more. The other 18 are closer. A story is recorded line by line, so a jump like this can make one character sound like two.
+
 ## What worked well
 
-- Whisper, shout and anger are clear in all 11 languages.
+- Whisper, shout and anger are clear in all 11 languages. A long shout mostly holds: it starts 9.5 semitones above a plain reading and is still 7.5 above in the second half.
 - The words survive the acting: all 176 short clips matched their sentence by at least 94% when Saaras wrote them down.
 
 ## What this test cannot say
 
-- One voice, one everyday sentence and one long passage per language. Other voices may behave differently.
+- Three voices, one everyday sentence and one long passage per language. Other voices may behave differently.
+- Fear, confusion, crying and the listening test were tried with the first voice only.
 - Two readings of each short line, and one of each long passage. The ranges above show how unsure the small numbers are.
 - Measurements show that a voice changed, not that it moved anyone. People judge that in the [listening test](https://kissa-family.vercel.app/lab), and [their answers](https://kissa-family.vercel.app/api/lab) are open to everyone.
+- The Feeling Check hears how a voice sounds, not whether it moves anyone. We set it with two voices and tried it on the third: it caught all 77 clips that were not whispers, and passed 8 of 11 short whispers. In the other 3 the normal voice sounded for a third of the time or more.
 
 ## Run it yourself
 
-`node scripts/voice-tests.mjs` records and measures parts 1 and 2 again. It needs a key with access to the model and about 30 credits. The lines are in [`scripts/lab-lines.mjs`](../scripts/lab-lines.mjs), the measuring in [`lib/measure.js`](../lib/measure.js), and the raw numbers in [`results.json`](../public/lab-clips/results.json).
+`node scripts/voice-tests.mjs` records and measures parts 1 and 2 again. It needs a key with access to the model and about 30 credits. The lines are in [`scripts/lab-lines.mjs`](../scripts/lab-lines.mjs), the measuring in [`lib/measure.js`](../lib/measure.js), and the raw numbers in [`results.json`](../public/lab-clips/results.json). The recordings of the two extra voices are not in the project, only their numbers.
