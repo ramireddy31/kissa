@@ -1,7 +1,7 @@
 .back{color:inherit}
 .panel h1{font-size:clamp(30px,4.4vw,48px)}
 .panel a{color:var(--green)}
-.panel>.choices,.panel>.inputs,.panel>.pair{margin-block:14px}.inputs{display:grid;gap:14px}.inputs label{display:grid;gap:6px;font-weight:600}
+.panel>.choices,.panel>.inputs,.panel>.pair{margin:14px auto;width:100%;max-width:1000px}.inputs{display:grid;gap:14px}.inputs label{display:grid;gap:6px;font-weight:600}
 .inputs input{font:inherit;padding:10px;border:2px solid var(--line);border-radius:8px;background:#fff;width:100%;max-width:560px}
 #result{border-top:1px solid var(--line);margin-top:22px;padding-top:18px}
 #verdict.good{color:var(--green)}#verdict.bad{color:var(--red)}
