@@ -6,7 +6,27 @@
 
 **[Watch the 2-minute demo](https://youtu.be/umxET9CYhdw)** · **[Try Kissa live](https://kissa-family.vercel.app)** · **[Take the listening test](https://kissa-family.vercel.app/lab)** · **[Check any AI voice](https://kissa-family.vercel.app/check.html)** · **[Watch the one-minute family film](https://x.com/KurraRamireddy/status/2137038063385907431)**
 
-Kissa is two things: an app that families can use today, and a test bench for the new Sarvam voice that acts in it. What the tests found is already built into the app. **[See what we found](#voice-lab-we-tested-the-new-voice-and-kissa-got-better)**, or, if you work on the voice, **[read the test report](docs/voice-report.md)**: four problems, the exact text to repeat them, what we suggest, and a free tool that catches the first three.
+Built solo for the Sarvam Year-End Hackathon, December 2026, **Beta Testers** track. We tested how Sarvam's newest voice acts, found where the feeling breaks, fixed what we could inside a real family app, and measured the fix.
+
+| | What we did | See it |
+|---|---|---|
+| **Tested** | 626 recordings in 11 languages, with 3 voices and a control for luck | [Raw numbers](public/lab-clips) |
+| **Found** | 4 problems, each with the exact text to repeat it and what we suggest | [Test report](docs/voice-report.md) |
+| **Fixed** | Long whispers hold much better: the normal voice in the second half fell from 59% to 19%, and it was better in 22 of 22 tests | [`lib/perform.js`](lib/perform.js) |
+| **Shared** | A free checker that shows the second a whisper breaks, in the browser or in a build, with no key | [Feeling Check](https://kissa-family.vercel.app/check.html) |
+| **Asked people** | A blind listening test, taken 23 times so far, with live results | [Voice Lab](https://kissa-family.vercel.app/lab) |
+| **Used it** | A working app in 11 languages, built on 11 Sarvam products | [Kissa](https://kissa-family.vercel.app) |
+
+```mermaid
+flowchart LR
+  A[A family memory] --> B[Acted by the Sarvam voice]
+  B --> C[Voice Lab measures it]
+  C --> D[People judge it blind]
+  D --> E[Problem found]
+  E --> F[Fix built into Kissa]
+  F --> B
+  E --> G[Report and free checker for Sarvam]
+```
 
 No memory ready? Press **Hear a finished story**. It plays in one tap, in all 11 languages, with English subtitles. It is an example story we wrote. A first-time tester did not know what to press first, so this button now says so, and the next step waits right under the story. The next first-time tester, a stranger at my college, pressed it within seconds.
 
@@ -48,12 +68,12 @@ Behind both are 626 recordings by Sarvam's latest TTS model, in 11 languages. Ev
 | What we found | What Kissa does about it |
 |---|---|
 | **A long whisper wears off,** with three voices, in 31 of 33 tests. Sarvam's guide warns that it fades between sentences. We found that it goes all the way back to a plain reading, and that one long sentence fades too | Whispers are recorded sentence by sentence, as the guide advises. Kissa also cuts long sentences at commas, which was better in 22 of 22 tests: the normal voice in the second half fell from 59% to 19% ([`lib/perform.js`](lib/perform.js)) |
-| **Whisper, shout and anger are clear** in all 11 languages | Nothing to fix |
+| **Whisper, shout and anger measure clearly** in all 11 languages. People know the whisper, but in 14 of 46 answers they took anger for a shout or a shout for anger | Nothing yet |
 | **Whether sadness shows depends on the voice.** Read 20 times by each of three voices, a sad line showed 13 times in a man's voice and never in two women's voices. In the younger woman's voice, tears lift the pitch of the words in all 11 languages, while a sigh changes almost nothing | Where the memory has tears, Kissa adds them, so a sad line does not depend on the feeling alone |
 | **Crying can run on.** In 3 of 22 readings it went on for 4 to 8 seconds after the words | A line with tears is recorded twice and the shorter reading is kept. If both ran on, it is recorded twice more |
 | **The words survive the acting.** All 176 short clips matched their sentence by at least 94% | |
 
-**What people heard.** The test has been taken 20 times so far, in Telugu, English, Hindi, Tamil, Kannada and Marathi. The whisper was heard 19 times out of 20, but the sad reading only 5 times, which fits the measurements. All 11 answers that compared a sad line with and without tears said the tears made it sadder. This is a small group, and [the live results](https://kissa-family.vercel.app/lab) keep growing.
+**What people heard.** The test has been taken 23 times so far, in Telugu, English, Hindi, Tamil, Kannada and Marathi. The whisper was heard 22 times out of 23, but the sad reading only 8 times. All 14 answers that compared a sad line with and without tears said the tears made it sadder. This is a small group, and [the live results](https://kissa-family.vercel.app/lab) keep growing.
 
 **What we would ask Sarvam to improve:** keep a long whisper to the end without cutting the text, make sadness work in every voice, and pull fear and confusion further away from a plain reading.
 
