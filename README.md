@@ -10,9 +10,9 @@ Built solo for the Sarvam Year-End Hackathon, December 2026, **Beta Testers** tr
 
 | | What we did | See it |
 |---|---|---|
-| **Tested** | 626 recordings in 11 languages, with 3 voices and a control for luck | [Raw numbers](public/lab-clips) |
-| **Found** | 4 problems, each with the exact text to repeat it and what we suggest | [Test report](docs/voice-report.md) |
-| **Fixed** | Long whispers hold much better: the normal voice in the second half fell from 59% to 19%, and it was better in 22 of 22 tests | [`lib/perform.js`](lib/perform.js) |
+| **Tested** | 929 recordings in 11 languages: how the voice acts, and how it reads what families write | [Raw numbers](public/lab-clips) |
+| **Found** | 24 problems, each with the exact text, what we suggest and request IDs that Sarvam can look up | [Hear them](https://kissa-family.vercel.app/bugs.html), [bug report](docs/bugs.md), [acting report](docs/voice-report.md) |
+| **Fixed** | 18 of the 20 reading problems no longer reach a family, and 59 of 59 fixed lines came out right. Long whispers hold much better too: the normal voice in the second half fell from 59% to 19% | [`lib/readable.js`](lib/readable.js), [`lib/perform.js`](lib/perform.js) |
 | **Shared** | A free checker that shows the second a whisper breaks, in the browser or in a build, with no key | [Feeling Check](https://kissa-family.vercel.app/check.html) |
 | **Asked people** | A blind listening test, taken 23 times so far, with live results | [Voice Lab](https://kissa-family.vercel.app/lab) |
 | **Used it** | A working app in 11 languages, built on 11 Sarvam products | [Kissa](https://kissa-family.vercel.app) |
@@ -42,8 +42,9 @@ No sign-up, no key, nothing to type.
 2. Under the story, change **Hear it in** to another language. The same scene is acted again.
 3. In **Act in the play**, pick a puppet and press **Say it**. Your own voice takes the part. Nothing is saved.
 4. Open the [Voice Lab](https://kissa-family.vercel.app/lab) and guess the feeling in Sarvam's latest TTS voice.
-5. Open the [Feeling Check](https://kissa-family.vercel.app/check.html), press **Telugu, asked for in one piece** and see the whisper break at 2.5 seconds. Then try to whisper better than the AI.
-6. Have a memory? Press **Tell your own memory**, then type or say two or three sentences.
+5. Open [Hear the bug, then hear the fix](https://kissa-family.vercel.app/bugs.html). In the first one, “20-25 people” becomes “two zero two five people”.
+6. Open the [Feeling Check](https://kissa-family.vercel.app/check.html), press **Telugu, asked for in one piece** and see the whisper break at 2.5 seconds. Then try to whisper better than the AI.
+7. Have a memory? Press **Tell your own memory**, then type or say two or three sentences.
 
 ## How it works
 
