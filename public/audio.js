@@ -2,8 +2,8 @@
 const RATE = 16000;
 const MAX_CLIP = 28; // seconds. The limit is 30.
 
-export async function startRecording({ limit, onTick, onDone }) {
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+export async function startRecording({ limit, onTick, onDone, raw = false }) {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: !raw, noiseSuppression: !raw } });
   const recorder = new MediaRecorder(stream);
   const parts = [];
   const began = Date.now();
