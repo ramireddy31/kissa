@@ -48,7 +48,7 @@ Behind it are 209 recordings by Sarvam's latest TTS model. Every feeling was rec
 | **Crying can run on.** In 3 of 22 readings it went on for 4 to 8 seconds after the words | A line with tears is recorded twice and the shorter reading is kept. If both ran on, it is recorded twice more |
 | **The words survive the acting.** All 176 short clips matched their sentence by at least 94% | |
 
-**What people heard.** 15 people have taken the test so far, in Telugu, English and Hindi. 14 knew the whisper, but only 4 knew the sad reading, which fits the measurements. All 6 who compared a sad line with and without tears said the tears made it sadder. This is a small group, and [the live results](https://kissa-family.vercel.app/lab) keep growing.
+**What people heard.** The test has been taken 20 times so far, in Telugu, English, Hindi, Tamil, Kannada and Marathi. The whisper was heard 19 times out of 20, but the sad reading only 5 times, which fits the measurements. All 11 answers that compared a sad line with and without tears said the tears made it sadder. This is a small group, and [the live results](https://kissa-family.vercel.app/lab) keep growing.
 
 **What we would ask Sarvam to improve:** keep a long whisper to the end without cutting the text, give sadness more than a slower pace, and pull fear and confusion further away from a plain reading.
 
