@@ -39,7 +39,7 @@ export const SERIOUS = [
     "ta-medicine": /^(?!.*(இரவு|மாலை|பி ?எம்))/, "kn-medicine": /^(?!.*(ರಾತ್ರಿ|ಸಂಜೆ|ಪಿ ?ಎಂ))/, "ml-medicine": /^(?!.*(രാത്രി|വൈകു|പി ?എം))/, "mr-medicine": /^(?!.*(रात्र|संध्याकाळ|पी ?एम))/, "bn-medicine": /^(?!.*(রাত|সন্ধ্যা|পি ?এম))/, "gu-medicine": /^(?!.*(રાત|સાંજ|પી ?એમ))/, "pa-medicine": /^(?!.*(ਰਾਤ|ਸ਼ਾਮ|ਪੀ ?ਐ[ਮੱ]))/, "od-medicine": /^(?!.*(ରାତି|ସନ୍ଧ୍ୟା|ପି ?ଏମ))/ } },
   { title: "A hidden character changes the amount", level: "High", means: "₹12,480 becomes “twelve rupees four hundred and eighty”. Text copied from a web page can carry a character that nobody sees", ask: "Drop zero-width characters before reading a number", lines: { "en-hidden": /^(?!.*twelve thousand)/i } },
   { title: "½ tablet loses its half", level: "High", means: "The dose is gone from the sentence", ask: "Read ½ as “half”, in each language", lines: { "en-tablet": /^(?!.*half)/i, "hi-tablet": /^(?!.*आध)/ } },
-  { title: "50 mcg is not read as micrograms", level: "High", means: "Saaras heard “fifty mg” in English, a thousand times the dose. In Hindi the unit was not a word", ask: "Read mcg and µg as “micrograms”, and say that word clearly in English: written in full, it came out as “micromats”", lines: { "en-mcg": /^(?!.*microgram)/i, "en-micrograms": /^(?!.*microgram)/i, "hi-mcg": /^(?!.*माइक्रोग्राम)/ } },
+  { title: "50 mcg is not read as micrograms", level: "High", means: "Saaras heard “fifty mg” in English, a thousand times the dose. In Hindi the unit was not a word", ask: "Read mcg and µg as “micrograms”, and say that word clearly in English: written in full, it was garbled 4 of 4 times, once in our own first fix, which we then changed. It came out as words like “micromats”", lines: { "en-mcg": /^(?!.*microgram)/i, "en-micrograms": /^(?!.*microgram)/i, "hi-mcg": /^(?!.*माइक्रोग्राम)/ } },
   { title: "-₹500 loses its minus", level: "High", means: "“Balance was five hundred rupees”: a debt sounds like savings", ask: "Say “minus” before the amount", lines: { "en-minus": /^(?!.*(minus|negative))/i, "hi-minus": /^(?!.*(माइनस|ऋण))/ } },
 ];
 // Three more from the last runs. They come after the others.
@@ -100,7 +100,7 @@ writeFileSync("docs/bugs.md", `# ${total.bugs} problems, each with request IDs
 Families write memories with dates, prices, addresses and short forms. We sent such lines to Sarvam's latest TTS model exactly as people write them, and Saaras wrote down what it heard, word for word (\`verbatim\`). There were ${total.readings} readings on 29 December 2026, and every request ID is kept.
 
 - **${bugs.length} problems are in the reading of the text.** They are steady: most lines went wrong every time. In ${total.wrong - total.warned} of ${total.wrong} wrong readings, the API gave no warning.
-- **${total.fixed} of them no longer reach a Kissa family.** [\`lib/readable.js\`](../lib/readable.js) writes the line the way the voice can read it. Read again, ${total.right} of ${total.again} fixed lines came out right.
+- **${total.fixed} of them no longer reach a Kissa family.** [\`lib/readable.js\`](../lib/readable.js) writes the line the way the voice can read it. Read again, ${total.right} of ${total.again} fixed lines came out right. That counts each fix as it is now: our first fix for micrograms failed and was replaced (problem 31).
 - **${acting.length} are in the acting.** They have [their own report](voice-report.md).
 
 | # | Level | Problem | Languages tried | Wrong | In Kissa |
