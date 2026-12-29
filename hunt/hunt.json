@@ -1,0 +1,80 @@
+[
+ {
+  "name": "en-micrograms",
+  "language": "en-IN",
+  "text": "Thatha takes 50 micrograms every morning.",
+  "voice": "simran_hi_conversation",
+  "take": 1,
+  "file": "en-micrograms-1.mp3",
+  "seconds": 3.34,
+  "request": "20261229_9689d752-c299-4fbe-9364-98c786634f1d",
+  "warnings": [],
+  "heard": "Thatha takes fifty micromet every morning.",
+  "heardRequest": "20261229_766e2a4a-35ce-46bc-b756-561c9968454d"
+ },
+ {
+  "name": "en-micrograms",
+  "language": "en-IN",
+  "text": "Thatha takes 50 micrograms every morning.",
+  "voice": "simran_hi_conversation",
+  "take": 2,
+  "file": "en-micrograms-2.mp3",
+  "seconds": 2.93,
+  "request": "20261229_8a61eb99-2c94-4fb0-a0dc-f9ccc013800e",
+  "warnings": [],
+  "heard": "Thatha takes fifty micromat every morning",
+  "heardRequest": "20261229_ad3d1acd-4b19-4cea-ab12-bee409b1a84c"
+ },
+ {
+  "name": "en-micrograms",
+  "language": "en-IN",
+  "text": "Thatha takes 50 micrograms every morning.",
+  "voice": "simran_hi_conversation",
+  "take": 3,
+  "file": "en-micrograms-3.mp3",
+  "seconds": 3.89,
+  "request": "20261229_bc67eb76-8fb1-4670-aae7-1a13d4767757",
+  "warnings": [],
+  "heard": "Thatha takes fifty microumg of every morning",
+  "heardRequest": "20261229_eeba47d0-6135-416a-bbcd-91399cb3deb6"
+ },
+ {
+  "name": "en-micrograms-kissa",
+  "language": "en-IN",
+  "text": "Thatha takes 50 micro grams every morning.",
+  "voice": "simran_hi_conversation",
+  "take": 1,
+  "file": "en-micrograms-kissa-1.mp3",
+  "seconds": 3.02,
+  "request": "20261229_bbe27d74-a21a-4639-bbee-103a52e628b0",
+  "warnings": [],
+  "heard": "Thatha takes fifty micrograms every morning",
+  "heardRequest": "20261229_b48bee1a-d74d-4aec-901c-575e2730dba7"
+ },
+ {
+  "name": "en-micrograms-kissa",
+  "language": "en-IN",
+  "text": "Thatha takes 50 micro grams every morning.",
+  "voice": "simran_hi_conversation",
+  "take": 2,
+  "file": "en-micrograms-kissa-2.mp3",
+  "seconds": 2.93,
+  "request": "20261229_9308e0d7-9c75-4a63-bf4a-dc137a22da5a",
+  "warnings": [],
+  "heard": "Thata takes fifty micrograms every morning.",
+  "heardRequest": "20261229_4072559b-9237-4945-b1d1-cf3292e731f3"
+ },
+ {
+  "name": "en-micrograms-kissa",
+  "language": "en-IN",
+  "text": "Thatha takes 50 micro grams every morning.",
+  "voice": "simran_hi_conversation",
+  "take": 3,
+  "file": "en-micrograms-kissa-3.mp3",
+  "seconds": 3.17,
+  "request": "20261229_1466f7fb-e883-4788-b058-0ce9464ebda4",
+  "warnings": [],
+  "heard": "Thatha takes fifty micrograms every morning",
+  "heardRequest": "20261229_fce0b8a4-6f4b-4e75-a1ad-413358414df2"
+ }
+]
