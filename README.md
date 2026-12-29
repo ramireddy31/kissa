@@ -4,7 +4,7 @@
 
 **[Watch the 2-minute demo](https://youtu.be/umxET9CYhdw)** · **[Try Kissa live](https://kissa-family.vercel.app)** · **[Take the listening test](https://kissa-family.vercel.app/lab)** · **[Watch the one-minute family film](https://x.com/KurraRamireddy/status/2137038063385907431)**
 
-Kissa is two things: an app that families can use today, and a test bench for the new Sarvam voice that acts in it. What the tests found is already built into the app. **[See what we found](#voice-lab-we-tested-the-new-voice-and-kissa-got-better)**.
+Kissa is two things: an app that families can use today, and a test bench for the new Sarvam voice that acts in it. What the tests found is already built into the app. **[See what we found](#voice-lab-we-tested-the-new-voice-and-kissa-got-better)**, or, if you work on the voice, **[read the test report](docs/voice-report.md)**: three problems, the exact text to repeat them, and what we suggest.
 
 No memory ready? Press **Hear a finished story**. It plays in one tap, in all 11 languages, with English subtitles. It is an example story we wrote. A first-time tester did not know what to press first, so this button now says so, and the next step waits right under the story. The next first-time tester, a stranger at my college, pressed it within seconds.
 
