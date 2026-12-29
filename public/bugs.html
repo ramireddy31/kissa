@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hear the bug, then hear the fix: Kissa</title>
+<meta name="description" content="Problems we found in how an AI voice reads family memories, each with a clip, a request ID and a fix.">
+<meta name="theme-color" content="#3b0d1c">
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Mukta:wght@400;600&display=swap">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/check.css">
+<link rel="stylesheet" href="/bugs.css">
+</head>
+<body>
+<header><a class="logo" href="/">Kissa</a><a class="back" href="/lab">Voice Lab</a></header>
+<main>
+  <section class="panel">
+    <h1>Hear the bug, then hear the fix</h1>
+    <p id="sum">Families write memories with dates, prices and short forms. We sent such lines to Sarvam's newest voice exactly as people write them.</p>
+    <p>Every clip has its request ID, so Sarvam's team can look it up. <a href="https://github.com/ramireddy31/kissa/blob/main/docs/bugs.md">All request IDs are in the report</a>.</p>
+  </section>
+  <section class="panel">
+    <h2>Try your own line</h2>
+    <p>See how Kissa rewrites a line before the voice reads it. This runs on your device and uses no credits.</p>
+    <label class="tongue">Language <select id="language"></select></label>
+    <label class="paste">Your line <textarea id="mine" rows="2" maxlength="450">Dr. Rao fed 20-25 people for Rs. 250/- and used 1/2 kg of sugar.</textarea></label>
+    <p>Kissa sends:</p>
+    <blockquote id="sends" role="status"></blockquote>
+  </section>
+  <section class="panel">
+    <h2>In the reading</h2>
+    <div id="bugs"></div>
+    <h2>In the acting</h2>
+    <div id="acting"></div>
+  </section>
+</main>
+<footer><p><a href="/check.html">Feeling Check: did an AI voice keep its feeling?</a></p><p>Kissa means story. Built with Sarvam AI for the Sarvam Year-End Hackathon.</p></footer>
+<script type="module" src="/bugs.js"></script>
+</body>
+</html>
