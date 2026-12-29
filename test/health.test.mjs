@@ -1,5 +1,6 @@
 // Doses, blood groups, lakhs and evening times: what the voice receives, and what must stay as it is.
 import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
 import { readable } from "../lib/readable.js";
 
@@ -25,7 +26,8 @@ export const CASES = [
   ["en-IN", "Our shop's balance was -₹500.", "Our shop's balance was minus ₹500."],
   ["en-IN", "Give Amma ½ tablet and 2½ cups of water.", "Give Amma half a tablet and 2 and a half cups of water."],
   ["hi-IN", "अम्मा को ½ गोली देना।", "अम्मा को आधी गोली देना।"],
-  ["en-IN", "Thatha takes 50 mcg every morning.", "Thatha takes 50 micrograms every morning."],
+  ["en-IN", "Thatha takes 50 mcg every morning.", "Thatha takes 50 micro grams every morning."],
+  ["en-IN", "Thatha takes 50 micrograms every morning.", "Thatha takes 50 micro grams every morning."],
   ["en-IN", "The bus took 2h 45m to reach.", "The bus took 2 hours 45 minutes to reach."],
   ["en-IN", "Our first scooter was MH 03 KM 4118.", "Our first scooter was MH-03-KM-4118."],
   ["en-IN", "Our rent was ₹800-1,200 a month.", "Our rent was ₹800 to ₹1,200 a month."],
@@ -44,6 +46,21 @@ export const SAME = [
   ["en-IN", "He bought 5 L of milk for ₹50."],
   ["hi-IN", "ट्रेन 12:30 AM पर थी।"],
 ];
+test("the fixes leave our example story alone in every language", () => {
+  for (const file of readdirSync(new URL("../public/sample/", import.meta.url)).filter((f) => f.endsWith(".json"))) {
+    const { language, lines } = JSON.parse(readFileSync(new URL(`../public/sample/${file}`, import.meta.url)));
+    assert.ok(lines.length > 5, file);
+    for (const { text } of lines) assert.equal(readable(text, language), text);
+  }
+});
+test("the numbers people read match the report", () => {
+  const { total } = JSON.parse(readFileSync(new URL("../public/bugs/bugs.json", import.meta.url)));
+  const [readme, home, voice] = ["README.md", "public/index.html", "docs/voice-report.md"].map((f) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8"));
+  const reading = total.bugs - 4; // The other four are in the acting.
+  for (const words of [`${626 + total.readings} recordings in 11 languages`, `${total.bugs} problems, each`, `${total.fixed} of the ${reading} reading problems`, `${total.right} of ${total.again} fixed lines`]) assert.ok(readme.includes(words), words);
+  for (const words of [`We found ${total.bugs} problems`, `${total.fixed} of the ${reading} reading problems`]) assert.ok(home.includes(words), words);
+  for (const words of [`${reading} more problems`, `${total.readings} in the other`]) assert.ok(voice.includes(words), words);
+});
 test("every language has the words for health and money", () => {
   for (const language of ["en", "hi", "te", "ta", "kn", "ml", "mr", "bn", "gu", "pa", "od"].map((l) => `${l}-IN`)) {
     const line = readable("Blood O-, .5 mg, 50 mcg, -₹500, ₹5L, 8:30 PM.", language);
