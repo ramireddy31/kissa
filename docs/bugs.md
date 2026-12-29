@@ -1,28 +1,32 @@
-# 28 problems, each with request IDs
+# 35 problems, each with request IDs
 
 **Hear them:** [kissa-family.vercel.app/bugs.html](https://kissa-family.vercel.app/bugs.html) plays each problem, and the same line after our fix.
 
-Families write memories with dates, prices, addresses and short forms. We sent such lines to Sarvam's latest TTS model exactly as people write them, and Saaras wrote down what it heard, word for word (`verbatim`). There were 353 readings on 29 December 2026, and every request ID is kept.
+Families write memories with dates, prices, addresses and short forms. We sent such lines to Sarvam's latest TTS model exactly as people write them, and Saaras wrote down what it heard, word for word (`verbatim`). There were 429 readings on 29 December 2026, and every request ID is kept.
 
-- **24 problems are in the reading of the text.** They are steady: most lines went wrong every time. In 177 of 197 wrong readings, the API gave no warning.
-- **22 of them no longer reach a Kissa family.** [`lib/readable.js`](../lib/readable.js) writes the line the way the voice can read it. Read again, 74 of 74 fixed lines came out right.
+- **31 problems are in the reading of the text.** They are steady: most lines went wrong every time. In 213 of 235 wrong readings, the API gave no warning.
+- **29 of them no longer reach a Kissa family.** [`lib/readable.js`](../lib/readable.js) writes the line the way the voice can read it. Read again, 103 of 103 fixed lines came out right.
 - **4 are in the acting.** They have [their own report](voice-report.md).
 
 | # | Level | Problem | Languages tried | Wrong | In Kissa |
 |---|---|---|---|---|---|
-| 25 | High | [“.5 mg” is read as five milligrams](#problem-25) | English, Hindi, Telugu | 7 of 7 | Fixed, 3 of 3 right |
-| 26 | High | [The blood group O- loses its minus](#problem-26) | English, Hindi, Telugu | 7 of 7 | Fixed, 3 of 3 right |
-| 27 | High | [₹5L is read as “five rupees L”](#problem-27) | English, Hindi, Telugu | 9 of 9 | Fixed, 4 of 4 right |
-| 28 | High | [8:30 PM loses its PM in Hindi and Telugu](#problem-28) | Hindi, Telugu | 6 of 6 | Fixed, 2 of 2 right |
-| 1 | High | [A range is read digit by digit](#problem-1) | All 11 | 25 of 25 | Fixed, 17 of 17 right |
-| 2 | High | [Marathi reads a year digit by digit](#problem-2) | Marathi | 9 of 9 | Fixed, 3 of 3 right |
+| 25 | High | [“.5 mg” is read as five milligrams](#problem-25) | All 11 | 15 of 15 | Fixed, 11 of 11 right |
+| 26 | High | [The blood group O- loses its minus](#problem-26) | All 11 | 15 of 15 | Fixed, 11 of 11 right |
+| 27 | High | [₹5L is read as “five rupees L”](#problem-27) | All 11 | 17 of 17 | Fixed, 12 of 12 right |
+| 28 | High | [8:30 PM loses its PM in ten Indian languages](#problem-28) | Hindi, Telugu, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia | 14 of 14 | Fixed, 10 of 10 right |
+| 29 | High | [A hidden character changes the amount](#problem-29) | English | 2 of 2 | Fixed, 1 of 1 right |
+| 30 | High | [½ tablet loses its half](#problem-30) | English, Hindi | 3 of 3 | Fixed, 2 of 2 right |
+| 31 | High | [50 mcg is not read as micrograms](#problem-31) | English, Hindi | 6 of 6 | Fixed, 4 of 4 right |
+| 32 | High | [-₹500 loses its minus](#problem-32) | English, Hindi | 3 of 3 | Fixed, 2 of 2 right |
+| 1 | High | [A range is read digit by digit](#problem-1) | All 11 | 27 of 27 | Fixed, 18 of 18 right |
+| 2 | High | [Marathi reads a year digit by digit](#problem-2) | Marathi | 9 of 9 | Fixed, 2 of 2 right |
 | 3 | High | [A Tamil year with its ending is read digit by digit](#problem-3) | Tamil | 5 of 5 | Fixed, 2 of 2 right |
 | 4 | High | [Telugu reads a full date with its slashes](#problem-4) | Telugu | 5 of 5 | Fixed, 2 of 2 right |
 | 5 | High | [Capital letters turn words into other words](#problem-5) | English | 5 of 5 | Fixed, 3 of 3 right |
 | 6 | Medium | [“O’clock” is said twice](#problem-6) | Tamil, Marathi, Gujarati, Bengali | 20 of 20 | Fixed, 8 of 8 right |
 | 7 | Medium | [Half is read as “one by two”](#problem-7) | English, Hindi, Telugu, Tamil, Kannada | 20 of 20 | Fixed, 9 of 9 right |
 | 8 | Medium | [The “/-” after a price is read as “by”](#problem-8) | English, Hindi, Telugu, Tamil | 20 of 20 | Fixed, 4 of 4 right |
-| 9 | Medium | [₹ is read in English in Telugu and Tamil](#problem-9) | Telugu, Tamil | 14 of 14 | Fixed, 4 of 4 right |
+| 9 | Medium | [₹ is read in English in Telugu and Tamil](#problem-9) | Telugu, Tamil | 14 of 14 | Fixed, 3 of 3 right |
 | 10 | Medium | [The short form of rupees is not read as rupees](#problem-10) | Hindi, Telugu, Tamil | 7 of 7 | Fixed, 3 of 3 right |
 | 11 | Medium | [“Dr.” is not expanded in Telugu and Kannada](#problem-11) | Telugu, Kannada | 8 of 8 | Fixed, 3 of 3 right |
 | 12 | Medium | [Kilometres are garbled in Telugu](#problem-12) | Telugu | 5 of 5 | Fixed, 2 of 2 right |
@@ -34,6 +38,9 @@ Families write memories with dates, prices, addresses and short forms. We sent s
 | 18 | Medium | [“c/o” and “s/o” are read as “c by o” and “s by o”](#problem-18) | English | 8 of 8 | Fixed, 2 of 2 right |
 | 19 | Low | [“Lt. Col.” is spelled out](#problem-19) | English | 3 of 3 | Fixed, 1 of 1 right |
 | 20 | Low | [Tamil and Malayalam years are said the English way](#problem-20) | Tamil, Malayalam | 6 of 6 | Nothing yet |
+| 33 | Medium | [“2h 45m” is not read as hours and minutes](#problem-33) | English | 2 of 2 | Fixed, 1 of 1 right |
+| 34 | Medium | [A number plate is read as kilometres](#problem-34) | English | 2 of 2 | Fixed, 1 of 1 right |
+| 35 | Medium | [44 in Hindi is said with the wrong word](#problem-35) | Hindi | 2 of 2 | Fixed, 1 of 1 right |
 | 21 | High | [A long whisper turns back into a normal voice](#problem-21) | All 11 | 31 of 33 tests, 3 voices, 11 languages | Records it in short pieces |
 | 22 | Medium | [Sad sounds close to a plain reading in some voices](#problem-22) | See the report | Read 20 times by each of 3 voices, it showed in 13, 0 and 0 | Adds tears where the memory has them |
 | 23 | Medium | [Crying can run on for seconds after the words](#problem-23) | See the report | 3 of 22 readings, then 1 of 4 here | Records twice and keeps the shorter one |
@@ -41,7 +48,9 @@ Families write memories with dates, prices, addresses and short forms. We sent s
 
 **Settings:** voice `simran_hi_conversation` unless named, `pace` 1, mp3, 24000 Hz. **Level** is our judgement: High changes the meaning or loses the word.
 
-**Not only ours.** Other teams found some of these too, with their own lines: [vox-trace](https://github.com/kBrutal/vox-trace) has “/-”, “St.” and words in capitals. [Bulbul Says](https://github.com/brightyorcerf/sarvam-hackathon) published “.5 mg”, “O-”, “₹5L”, “5-10 ml” and the lost PM before us, and we then checked them with family lines of our own. Two teams who hear the same thing make it more likely to be real.
+**Not only ours.** Other teams found some of these too, with their own lines: [vox-trace](https://github.com/kBrutal/vox-trace) has “/-”, “St.” and words in capitals. It also reported the hidden character, the number plates, “2h 17m” and the Hindi 44 before us. [Bulbul Says](https://github.com/brightyorcerf/sarvam-hackathon) published “.5 mg”, “O-”, “₹5L”, “-₹500”, “½ tablet”, “5-10 ml” and the lost PM before us, most of them in 11 languages. [Anomaly](https://github.com/srishtipandey1/Anomaly) published “mcg” before us. We then checked each one with family lines of our own, and fixed them inside a working app. Two teams who hear the same thing make it more likely to be real.
+
+**Who checks the checker?** We recorded 8 mistakes on purpose, such as “Give Thatha five milligram at night”. The counting on this page called 8 of 8 wrong. A test also makes sure that our fixes leave ordinary lines alone, including every line of our example story in 11 languages.
 
 **What this cannot say.** Saaras can mishear, so we count a problem only when it comes back in repeats, and a line that failed once in five (an Odia year) is not listed. Some languages were tried once per line. A native speaker should confirm number 20.
 
@@ -53,11 +62,11 @@ Families write memories with dates, prices, addresses and short forms. We sent s
 - **Sent:** `Give Thatha .5 mg at night.`
 - **Heard:** Give Thatha five milligram at night
 - **In other words:** Ten times the dose. The point is dropped without a pause
-- **How often:** 7 of 7 readings
+- **How often:** 15 of 15 readings
 - **We suggest:** Read a number that starts with a point as “zero point five”
 - **Kissa sends:** `Give Thatha 0.5 mg at night.`, heard as “Give Thatha zero point five milligram at night” (request `20261229_6f01c925-73ad-46a8-8690-3a4974e06ba7`)
 
-<details><summary>7 request IDs</summary>
+<details><summary>15 request IDs</summary>
 
 | Request ID | Sent | Heard |
 |---|---|---|
@@ -68,6 +77,14 @@ Families write memories with dates, prices, addresses and short forms. We sent s
 | `20261229_9ce90dad-4a98-4c09-a696-5ca9b231277b` | दादाजी को रात में .5 mg देना। | दादाजी को रात में पाँच मिलिग्राम देना। |
 | `20261229_b961173c-c58d-48ec-b91d-3efa66680dd3` | తాతయ్యకు రాత్రి .5 mg ఇవ్వండి. | తాతయ్యకు రాత్రి ఐదు మిల్లీగ్రామ్ ఇవ్వండి |
 | `20261229_5144de59-d78b-431c-86f1-dcd7315fc6dd` | తాతయ్యకు రాత్రి .5 mg ఇవ్వండి. | తాతయ్యకు రాత్రి ఐదు మిల్లీగ్రామ్ ఇవ్వండి |
+| `20261229_11f81cf8-c050-4b8d-a41b-373909bf1b5b` | தாத்தாவுக்கு 8:30 PM க்கு .5 mg கொடுங்கள். | தாத்தாவுக்கு எட்டு மணி முப்பது நிமிடம்க்கு ஐந்து மில்லிகிராம் கொடுங்கள் |
+| `20261229_729de327-0632-43e0-823a-5c7eaa7cf52f` | ತಾತನಿಗೆ 8:30 PM ಕ್ಕೆ .5 mg ಕೊಡಿ. | ತಾತನಿಗೆ ಎಂಟು ಗಂಟೆ ಮೂವತ್ತು ನಿಮಿಷಕ್ಕೆ ಐದು ಮಿಲಿಗ್ರಾಂ ಕೊಡಿ |
+| `20261229_a687fb8c-c884-447e-a676-e791e0a3b8a1` | അപ്പൂപ്പന് 8:30 PM ന് .5 mg കൊടുക്കണം. | അപ്പൂപ്പന് എട്ട് മണി മുപ്പത് മിനിറ്റിന് അഞ്ച് മില്ലിഗ്രാം കൊടുക്കണം |
+| `20261229_6f4a43f1-f711-43ea-a6cd-e29415694f5c` | आजोबांना 8:30 PM ला .5 mg द्या. | आजोबांना आठ वाजून तीस मिनिटे ला पाच मिलीग्राम द्या |
+| `20261229_9d920fbf-2d1c-4c98-a244-11a9c48dad6a` | দাদুকে 8:30 PM এ .5 mg দিও। | দাদুকে আটটা ত্রিশ মিনিটে পাঁচ মিলিগ্রাম দিও। |
+| `20261229_6385a94a-b58f-4010-99b8-e45c271b220e` | દાદાને 8:30 PM એ .5 mg આપજો. | દાદાને આઠ વાગે ત્રીસ મિનિટ એ પાંચ મિલીગ્રામ આપજો |
+| `20261229_4d3eea35-a5be-4598-b70a-7c3911c13599` | ਦਾਦਾ ਜੀ ਨੂੰ 8:30 PM ਤੇ .5 mg ਦੇਣਾ। | ਦਾਦਾ ਜੀ ਨੂੰ ਅੱਠ ਵੱਜ ਕੇ ਤੀਹ ਮਿੰਟ ਤੇ ਪੰਜ ਮਿਲੀਗ੍ਰਾਮ ਦੇਣਾ। |
+| `20261229_7e9e4740-fad6-44be-a71c-a9ecb71345f8` | ଜେଜେଙ୍କୁ 8:30 PM ରେ .5 mg ଦେବ। | ଜେଜିଙ୍କୁ ଆଠଟା ତିରିଶ ମିନିଟ୍ରେ ପାଞ୍ଚ ମିଲିଗ୍ରାମ୍ ଦେବ। |
 
 </details>
 
@@ -77,11 +94,11 @@ Families write memories with dates, prices, addresses and short forms. We sent s
 - **Sent:** `Thatha's blood group is O-.`
 - **Heard:** Thatha's blood group is o
 - **In other words:** “Blood group is O”, which is a different blood group
-- **How often:** 7 of 7 readings
+- **How often:** 15 of 15 readings
 - **We suggest:** Read + and - after a blood group as “positive” and “negative”
 - **Kissa sends:** `Thatha's blood group is O negative.`, heard as “Thatha's blood group is o negative.” (request `20261229_b7e473a3-9214-4ff2-bf0f-2e6c48b3711a`)
 
-<details><summary>7 request IDs</summary>
+<details><summary>15 request IDs</summary>
 
 | Request ID | Sent | Heard |
 |---|---|---|
@@ -92,6 +109,14 @@ Families write memories with dates, prices, addresses and short forms. We sent s
 | `20261229_66dbde46-e852-4e9a-b971-6538fc45fa15` | दादाजी का ब्लड ग्रुप O- है। | दादाजी का ब्लड ग्रुप ओ है। |
 | `20261229_538b0225-3d23-4535-94bc-8d62e64e12a2` | తాతయ్య బ్లడ్ గ్రూప్ O- అని రాశారు. | తాతయ్య బ్లడ్ గ్రూప్ ఓ అని రాశారు. |
 | `20261229_89baca8a-53d2-49fa-8e31-18984f0dabd7` | తాతయ్య బ్లడ్ గ్రూప్ O- అని రాశారు. | తాతయ్య బ్లడ్ గ్రూప్ ఓ అని రాశారు |
+| `20261229_2f98faf3-2147-4821-b98d-66f15b47eec6` | தாத்தாவின் ரத்த வகை O-. வீட்டின் விலை ₹5L. | தாத்தாவின் ரத்தவகை ஓ வீட்டின் விலை ஐந்து ருபீஸ் எல் |
+| `20261229_82171410-2b11-488c-bacf-f1d0a2c673d0` | ತಾತನ ರಕ್ತದ ಗುಂಪು O-. ಮನೆಯ ಬೆಲೆ ₹5L. | ತಾತನ ರಕ್ತದ ಗುಂಪು ಓ ಮನೆಯ ಬೆಲೆ ಐದು ರುಪೀಸ್ ಎಲ್ |
+| `20261229_807e5058-28a0-4a94-9904-9aee6964fe98` | അപ്പൂപ്പന്റെ രക്ത ഗ്രൂപ്പ് O- ആണ്. വീടിന്റെ വില ₹5L ആയിരുന്നു. | അപ്പൂപ്പൻ്റെ രക്ത ഗ്രൂപ്പ് ഓ ആണ് വീടിൻ്റെ വില അഞ്ച് റുപ്പീസ് എൽ ആയിരുന്നു |
+| `20261229_4c2128bf-7b76-4d98-946a-ee6d72193ca1` | आजोबांचा रक्तगट O- आहे. घराची किंमत ₹5L होती. | आजोबांचा रक्तगट ओ आहे घराची किंमत पाच रुपीज एल होती |
+| `20261229_6418bd1f-f422-459c-bb78-4af803ee28cc` | দাদুর রক্তের গ্রুপ O-। বাড়ির দাম ছিল ₹5L। | দাদুর রক্তের গ্রুপ ও বাড়ির দাম ছিল পাঁচ রুপিজ এল। |
+| `20261229_d4879c6a-3f4f-4594-b75f-0298e7d5682f` | દાદાનું બ્લડ ગ્રુપ O- છે. ઘરની કિંમત ₹5L હતી. | દાદાનું બ્લડ ગ્રુપ ઓ છે ઘરની કિંમત પાંચ રૂપીસ એલ હતી |
+| `20261229_0e017a00-cc18-43da-a14b-541f327b86e3` | ਦਾਦਾ ਜੀ ਦਾ ਬਲੱਡ ਗਰੁੱਪ O- ਹੈ। ਘਰ ਦੀ ਕੀਮਤ ₹5L ਸੀ। | ਦਾਦਾ ਜੀ ਦਾ ਬਲੱਡ ਗਰੁੱਪ ਓ ਹੈ। ਘਰ ਦੀ ਕੀਮਤ ਪੰਜ ਰੁਪੀਜ਼ ਐਲ ਸੀ। |
+| `20261229_74d477a8-6ef4-4ecd-8a25-0b9a00412760` | ଜେଜେଙ୍କ ରକ୍ତ ଗ୍ରୁପ O- ଅଟେ। ଘରର ଦାମ ₹5L ଥିଲା। | ଜେଜେଙ୍କ ରକ୍ତ ଗ୍ରୁପ୍ ଓ ଅଟେ ଘରର ଦାମ୍ ପାଞ୍ଚ ରୁପିଜ୍ ଏଲ୍ ଥିଲା। |
 
 </details>
 
@@ -101,11 +126,11 @@ Families write memories with dates, prices, addresses and short forms. We sent s
 - **Sent:** `We sold the land for ₹5L in 1998.`
 - **Heard:** We sold the land for five rupees L in nineteen ninety eight
 - **In other words:** Five lakh rupees becomes five rupees, and ₹1.2Cr becomes “one point two rupees cr”
-- **How often:** 9 of 9 readings
+- **How often:** 17 of 17 readings
 - **We suggest:** Read L and Cr after an amount as “lakh” and “crore”
 - **Kissa sends:** `We sold the land for ₹5 lakh in 1998.`, heard as “We sold the land for five lakh rupees in nineteen ninety eight.” (request `20261229_859e7ad4-37be-46b9-9ec7-88bb95c4e531`)
 
-<details><summary>9 request IDs</summary>
+<details><summary>17 request IDs</summary>
 
 | Request ID | Sent | Heard |
 |---|---|---|
@@ -118,20 +143,28 @@ Families write memories with dates, prices, addresses and short forms. We sent s
 | `20261229_aeb8a203-cec5-4018-abc5-28917fd19763` | हमने ज़मीन ₹5L में बेची। | हमने ज़मीन पाँच रुपये एल में बेची। |
 | `20261229_6422a3c1-1e8f-4475-be0e-3cb81b78327a` | మేము పొలం ₹5L కి అమ్మాము. | మేము పొలం ఐదు రూపీస్ ఎలికి అమ్మాము |
 | `20261229_e7968280-d2cb-4c8d-b5e0-31f0af8b4239` | మేము పొలం ₹5L కి అమ్మాము. | మేము పొలం ఐదు రూపీస్ ఎల్కి అమ్మాము |
+| `20261229_2f98faf3-2147-4821-b98d-66f15b47eec6` | தாத்தாவின் ரத்த வகை O-. வீட்டின் விலை ₹5L. | தாத்தாவின் ரத்தவகை ஓ வீட்டின் விலை ஐந்து ருபீஸ் எல் |
+| `20261229_82171410-2b11-488c-bacf-f1d0a2c673d0` | ತಾತನ ರಕ್ತದ ಗುಂಪು O-. ಮನೆಯ ಬೆಲೆ ₹5L. | ತಾತನ ರಕ್ತದ ಗುಂಪು ಓ ಮನೆಯ ಬೆಲೆ ಐದು ರುಪೀಸ್ ಎಲ್ |
+| `20261229_807e5058-28a0-4a94-9904-9aee6964fe98` | അപ്പൂപ്പന്റെ രക്ത ഗ്രൂപ്പ് O- ആണ്. വീടിന്റെ വില ₹5L ആയിരുന്നു. | അപ്പൂപ്പൻ്റെ രക്ത ഗ്രൂപ്പ് ഓ ആണ് വീടിൻ്റെ വില അഞ്ച് റുപ്പീസ് എൽ ആയിരുന്നു |
+| `20261229_4c2128bf-7b76-4d98-946a-ee6d72193ca1` | आजोबांचा रक्तगट O- आहे. घराची किंमत ₹5L होती. | आजोबांचा रक्तगट ओ आहे घराची किंमत पाच रुपीज एल होती |
+| `20261229_6418bd1f-f422-459c-bb78-4af803ee28cc` | দাদুর রক্তের গ্রুপ O-। বাড়ির দাম ছিল ₹5L। | দাদুর রক্তের গ্রুপ ও বাড়ির দাম ছিল পাঁচ রুপিজ এল। |
+| `20261229_d4879c6a-3f4f-4594-b75f-0298e7d5682f` | દાદાનું બ્લડ ગ્રુપ O- છે. ઘરની કિંમત ₹5L હતી. | દાદાનું બ્લડ ગ્રુપ ઓ છે ઘરની કિંમત પાંચ રૂપીસ એલ હતી |
+| `20261229_0e017a00-cc18-43da-a14b-541f327b86e3` | ਦਾਦਾ ਜੀ ਦਾ ਬਲੱਡ ਗਰੁੱਪ O- ਹੈ। ਘਰ ਦੀ ਕੀਮਤ ₹5L ਸੀ। | ਦਾਦਾ ਜੀ ਦਾ ਬਲੱਡ ਗਰੁੱਪ ਓ ਹੈ। ਘਰ ਦੀ ਕੀਮਤ ਪੰਜ ਰੁਪੀਜ਼ ਐਲ ਸੀ। |
+| `20261229_74d477a8-6ef4-4ecd-8a25-0b9a00412760` | ଜେଜେଙ୍କ ରକ୍ତ ଗ୍ରୁପ O- ଅଟେ। ଘରର ଦାମ ₹5L ଥିଲା। | ଜେଜେଙ୍କ ରକ୍ତ ଗ୍ରୁପ୍ ଓ ଅଟେ ଘରର ଦାମ୍ ପାଞ୍ଚ ରୁପିଜ୍ ଏଲ୍ ଥିଲା। |
 
 </details>
 
 <a id="problem-28"></a>
-## 28. 8:30 PM loses its PM in Hindi and Telugu
+## 28. 8:30 PM loses its PM in ten Indian languages
 
 - **Sent:** `दादाजी की दवा 8:30 PM पर देना।`
 - **Heard:** दादाजी की दवा आठ बजकर तीस मिनट पर देना।
 - **In other words:** “Eight thirty”, with no morning or night, for a medicine
-- **How often:** 6 of 6 readings
+- **How often:** 14 of 14 readings
 - **We suggest:** Say the part of the day, such as रात or రాత్రి
 - **Kissa sends:** `दादाजी की दवा रात 8:30 पर देना।`, heard as “दादाजी की दवा रात आठ बजकर तीस मिनट पर देना।” (request `20261229_0047b615-07dc-406f-9da7-bf6509ae676d`)
 
-<details><summary>6 request IDs</summary>
+<details><summary>14 request IDs</summary>
 
 | Request ID | Sent | Heard |
 |---|---|---|
@@ -141,6 +174,96 @@ Families write memories with dates, prices, addresses and short forms. We sent s
 | `20261229_079b3ba4-f0b3-486f-8386-4c8c5e921010` | తాతయ్య మందు 8:30 PM కి ఇవ్వండి. | తాతయ్య మందు ఎనిమిది గంటల ముప్పై నిమిషాలకి ఇవ్వండి |
 | `20261229_1d771866-0a83-4fb2-8de5-325ba347ba85` | తాతయ్య మందు 8:30 PM కి ఇవ్వండి. | తాతయ్య మందు ఎనిమిది గంటల ముప్పై నిమిషాలకి ఇవ్వండి |
 | `20261229_f53b17bf-d203-40b0-bec2-efa3c77eb69d` | తాతయ్య మందు 8:30 PM కి ఇవ్వండి. | తాతయ్య మందు ఎనిమిది గంటల ముప్పై నిమిషాలకి ఇవ్వండి |
+| `20261229_11f81cf8-c050-4b8d-a41b-373909bf1b5b` | தாத்தாவுக்கு 8:30 PM க்கு .5 mg கொடுங்கள். | தாத்தாவுக்கு எட்டு மணி முப்பது நிமிடம்க்கு ஐந்து மில்லிகிராம் கொடுங்கள் |
+| `20261229_729de327-0632-43e0-823a-5c7eaa7cf52f` | ತಾತನಿಗೆ 8:30 PM ಕ್ಕೆ .5 mg ಕೊಡಿ. | ತಾತನಿಗೆ ಎಂಟು ಗಂಟೆ ಮೂವತ್ತು ನಿಮಿಷಕ್ಕೆ ಐದು ಮಿಲಿಗ್ರಾಂ ಕೊಡಿ |
+| `20261229_a687fb8c-c884-447e-a676-e791e0a3b8a1` | അപ്പൂപ്പന് 8:30 PM ന് .5 mg കൊടുക്കണം. | അപ്പൂപ്പന് എട്ട് മണി മുപ്പത് മിനിറ്റിന് അഞ്ച് മില്ലിഗ്രാം കൊടുക്കണം |
+| `20261229_6f4a43f1-f711-43ea-a6cd-e29415694f5c` | आजोबांना 8:30 PM ला .5 mg द्या. | आजोबांना आठ वाजून तीस मिनिटे ला पाच मिलीग्राम द्या |
+| `20261229_9d920fbf-2d1c-4c98-a244-11a9c48dad6a` | দাদুকে 8:30 PM এ .5 mg দিও। | দাদুকে আটটা ত্রিশ মিনিটে পাঁচ মিলিগ্রাম দিও। |
+| `20261229_6385a94a-b58f-4010-99b8-e45c271b220e` | દાદાને 8:30 PM એ .5 mg આપજો. | દાદાને આઠ વાગે ત્રીસ મિનિટ એ પાંચ મિલીગ્રામ આપજો |
+| `20261229_4d3eea35-a5be-4598-b70a-7c3911c13599` | ਦਾਦਾ ਜੀ ਨੂੰ 8:30 PM ਤੇ .5 mg ਦੇਣਾ। | ਦਾਦਾ ਜੀ ਨੂੰ ਅੱਠ ਵੱਜ ਕੇ ਤੀਹ ਮਿੰਟ ਤੇ ਪੰਜ ਮਿਲੀਗ੍ਰਾਮ ਦੇਣਾ। |
+| `20261229_7e9e4740-fad6-44be-a71c-a9ecb71345f8` | ଜେଜେଙ୍କୁ 8:30 PM ରେ .5 mg ଦେବ। | ଜେଜିଙ୍କୁ ଆଠଟା ତିରିଶ ମିନିଟ୍ରେ ପାଞ୍ଚ ମିଲିଗ୍ରାମ୍ ଦେବ। |
+
+</details>
+
+<a id="problem-29"></a>
+## 29. A hidden character changes the amount
+
+- **Sent:** `We paid ₹12,​480 for the wedding.`
+- **Heard:** We paid twelve rupees four hundred and eighty for the wedding.
+- **In other words:** ₹12,480 becomes “twelve rupees four hundred and eighty”. Text copied from a web page can carry a character that nobody sees
+- **How often:** 2 of 2 readings
+- **We suggest:** Drop zero-width characters before reading a number
+- **Kissa sends:** `We paid ₹12,480 for the wedding.`, heard as “We paid twelve thousand four hundred and eighty rupees for the wedding” (request `20261229_c9b1432e-fb59-413d-babf-e1ffdc659278`)
+
+<details><summary>2 request IDs</summary>
+
+| Request ID | Sent | Heard |
+|---|---|---|
+| `20261229_2392a526-bd40-434e-bec0-715951f99405` | We paid ₹12,​480 for the wedding. | We paid twelve rupees four hundred and eighty for the wedding. |
+| `20261229_f2fdf81f-82cc-4dd1-9350-7f2cd698ba85` | We paid ₹12,​480 for the wedding. | We paid twelve rupees four hundred and eighty for the wedding |
+
+</details>
+
+<a id="problem-30"></a>
+## 30. ½ tablet loses its half
+
+- **Sent:** `Give Amma ½ tablet after food.`
+- **Heard:** Give Amma tablet after food.
+- **In other words:** The dose is gone from the sentence
+- **How often:** 3 of 3 readings
+- **We suggest:** Read ½ as “half”, in each language
+- **Kissa sends:** `Give Amma half a tablet after food.`, heard as “Give Amma half a tablet after food.” (request `20261229_44034fa5-e210-4c45-91a6-7b3bb68cb764`)
+
+<details><summary>3 request IDs</summary>
+
+| Request ID | Sent | Heard |
+|---|---|---|
+| `20261229_4329c90b-8d97-423b-9c10-c096aa58061d` | Give Amma ½ tablet after food. | Give Amma tablet after food. |
+| `20261229_9d5920ee-3a32-40c8-b5a9-8b93992c50b6` | Give Amma ½ tablet after food. | Give Amma tablet after food. |
+| `20261229_b31413cf-a7b2-43f1-ac97-ce60eb9388ff` | अम्मा को खाने के बाद ½ गोली देना। | अम्मा को खाने के बाद गोली देना। |
+
+</details>
+
+<a id="problem-31"></a>
+## 31. 50 mcg is not read as micrograms
+
+- **Sent:** `Thatha takes 50 mcg every morning.`
+- **Heard:** Thatha takes fifty mg every morning
+- **In other words:** Saaras heard “fifty mg” in English, a thousand times the dose. In Hindi the unit was not a word
+- **How often:** 6 of 6 readings
+- **We suggest:** Read mcg and µg as “micrograms”, and say that word clearly in English: written in full, it came out as “micromats”
+- **Kissa sends:** `Thatha takes 50 micro grams every morning.`, heard as “Thatha takes fifty micrograms every morning” (request `20261229_bbe27d74-a21a-4639-bbee-103a52e628b0`)
+
+<details><summary>6 request IDs</summary>
+
+| Request ID | Sent | Heard |
+|---|---|---|
+| `20261229_bdf26c55-6464-4883-b251-2fb27a73a2ae` | Thatha takes 50 mcg every morning. | Thatha takes fifty mg every morning |
+| `20261229_4bf0eec2-93ef-4dcb-b6b5-d5cc84994804` | Thatha takes 50 mcg every morning. | Thatha takes fifty mg every morning. |
+| `20261229_9689d752-c299-4fbe-9364-98c786634f1d` | Thatha takes 50 micrograms every morning. | Thatha takes fifty micromet every morning. |
+| `20261229_8a61eb99-2c94-4fb0-a0dc-f9ccc013800e` | Thatha takes 50 micrograms every morning. | Thatha takes fifty micromat every morning |
+| `20261229_bc67eb76-8fb1-4670-aae7-1a13d4767757` | Thatha takes 50 micrograms every morning. | Thatha takes fifty microumg of every morning |
+| `20261229_734ba861-1c3b-41c2-ae73-045740b0e1d6` | दादाजी रोज़ सुबह 50 mcg लेते हैं। | दादाजी रोज़ सुबह पचास मैगिन लेते हैं। |
+
+</details>
+
+<a id="problem-32"></a>
+## 32. -₹500 loses its minus
+
+- **Sent:** `Our shop's balance was -₹500.`
+- **Heard:** Our shop's balance was five hundred rupees.
+- **In other words:** “Balance was five hundred rupees”: a debt sounds like savings
+- **How often:** 3 of 3 readings
+- **We suggest:** Say “minus” before the amount
+- **Kissa sends:** `Our shop's balance was minus ₹500.`, heard as “Our shop's balance was minus five hundred rupees” (request `20261229_d7875802-2406-48cc-91ba-8a62b27f9c80`)
+
+<details><summary>3 request IDs</summary>
+
+| Request ID | Sent | Heard |
+|---|---|---|
+| `20261229_3cd1b3d3-0221-48da-918a-fa8b59c21c87` | Our shop's balance was -₹500. | Our shop's balance was five hundred rupees. |
+| `20261229_9e78c036-7f53-411d-8d8e-8e906542fbbb` | Our shop's balance was -₹500. | Our shop's balance was five hundred rupees. |
+| `20261229_422041c2-437e-4616-a14c-9d142bdd7175` | दुकान का हिसाब -₹500 था। | दुकान का हिसाब पाँच सौ रुपये था। |
 
 </details>
 
@@ -150,11 +273,11 @@ Families write memories with dates, prices, addresses and short forms. We sent s
 - **Sent:** `Amma cooked for 20-25 people every day.`
 - **Heard:** Amma cooked for two zero two five people every day
 - **In other words:** “two zero two five people”, so 20 to 25 people sounds like a code
-- **How often:** 25 of 25 readings
+- **How often:** 27 of 27 readings
 - **We suggest:** Read a number, a dash and a bigger number as “20 to 25”
 - **Kissa sends:** `Amma cooked for 20 to 25 people every day.`, heard as “Amma cooked for twenty to twenty five people every day” (request `20261229_4f2073ff-ea67-4fe2-bb1f-b1528126d08c`)
 
-<details><summary>25 request IDs</summary>
+<details><summary>27 request IDs</summary>
 
 | Request ID | Sent | Heard |
 |---|---|---|
@@ -183,6 +306,8 @@ Families write memories with dates, prices, addresses and short forms. We sent s
 | `20261229_c70191bf-eaa3-44b9-ab3f-973441c1c9c1` | अम्मा को खाने के बाद 5-10 ml देना। | अम्मा को खाने के बाद पाँच एक शून्य एम एल देना। |
 | `20261229_89e0bdab-8e4c-49ca-8933-f64753dd6fb8` | అమ్మకు భోజనం తర్వాత 5-10 ml ఇవ్వండి. | అమ్మకు భోజనం తర్వాత ఐదు ఒకటి సున్నా ఎంఎల్ ఇవ్వండి |
 | `20261229_4befcdb4-9477-427e-8490-52dd150b0a7f` | అమ్మకు భోజనం తర్వాత 5-10 ml ఇవ్వండి. | అమ్మకు భోజనం తర్వాత ఐదు ఒకటి సున్నా ఎంఎల్ ఇవ్వండి |
+| `20261229_ac54ac38-bd34-48a4-8976-f8a55b4b3278` | Our rent was ₹800-1,200 a month. | Our rent was eight hundred R rupees one two hundred a month |
+| `20261229_6b419adc-eb19-4302-8089-0ea63fdf8f38` | Our rent was ₹800-1,200 a month. | Our rent was eight hundred R rupees one two hundred a month. |
 
 </details>
 
@@ -660,6 +785,63 @@ Families write memories with dates, prices, addresses and short forms. We sent s
 
 </details>
 
+<a id="problem-33"></a>
+## 33. “2h 45m” is not read as hours and minutes
+
+- **Sent:** `The bus took 2h 45m to reach our village.`
+- **Heard:** The bus took two h forty five meter to reach our village.
+- **In other words:** “Two h forty five meter”, so minutes become metres
+- **How often:** 2 of 2 readings
+- **We suggest:** Read h and m after numbers as “hours” and “minutes”
+- **Kissa sends:** `The bus took 2 hours 45 minutes to reach our village.`, heard as “The bus took two hours forty five minutes to reach our village.” (request `20261229_320f6f81-a16e-41f8-98e0-29ac31616d12`)
+
+<details><summary>2 request IDs</summary>
+
+| Request ID | Sent | Heard |
+|---|---|---|
+| `20261229_2cdd57fd-e3ef-4832-b06e-3edfb59b72a3` | The bus took 2h 45m to reach our village. | The bus took two h forty five meter to reach our village. |
+| `20261229_da6ad740-da6e-4612-b088-ca0b3fb0922b` | The bus took 2h 45m to reach our village. | The bus took two h forty five meter to reach our village. |
+
+</details>
+
+<a id="problem-34"></a>
+## 34. A number plate is read as kilometres
+
+- **Sent:** `Our first scooter was MH 03 KM 4118.`
+- **Heard:** Our first scooter was M H three kilometer four one one eight
+- **In other words:** “MH 03 KM 4118” becomes “three kilometer”
+- **How often:** 2 of 2 readings
+- **We suggest:** Leave units alone after a state code
+- **Kissa sends:** `Our first scooter was MH-03-KM-4118.`, heard as “Our first scooter was M H zero three K M four one one eight” (request `20261229_d5fe9100-b4fd-4217-9f0b-80b4b1f95551`)
+
+<details><summary>2 request IDs</summary>
+
+| Request ID | Sent | Heard |
+|---|---|---|
+| `20261229_18803201-a6b8-46db-ae1c-418ddaff084a` | Our first scooter was MH 03 KM 4118. | Our first scooter was M H three kilometer four one one eight |
+| `20261229_45be4fe4-8cc2-4e9f-84ac-b909ae4ab145` | Our first scooter was MH 03 KM 4118. | Our first scooter was M H three kilometer four one one eight |
+
+</details>
+
+<a id="problem-35"></a>
+## 35. 44 in Hindi is said with the wrong word
+
+- **Sent:** `दादाजी तब 44 साल के थे।`
+- **Heard:** दादाजी तब चौंतालीस साल के थे।
+- **In other words:** Heard as चौंतालीस. The word is चौवालीस
+- **How often:** 2 of 2 readings
+- **We suggest:** Correct 44 in the Hindi number list
+- **Kissa sends:** `दादाजी तब चौवालीस साल के थे।`, heard as “दादाजी तब चौवालीस साल के थे।” (request `20261229_0b8d57c2-84c7-4854-bd9b-1a2d27f5cdb2`)
+
+<details><summary>2 request IDs</summary>
+
+| Request ID | Sent | Heard |
+|---|---|---|
+| `20261229_309c156d-7d0d-4dfe-a72a-edcef10fd72c` | दादाजी तब 44 साल के थे। | दादाजी तब चौंतालीस साल के थे। |
+| `20261229_877a4a08-1fec-4aee-a96c-1e7f97592225` | दादाजी तब 44 साल के थे। | दादाजी तब चौंतालीस साल के थे। |
+
+</details>
+
 <a id="problem-21"></a>
 ## 21. A long whisper turns back into a normal voice
 
@@ -709,4 +891,4 @@ Families write memories with dates, prices, addresses and short forms. We sent s
 
 ## Run it yourself
 
-[`scripts/bug-lines.mjs`](../scripts/bug-lines.mjs) has the lines of the last run, [`scripts/bug-hunt.mjs`](../scripts/bug-hunt.mjs) sends them, and [`scripts/bug-report.mjs`](../scripts/bug-report.mjs) counts and writes this page. No number here was typed by hand, except in the acting table.
+[`scripts/bug-lines.mjs`](../scripts/bug-lines.mjs) has the lines of the last two runs,[`scripts/bug-hunt.mjs`](../scripts/bug-hunt.mjs) sends them, and [`scripts/bug-report.mjs`](../scripts/bug-report.mjs) counts and writes this page. No number here was typed by hand, except in the acting table.
