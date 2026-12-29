@@ -26,6 +26,13 @@ export const BUGS = [
   { title: "“Lt. Col.” is spelled out", level: "Low", means: "“L T Cole Reddy”", ask: "Read it as “Lieutenant Colonel”", lines: { "en-colonel": /L [TD] /i } },
   { title: "Tamil and Malayalam years are said the English way", level: "Low", means: "“nineteen hundred sixty-five”. We expected “one thousand nine hundred”. A native speaker should confirm this one", ask: "Use the usual form of the year", kissa: "Nothing yet", lines: { "ta-own-numerals": /பத்தொன்பது நூறு/, "ta-date": /பத்தொன்பது நூறு/, "ta-year-fixed": /பத்தொன்பது நூறு/, "ml-own-numerals": /നൂറ്/, "ml-date": /നൂറ്/ } },
 ];
+// Found last and shown first, because a mistake here can harm someone. Their numbers follow the others, so that old links and request IDs still fit.
+export const SERIOUS = [
+  { title: "“.5 mg” is read as five milligrams", level: "High", means: "Ten times the dose. The point is dropped without a pause", ask: "Read a number that starts with a point as “zero point five”", lines: { "en-dose-point": /^(?!.*point)/i, "hi-dose-point": /^(?!.*(शून्य|दशमलव|पॉइंट|पॉइन्ट|प्वाइंट))/, "te-dose-point": /^(?!.*(సున్నా|పాయింట్|దశాంశ)).*ఐదు/ } },
+  { title: "The blood group O- loses its minus", level: "High", means: "“Blood group is O”, which is a different blood group", ask: "Read + and - after a blood group as “positive” and “negative”", lines: { "en-blood": /^(?!.*(negative|minus))/i, "hi-blood": /^(?!.*(नेगेटिव|नेगटिव|निगेटिव|माइनस))/, "te-blood": /^(?!.*(నెగ|మైనస్))/ } },
+  { title: "₹5L is read as “five rupees L”", level: "High", means: "Five lakh rupees becomes five rupees, and ₹1.2Cr becomes “one point two rupees cr”", ask: "Read L and Cr after an amount as “lakh” and “crore”", lines: { "en-lakh": /^(?!.*lakh)/i, "en-crore": /^(?!.*crore)/i, "hi-lakh": /^(?!.*लाख)/, "te-lakh": /^(?!.*లక్ష)/ } },
+  { title: "8:30 PM loses its PM in Hindi and Telugu", level: "High", means: "“Eight thirty”, with no morning or night, for a medicine", ask: "Say the part of the day, such as रात or రాత్రి", lines: { "hi-evening": /^(?!.*(रात|शाम|पी ?एम))/, "te-evening": /^(?!.*(రాత్రి|సాయంత్రం|పీ ?ఎం|పి ?ఎం))/ } },
+];
 export const ACTING = [
   { title: "A long whisper turns back into a normal voice", level: "High", often: "31 of 33 tests, 3 voices, 11 languages", lines: ["te-long-whisper", "hi-long-whisper"], kissa: "Records it in short pieces" },
   { title: "Sad sounds close to a plain reading in some voices", level: "Medium", often: "Read 20 times by each of 3 voices, it showed in 13, 0 and 0", lines: ["hi-sad", "hi-plain"], kissa: "Adds tears where the memory has them" },
@@ -38,7 +45,9 @@ const all = readdirSync(from).sort((a, b) => a.split("-")[1] - b.split("-")[1]).
 const NAMES = { en: "English", hi: "Hindi", te: "Telugu", ta: "Tamil", kn: "Kannada", ml: "Malayalam", mr: "Marathi", bn: "Bengali", gu: "Gujarati", pa: "Punjabi", od: "Odia" };
 rmSync("public/bugs", { recursive: true, force: true }); mkdirSync("public/bugs", { recursive: true });
 
-const bugs = BUGS.map((bug, i) => {
+BUGS[0].lines = { ...BUGS[0].lines, "en-dose-range": /one zero/, "hi-dose-range": /एक शून्य/, "te-dose-range": /ఒకటి సున్నా/ }; // 5-10 ml is the same problem as 20-25 people.
+const numbered = [...SERIOUS.map((bug, i) => ({ ...bug, n: BUGS.length + ACTING.length + i + 1, serious: true })), ...BUGS.map((bug, i) => ({ ...bug, n: i + 1 }))];
+const bugs = numbered.map((bug) => {
   const tried = [], after = [];
   for (const [name, wrong] of Object.entries(bug.lines)) {
     const readings = all.filter((r) => r.name === name), first = readings[0], sends = readable(first.text, first.language);
@@ -46,17 +55,17 @@ const bugs = BUGS.map((bug, i) => {
     if (sends !== first.text) after.push(...all.filter((r) => r.text === sends && r.language === first.language).map((r) => ({ ...r, bad: wrong.test(r.heard) })));
   }
   const bad = tried.filter((r) => r.bad), shown = bad[0], sends = readable(shown.text, shown.language);
-  const mended = after.find((r) => r.text === sends && !r.bad), n = i + 1;
+  const mended = after.find((r) => r.text === sends && !r.bad), n = bug.n;
   copyFileSync(shown.path, `public/bugs/${n}-before.mp3`);
   if (mended) copyFileSync(mended.path, `public/bugs/${n}-after.mp3`);
   return {
-    n, title: bug.title, level: bug.level, means: bug.means, ask: bug.ask, wrong: bad.length, tried: tried.length,
+    n, ...(bug.serious && { serious: true }), title: bug.title, level: bug.level, means: bug.means, ask: bug.ask, wrong: bad.length, tried: tried.length,
     languages: [...new Set(tried.map((r) => NAMES[r.language.slice(0, 2)]))], lang: shown.language.slice(0, 2), sent: shown.text, heard: shown.heard, request: shown.request,
     kissa: bug.kissa ?? (mended ? "Fixed" : "Nothing yet"), ...(mended && !bug.kissa && { after: { sent: mended.text, heard: mended.heard, request: mended.request, right: after.filter((r) => !r.bad).length, tried: after.length } }),
     afterAll: after, requests: bad.map((r) => ({ id: r.request, language: r.language, sent: r.text, heard: r.heard })),
   };
 });
-const acting = ACTING.map((a, i) => ({ n: bugs.length + i + 1, title: a.title, level: a.level, often: a.often, kissa: a.kissa, requests: all.filter((r) => a.lines.includes(r.name)).map((r) => ({ id: r.request, sent: r.text, seconds: r.seconds })) }));
+const acting = ACTING.map((a, i) => ({ n: BUGS.length + i + 1, title: a.title, level: a.level, often: a.often, kissa: a.kissa, requests: all.filter((r) => a.lines.includes(r.name)).map((r) => ({ id: r.request, sent: r.text, seconds: r.seconds })) }));
 const wrongIds = new Set(bugs.flatMap((b) => b.requests.map((r) => r.id))), warned = all.filter((r) => wrongIds.has(r.request) && r.warnings?.length).length; // One reading can show two problems.
 const again = new Map(bugs.flatMap((b) => b.afterAll).map((r) => [r.request, r])), right = [...again.values()].filter((r) => !r.bad).length;
 for (const b of bugs) delete b.afterAll;
@@ -77,11 +86,11 @@ Families write memories with dates, prices, addresses and short forms. We sent s
 | # | Level | Problem | Languages tried | Wrong | In Kissa |
 |---|---|---|---|---|---|
 ${bugs.map((b) => `| ${b.n} | ${b.level} | [${b.title}](#problem-${b.n}) | ${b.languages.length === 11 ? "All 11" : b.languages.join(", ")} | ${b.wrong} of ${b.tried} | ${b.after ? `Fixed, ${b.after.right} of ${b.after.tried} right` : b.kissa} |`).join("\n")}
-${acting.map((a) => `| ${a.n} | ${a.level} | [${a.title}](#problem-${a.n}) | ${a.n === bugs.length + 1 ? "All 11" : "See the report"} | ${a.often} | ${a.kissa} |`).join("\n")}
+${acting.map((a) => `| ${a.n} | ${a.level} | [${a.title}](#problem-${a.n}) | ${a.n === BUGS.length + 1 ? "All 11" : "See the report"} | ${a.often} | ${a.kissa} |`).join("\n")}
 
 **Settings:** voice \`simran_hi_conversation\` unless named, \`pace\` 1, mp3, 24000 Hz. **Level** is our judgement: High changes the meaning or loses the word.
 
-**Not only ours.** Other teams found some of these too, with their own lines: [vox-trace](https://github.com/kBrutal/vox-trace) has “/-”, “St.” and words in capitals. Two teams who hear the same thing make it more likely to be real.
+**Not only ours.** Other teams found some of these too, with their own lines: [vox-trace](https://github.com/kBrutal/vox-trace) has “/-”, “St.” and words in capitals. [Bulbul Says](https://github.com/brightyorcerf/sarvam-hackathon) published “.5 mg”, “O-”, “₹5L”, “5-10 ml” and the lost PM before us, and we then checked them with family lines of our own. Two teams who hear the same thing make it more likely to be real.
 
 **What this cannot say.** Saaras can mishear, so we count a problem only when it comes back in repeats, and a line that failed once in five (an Odia year) is not listed. Some languages were tried once per line. A native speaker should confirm number 20.
 
