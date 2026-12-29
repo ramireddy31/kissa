@@ -1,0 +1,31 @@
+# Counts the bug hunt again when the report script changes, and writes docs/bugs.md, the clips and the numbers for /bugs.html.
+name: Bug report
+on:
+  push:
+    branches: [main]
+    paths: [scripts/bug-report.mjs, lib/readable.js]
+permissions:
+  contents: write
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          for n in 1 2 3 4; do
+            git fetch -q origin "hunt-$n"
+            mkdir -p "/tmp/runs/run-$n"
+            git archive FETCH_HEAD hunt | tar -x -C "/tmp/runs/run-$n"
+          done
+      - run: node scripts/bug-report.mjs /tmp/runs
+      - run: |
+          cp lib/readable.js public/readable.js
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/bugs public/readable.js docs/bugs.md
+          git diff --cached --quiet || git commit -m "Write the bug report from the recordings"
+          git pull --rebase
+          git push
