@@ -46,6 +46,7 @@ test("the numbers from the two extra voices match what the report says", () => {
   const all = Object.values(voices).flatMap((v) => Object.values(v.languages));
   assert.equal(all.length, 22);
   assert.equal(all.filter((l) => l.longWhisper >= 0.8 * l.longPlain).length, 20);
+  assert.equal(all.filter((l) => l.longFixed < l.longWhisper).length, 22, "cutting at commas helped every time");
   assert.equal(Object.values(voices.man.languages).filter((l) => l.sadLeast > 1).length, 8);
   assert.equal(Object.values(voices.elder.languages).filter((l) => l.sadLeast > 1).length, 1);
 });
