@@ -1,10 +1,12 @@
 # Kissa
 
+[![Tests](https://github.com/ramireddy31/kissa/actions/workflows/test.yml/badge.svg)](https://github.com/ramireddy31/kissa/actions/workflows/test.yml)
+
 **Record a grandparent's memory. Hear it performed as an audio drama, in the grandchild's language.**
 
-**[Watch the 2-minute demo](https://youtu.be/umxET9CYhdw)** · **[Try Kissa live](https://kissa-family.vercel.app)** · **[Take the listening test](https://kissa-family.vercel.app/lab)** · **[Watch the one-minute family film](https://x.com/KurraRamireddy/status/2137038063385907431)**
+**[Watch the 2-minute demo](https://youtu.be/umxET9CYhdw)** · **[Try Kissa live](https://kissa-family.vercel.app)** · **[Take the listening test](https://kissa-family.vercel.app/lab)** · **[Check any AI voice](https://kissa-family.vercel.app/check.html)** · **[Watch the one-minute family film](https://x.com/KurraRamireddy/status/2137038063385907431)**
 
-Kissa is two things: an app that families can use today, and a test bench for the new Sarvam voice that acts in it. What the tests found is already built into the app. **[See what we found](#voice-lab-we-tested-the-new-voice-and-kissa-got-better)**, or, if you work on the voice, **[read the test report](docs/voice-report.md)**: three problems, the exact text to repeat them, and what we suggest.
+Kissa is two things: an app that families can use today, and a test bench for the new Sarvam voice that acts in it. What the tests found is already built into the app. **[See what we found](#voice-lab-we-tested-the-new-voice-and-kissa-got-better)**, or, if you work on the voice, **[read the test report](docs/voice-report.md)**: four problems, the exact text to repeat them, what we suggest, and a free tool that catches the first three.
 
 No memory ready? Press **Hear a finished story**. It plays in one tap, in all 11 languages, with English subtitles. It is an example story we wrote. A first-time tester did not know what to press first, so this button now says so, and the next step waits right under the story. The next first-time tester, a stranger at my college, pressed it within seconds.
 
@@ -38,21 +40,23 @@ Works with Telugu, Hindi, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati,
 
 **[Take the listening test](https://kissa-family.vercel.app/lab)**: one voice says the same everyday words in eight feelings. Can you tell which is which? It works in 11 languages, and every listener's answers are added to the results, without a name.
 
-Behind it are 209 recordings by Sarvam's latest TTS model. Every feeling was recorded twice, so a change only counts when it is bigger than the difference between two readings of the same line. We measure pitch, melody, loudness, speed and breath, and Saaras checks that no words are lost.
+**[Feeling Check](https://kissa-family.vercel.app/check.html)**: drop in a clip from any AI voice and see the second its whisper breaks. A transcript cannot show that, because the words are right. It runs in the browser, uploads nothing and needs no key. [`scripts/feeling-check.mjs`](scripts/feeling-check.mjs) does the same on the command line, and fails a build when a feeling is lost.
+
+Behind both are 506 recordings by Sarvam's latest TTS model, in 11 languages. Every feeling was recorded twice, so a change only counts when it is bigger than the difference between two readings of the same line. We measure pitch, melody, loudness, speed and breath, and Saaras checks that no words are lost.
 
 | What we found | What Kissa does about it |
 |---|---|
-| **A long whisper wears off.** Over four sentences the normal voice came back in all 11 languages: by the second half it was as present as in a plain reading (74% and 74%) | Long whispers are recorded sentence by sentence, which brings it down to 40%, better in all 11 languages. Repeating the whisper cue in one recording did not help ([`lib/perform.js`](lib/perform.js)) |
+| **A long whisper wears off,** with three voices, in 31 of 33 tests. By the second half the normal voice is about as present as in a plain reading | Long whispers are recorded sentence by sentence. Then our own test caught a gap: one long sentence with only commas still faded. Kissa now cuts at commas too, and that was better in 22 of 22 tests: the normal voice in the second half fell from 59% to 19% ([`lib/perform.js`](lib/perform.js)) |
 | **Whisper, shout and anger are clear** in all 11 languages | Nothing to fix |
-| **Sadness hardly changes the voice.** Fear and confusion are close to plain too. Tears lift the pitch of the words in all 11 languages, a sigh changes almost nothing | Where the memory has tears, Kissa adds them, so a sad line does not depend on the feeling alone |
+| **Whether sadness shows depends on the voice.** It passed chance in 8 of 11 languages with a man's voice, in 1 with an older woman's, and in none with the first voice. There, tears lift the pitch of the words in all 11 languages, while a sigh changes almost nothing | Where the memory has tears, Kissa adds them, so a sad line does not depend on the feeling alone |
 | **Crying can run on.** In 3 of 22 readings it went on for 4 to 8 seconds after the words | A line with tears is recorded twice and the shorter reading is kept. If both ran on, it is recorded twice more |
 | **The words survive the acting.** All 176 short clips matched their sentence by at least 94% | |
 
 **What people heard.** The test has been taken 20 times so far, in Telugu, English, Hindi, Tamil, Kannada and Marathi. The whisper was heard 19 times out of 20, but the sad reading only 5 times, which fits the measurements. All 11 answers that compared a sad line with and without tears said the tears made it sadder. This is a small group, and [the live results](https://kissa-family.vercel.app/lab) keep growing.
 
-**What we would ask Sarvam to improve:** keep a long whisper to the end without cutting the text, give sadness more than a slower pace, and pull fear and confusion further away from a plain reading.
+**What we would ask Sarvam to improve:** keep a long whisper to the end without cutting the text, make sadness work in every voice, and pull fear and confusion further away from a plain reading.
 
-The measurements show that a voice changed, not that it moved anyone, which is why people listen too. Each long passage was recorded once per language, with one voice. Code: [`scripts/voice-tests.mjs`](scripts/voice-tests.mjs), [`lib/measure.js`](lib/measure.js), raw numbers in [`results.json`](public/lab-clips/results.json). A test checks that every claim on the page matches the numbers.
+The measurements show that a voice changed, not that it moved anyone, which is why people listen too. Each long passage was recorded once per language and voice. Code: [`scripts/voice-tests.mjs`](scripts/voice-tests.mjs), [`lib/measure.js`](lib/measure.js), raw numbers in [`results.json`](public/lab-clips/results.json) and [`voices.json`](public/lab-clips/voices.json). A test checks that every claim on the page matches the numbers.
 
 ## Sarvam at the heart
 
