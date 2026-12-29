@@ -39,9 +39,31 @@
     </div>
     <p>Your clip stays on this device. Nothing is uploaded, and it uses no credits.</p>
   </section>
+  <section class="panel" id="duelPanel">
+    <h2>Can you whisper better than the AI?</h2>
+    <p>The AI was asked to whisper these words and lost it. Read them in a whisper, from the first word to the last.</p>
+    <label class="tongue">Read it in <select id="duelLanguage"></select></label>
+    <blockquote id="passage"></blockquote>
+    <p><button id="duel" class="go">Start whispering</button></p>
+    <div id="duelResult" role="status" hidden>
+      <h3 id="duelVerdict"></h3>
+      <div id="bars"><span>You</span><i><b id="you"></b></i><span id="youShare"></span><span>The AI</span><i><b id="ai"></b></i><span id="aiShare"></span></div>
+      <p id="duelWhy"></p>
+      <audio id="mine" controls hidden></audio>
+    </div>
+    <p>Your recording stays on this device.</p>
+  </section>
+  <section class="panel">
+    <h2>Fix a long whisper</h2>
+    <p>Paste a long line. Send each piece as its own request, then join the clips. In our tests with commas, this was better 22 times out of 22.</p>
+    <label class="paste">The line <textarea id="long" rows="4" maxlength="3000">Come and sit here with me, because when I was small, this house was full of people, and in the evening we lit the lamps, and everyone sat together to eat.</textarea></label>
+    <ol id="pieces"></ol>
+    <p><button id="copyPieces" hidden>Copy the pieces</button></p>
+  </section>
   <section class="panel">
     <h2>Can you trust it?</h2>
     <p>We set the whisper check with two voices, then tried it on a third voice that it had not met, in 11 languages. All 77 clips that were not whispers were caught. Of 11 short whispers, 8 passed. In the other 3, the normal voice sounded for a third of the time or more.</p>
+    <p>We also gave the feeling check 60 plain readings, 20 from each of three voices. It never took one of them for a feeling.</p>
     <p>It hears how a voice sounds, not whether it moves you. For that, there is the <a href="/lab">listening test</a>. A very low or hoarse voice, music or noise can confuse it.</p>
     <h2>For developers</h2>
     <p>The same check runs on the command line and stops a build when a feeling is lost:</p>
@@ -50,5 +72,6 @@
   </section>
 </main>
 <script type="module" src="/check.js"></script>
+<script type="module" src="/challenge.js"></script>
 </body>
 </html>
