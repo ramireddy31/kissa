@@ -1,0 +1,5 @@
+/* One bug and its fix, right under the stage. It is in English, so it shows only on the English page, like #proof. */
+html:not([lang^=en]) #quick{display:none}
+#quick .versus{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+#quick h2 em{font-style:normal;color:var(--red)}
+#quick figure{margin:0}#quick audio{width:100%}#quick .file{text-decoration:none}

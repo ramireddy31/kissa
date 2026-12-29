@@ -4,6 +4,39 @@ const TO = { "en-IN": "to", "hi-IN": "से", "te-IN": "నుంచి", "ta-I
 const HALF = { "en-IN": "half", "hi-IN": "आधा", "te-IN": "అర", "ta-IN": "அரை", "kn-IN": "ಅರ್ಧ", "ml-IN": "അര", "mr-IN": "अर्धा", "bn-IN": "আধা", "gu-IN": "અડધો", "pa-IN": "ਅੱਧਾ", "od-IN": "ଅଧା" };
 const TELUGU_MONTHS = ["జనవరి", "ఫిబ్రవరి", "మార్చి", "ఏప్రిల్", "మే", "జూన్", "జులై", "ఆగస్టు", "సెప్టెంబర్", "అక్టోబర్", "నవంబర్", "డిసెంబర్"];
 
+// Health and money. "O-" lost its minus, "₹5L" became "five rupees L", and Hindi and Telugu dropped the PM.
+const BLOOD = {
+  "en-IN": { about: /\bblood\b/i, "+": "positive", "-": "negative" },
+  "hi-IN": { about: /ब्लड|खून|ख़ून|रक्त|\bblood\b/i, "+": "पॉजिटिव", "-": "नेगेटिव" },
+  "te-IN": { about: /బ్లడ్|రక్త|\bblood\b/i, "+": "పాజిటివ్", "-": "నెగటివ్" },
+};
+const BIG = {
+  "en-IN": (n, unit) => `₹${n} ${unit === "L" ? "lakh" : "crore"}`,
+  "hi-IN": (n, unit) => `₹${n} ${unit === "L" ? "लाख" : "करोड़"}`,
+  "te-IN": (n, unit) => `${n} ${unit === "L" ? (n === "1" ? "లక్ష" : "లక్షల") : n === "1" ? "కోటి" : "కోట్ల"} రూపాయలు`,
+};
+const PARTS = { // Morning, midday, evening and night, for a time with AM or PM.
+  "hi-IN": ["सुबह", "दोपहर", "शाम", "रात"],
+  "te-IN": ["ఉదయం", "మధ్యాహ్నం", "సాయంత్రం", "రాత్రి"],
+};
+function partOfDay(names, hour, half) {
+  if (half === "a") return hour >= 4 && hour < 12 ? names[0] : null; // 12 to 3 AM has no single word, so it stays as it is.
+  return hour === 12 || hour < 4 ? names[1] : hour < 7 ? names[2] : names[3];
+}
+function healthAndMoney(line, language) {
+  line = line.replace(/(?<![\d.\p{L}\p{M}])\.(?=\d)/gu, "0."); // ".5 mg" was read as "five milligram", ten times the dose.
+  const blood = BLOOD[language], big = BIG[language], parts = PARTS[language];
+  if (blood?.about.test(line)) line = line.replace(/\b(AB|A|B|O)([+\-−–])(?:ve\b)?(?![\w+\-−–])/g, (all, group, sign) => `${group} ${blood[sign === "+" ? "+" : "-"]}`);
+  if (big) line = line.replace(/(?:₹|\bRs\.?)\s?(\d[\d,]*(?:\.\d+)?)\s?(L|Cr)\b(?=\s|[.,;:!?।)]|$)/g, (all, n, unit) => big(n, unit));
+  if (language === "te-IN") line = line.replace(/రూపాయలు\s?కి(?=\s|[.,!?]|$)/g, "రూపాయలకి");
+  if (parts) line = line.replace(/(?<![\d:])(\d{1,2})(:[0-5]\d)\s?(?:([ap])\.m\.|([ap])m\b)/gi, (all, hour, minutes, dotted, plain, at, whole) => {
+    const word = +hour >= 1 && +hour <= 12 ? partOfDay(parts, +hour, (dotted ?? plain).toLowerCase()) : null;
+    if (!word) return all;
+    return whole.slice(0, at).trimEnd().endsWith(word) ? `${hour}${minutes}` : `${word} ${hour}${minutes}`;
+  });
+  return line;
+}
+
 const OWN = {
   "en-IN": [
     [/\bc\/o\b/gi, "care of"], [/\bs\/o\b/gi, "son of"], [/\bd\/o\b/gi, "daughter of"],
@@ -38,6 +71,7 @@ export function readable(text, language) {
   if (language === "mr-IN") line = line.replace(/[०-९]/g, (d) => d.charCodeAt(0) - 0x966); // So that १९६५ and 1965 are treated alike.
   if (language === "en-IN" && !/[a-z]/.test(line) && (line.match(/[A-Z]{2,}/g) ?? []).length > 2) line = line.toLowerCase().replace(/(^|[.!?]\s+)([a-z])/g, (all, gap, first) => gap + first.toUpperCase()).replace(/\bi\b/g, "I");
   line = line.replace(/(\d)\s?\/-/g, "$1"); // Rs. 250/-
+  line = healthAndMoney(line, language);
   for (const [from, to] of OWN[language] ?? []) line = line.replace(from, to);
   if (HALF[language]) {
     line = line.replace(/(?<![\d/.])(\d+)\s1\/2(?![\d/])/g, language === "en-IN" ? "$1 and a half" : "$1.5").replace(/(?<![\d/.])1\/2(?![\d/])/g, HALF[language]);
