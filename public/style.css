@@ -191,3 +191,8 @@ button,.file,label,.ways b,.ways span,h1,h2{max-width:100%;overflow-wrap:anywher
 .ways em{font:700 15px/1.4 var(--display);background:var(--red);color:#fff;border-radius:6px;padding:2px 10px;margin-bottom:4px}
 .ways [data-way=record]{border-color:var(--red)}
 .player #play,.player progress{order:-2}.player #own{order:-1;flex:1 0 100%;font-size:20px}
+#proof .file{text-decoration:none}#proof .go{background:var(--red);border-color:var(--red);color:#fff}
+#proof .doors{display:flex;flex-wrap:wrap;gap:12px}
+#proof .drop{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}#proof .drop b{font-size:clamp(34px,7vw,52px);line-height:1.1;color:var(--green)}#proof .drop b:first-child{color:var(--red)}
+html:not([lang^=en]) #proof{display:none}
+#proof .versus{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}#proof figure{margin:0}#proof figcaption b{display:block}
