@@ -23,7 +23,7 @@ function card(b) {
   const box = make("article", undefined, "bug");
   const count = make("p", "", "count");
   count.append(make("span", b.level, b.level), `, ${b.often ?? `wrong in ${b.wrong} of ${b.tried} readings, ${b.languages.length === 11 ? "in all 11 languages" : b.languages.join(", ")}`}`);
-  box.append(make("h3", `${b.n}. ${b.title}`), count);
+  box.append(make("h3", b.serious ? b.title : `${b.n}. ${b.title}`), count);
   return box;
 }
 for (const b of bugs) {
@@ -31,7 +31,7 @@ for (const b of bugs) {
   sides.append(side("The bug", b, `/bugs/${b.n}-before.mp3`));
   if (b.after) sides.append(side("The fix in Kissa", b.after, `/bugs/${b.n}-after.mp3`, "fixed"));
   box.append(make("p", b.means), sides, make("p", `We suggest: ${b.ask}.`));
-  document.getElementById("bugs").append(box);
+  document.getElementById(b.serious ? "serious" : "bugs").append(box);
 }
 for (const a of acting) {
   const box = card(a), more = make("p");

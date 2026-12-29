@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/check.css">
 <link rel="stylesheet" href="/bugs.css">
+<style>#serious{display:grid;gap:18px}</style>
 </head>
 <body>
 <header><a class="logo" href="/">Kissa</a><a class="back" href="/lab">Voice Lab</a></header>
@@ -21,10 +22,15 @@
     <p>Every clip has its request ID, so Sarvam's team can look it up. <a href="https://github.com/ramireddy31/kissa/blob/main/docs/bugs.md">All request IDs are in the report</a>.</p>
   </section>
   <section class="panel">
+    <h2>Health and money first</h2>
+    <p>Families also write down doses, blood groups and prices. A mistake here can harm someone.</p>
+    <div id="serious"></div>
+  </section>
+  <section class="panel">
     <h2>Try your own line</h2>
     <p>See how Kissa rewrites a line before the voice reads it. This runs on your device and uses no credits.</p>
     <label class="tongue">Language <select id="language"></select></label>
-    <label class="paste">Your line <textarea id="mine" rows="2" maxlength="450">Dr. Rao fed 20-25 people for Rs. 250/- and used 1/2 kg of sugar.</textarea></label>
+    <label class="paste">Your line <textarea id="mine" rows="2" maxlength="450">Give Thatha .5 mg at night. His blood group is O-. We sold the land for ₹5L.</textarea></label>
     <p>Kissa sends:</p>
     <blockquote id="sends" role="status"></blockquote>
   </section>
