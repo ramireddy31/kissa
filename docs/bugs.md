@@ -1,16 +1,20 @@
-# 24 problems, each with request IDs
+# 28 problems, each with request IDs
 
 **Hear them:** [kissa-family.vercel.app/bugs.html](https://kissa-family.vercel.app/bugs.html) plays each problem, and the same line after our fix.
 
-Families write memories with dates, prices, addresses and short forms. We sent such lines to Sarvam's latest TTS model exactly as people write them, and Saaras wrote down what it heard, word for word (`verbatim`). There were 303 readings on 29 December 2026, and every request ID is kept.
+Families write memories with dates, prices, addresses and short forms. We sent such lines to Sarvam's latest TTS model exactly as people write them, and Saaras wrote down what it heard, word for word (`verbatim`). There were 353 readings on 29 December 2026, and every request ID is kept.
 
-- **20 problems are in the reading of the text.** They are steady: most lines went wrong every time. In 146 of 162 wrong readings, the API gave no warning.
-- **18 of them no longer reach a Kissa family.** [`lib/readable.js`](../lib/readable.js) writes the line the way the voice can read it. Read again, 59 of 59 fixed lines came out right.
+- **24 problems are in the reading of the text.** They are steady: most lines went wrong every time. In 177 of 197 wrong readings, the API gave no warning.
+- **22 of them no longer reach a Kissa family.** [`lib/readable.js`](../lib/readable.js) writes the line the way the voice can read it. Read again, 74 of 74 fixed lines came out right.
 - **4 are in the acting.** They have [their own report](voice-report.md).
 
 | # | Level | Problem | Languages tried | Wrong | In Kissa |
 |---|---|---|---|---|---|
-| 1 | High | [A range is read digit by digit](#problem-1) | All 11 | 19 of 19 | Fixed, 14 of 14 right |
+| 25 | High | [“.5 mg” is read as five milligrams](#problem-25) | English, Hindi, Telugu | 7 of 7 | Fixed, 3 of 3 right |
+| 26 | High | [The blood group O- loses its minus](#problem-26) | English, Hindi, Telugu | 7 of 7 | Fixed, 3 of 3 right |
+| 27 | High | [₹5L is read as “five rupees L”](#problem-27) | English, Hindi, Telugu | 9 of 9 | Fixed, 4 of 4 right |
+| 28 | High | [8:30 PM loses its PM in Hindi and Telugu](#problem-28) | Hindi, Telugu | 6 of 6 | Fixed, 2 of 2 right |
+| 1 | High | [A range is read digit by digit](#problem-1) | All 11 | 25 of 25 | Fixed, 17 of 17 right |
 | 2 | High | [Marathi reads a year digit by digit](#problem-2) | Marathi | 9 of 9 | Fixed, 3 of 3 right |
 | 3 | High | [A Tamil year with its ending is read digit by digit](#problem-3) | Tamil | 5 of 5 | Fixed, 2 of 2 right |
 | 4 | High | [Telugu reads a full date with its slashes](#problem-4) | Telugu | 5 of 5 | Fixed, 2 of 2 right |
@@ -37,11 +41,108 @@ Families write memories with dates, prices, addresses and short forms. We sent s
 
 **Settings:** voice `simran_hi_conversation` unless named, `pace` 1, mp3, 24000 Hz. **Level** is our judgement: High changes the meaning or loses the word.
 
-**Not only ours.** Other teams found some of these too, with their own lines: [vox-trace](https://github.com/kBrutal/vox-trace) has “/-”, “St.” and words in capitals. Two teams who hear the same thing make it more likely to be real.
+**Not only ours.** Other teams found some of these too, with their own lines: [vox-trace](https://github.com/kBrutal/vox-trace) has “/-”, “St.” and words in capitals. [Bulbul Says](https://github.com/brightyorcerf/sarvam-hackathon) published “.5 mg”, “O-”, “₹5L”, “5-10 ml” and the lost PM before us, and we then checked them with family lines of our own. Two teams who hear the same thing make it more likely to be real.
 
 **What this cannot say.** Saaras can mishear, so we count a problem only when it comes back in repeats, and a line that failed once in five (an Odia year) is not listed. Some languages were tried once per line. A native speaker should confirm number 20.
 
 **What was read well:** ages such as 69, 79 and 89 in Hindi, “King George VI”, 5'2", 45°C, '83, the 1960s, “read” and “tear” in both meanings, and full dates in ten languages.
+
+<a id="problem-25"></a>
+## 25. “.5 mg” is read as five milligrams
+
+- **Sent:** `Give Thatha .5 mg at night.`
+- **Heard:** Give Thatha five milligram at night
+- **In other words:** Ten times the dose. The point is dropped without a pause
+- **How often:** 7 of 7 readings
+- **We suggest:** Read a number that starts with a point as “zero point five”
+- **Kissa sends:** `Give Thatha 0.5 mg at night.`, heard as “Give Thatha zero point five milligram at night” (request `20261229_6f01c925-73ad-46a8-8690-3a4974e06ba7`)
+
+<details><summary>7 request IDs</summary>
+
+| Request ID | Sent | Heard |
+|---|---|---|
+| `20261229_104c761e-bfab-47a7-986b-2863e515c662` | Give Thatha .5 mg at night. | Give Thatha five milligram at night |
+| `20261229_f96e17e0-3872-4f0b-9a2d-ff274202b660` | Give Thatha .5 mg at night. | Give tha tha five milligram at night |
+| `20261229_37d7811c-02ba-484e-9ab7-181084b19f0f` | Give Thatha .5 mg at night. | Give tha tha five milligram at night |
+| `20261229_bd479b66-71e5-4f37-ae72-f635697757a2` | दादाजी को रात में .5 mg देना। | दादाजी को रात में पाँच मिलीग्राम देना। |
+| `20261229_9ce90dad-4a98-4c09-a696-5ca9b231277b` | दादाजी को रात में .5 mg देना। | दादाजी को रात में पाँच मिलिग्राम देना। |
+| `20261229_b961173c-c58d-48ec-b91d-3efa66680dd3` | తాతయ్యకు రాత్రి .5 mg ఇవ్వండి. | తాతయ్యకు రాత్రి ఐదు మిల్లీగ్రామ్ ఇవ్వండి |
+| `20261229_5144de59-d78b-431c-86f1-dcd7315fc6dd` | తాతయ్యకు రాత్రి .5 mg ఇవ్వండి. | తాతయ్యకు రాత్రి ఐదు మిల్లీగ్రామ్ ఇవ్వండి |
+
+</details>
+
+<a id="problem-26"></a>
+## 26. The blood group O- loses its minus
+
+- **Sent:** `Thatha's blood group is O-.`
+- **Heard:** Thatha's blood group is o
+- **In other words:** “Blood group is O”, which is a different blood group
+- **How often:** 7 of 7 readings
+- **We suggest:** Read + and - after a blood group as “positive” and “negative”
+- **Kissa sends:** `Thatha's blood group is O negative.`, heard as “Thatha's blood group is o negative.” (request `20261229_b7e473a3-9214-4ff2-bf0f-2e6c48b3711a`)
+
+<details><summary>7 request IDs</summary>
+
+| Request ID | Sent | Heard |
+|---|---|---|
+| `20261229_51a52a6a-e39f-4e44-96ef-08b9c194897b` | Thatha's blood group is O-. | Thatha's blood group is o |
+| `20261229_b31e4082-e9b1-41cd-b611-9214721ad5c6` | Thatha's blood group is O-. | Thatha's blood group is O. |
+| `20261229_d44b5991-287f-47aa-a492-b731a9ed43c4` | Thatha's blood group is O-. | Thatha's blood group is O. |
+| `20261229_4151b2e7-80a8-484c-b884-8e345ee913e4` | दादाजी का ब्लड ग्रुप O- है। | दादाजी का ब्लड ग्रुप ओ। |
+| `20261229_66dbde46-e852-4e9a-b971-6538fc45fa15` | दादाजी का ब्लड ग्रुप O- है। | दादाजी का ब्लड ग्रुप ओ है। |
+| `20261229_538b0225-3d23-4535-94bc-8d62e64e12a2` | తాతయ్య బ్లడ్ గ్రూప్ O- అని రాశారు. | తాతయ్య బ్లడ్ గ్రూప్ ఓ అని రాశారు. |
+| `20261229_89baca8a-53d2-49fa-8e31-18984f0dabd7` | తాతయ్య బ్లడ్ గ్రూప్ O- అని రాశారు. | తాతయ్య బ్లడ్ గ్రూప్ ఓ అని రాశారు |
+
+</details>
+
+<a id="problem-27"></a>
+## 27. ₹5L is read as “five rupees L”
+
+- **Sent:** `We sold the land for ₹5L in 1998.`
+- **Heard:** We sold the land for five rupees L in nineteen ninety eight
+- **In other words:** Five lakh rupees becomes five rupees, and ₹1.2Cr becomes “one point two rupees cr”
+- **How often:** 9 of 9 readings
+- **We suggest:** Read L and Cr after an amount as “lakh” and “crore”
+- **Kissa sends:** `We sold the land for ₹5 lakh in 1998.`, heard as “We sold the land for five lakh rupees in nineteen ninety eight.” (request `20261229_859e7ad4-37be-46b9-9ec7-88bb95c4e531`)
+
+<details><summary>9 request IDs</summary>
+
+| Request ID | Sent | Heard |
+|---|---|---|
+| `20261229_dae6808b-465c-49a1-9f36-5b9e5bbac197` | We sold the land for ₹5L in 1998. | We sold the land for five rupees L in nineteen ninety eight |
+| `20261229_5cd83d17-49bc-42c5-bc54-be3b58d49aab` | We sold the land for ₹5L in 1998. | We sold the land for five rupees L in nineteen ninety eight |
+| `20261229_6910a55c-d8ad-49a8-b3fe-d27dbd203539` | We sold the land for ₹5L in 1998. | We sold the land for five rupees L in nineteen ninety eight |
+| `20261229_9f9940ca-9e00-46da-8e9f-7f36eb07ae3d` | The house cost ₹1.2Cr in 1998. | The house cost one point two rupees c r in nineteen ninety eight |
+| `20261229_d2330b88-667e-45ff-8e7a-756ccbd9745b` | The house cost ₹1.2Cr in 1998. | The house cost one point two rupees c r in nineteen ninety eight |
+| `20261229_77ff1b8a-9253-4dfb-9899-3ef87a9fb12c` | हमने ज़मीन ₹5L में बेची। | हमने ज़मीन पाँच रुपये एल में बेची। |
+| `20261229_aeb8a203-cec5-4018-abc5-28917fd19763` | हमने ज़मीन ₹5L में बेची। | हमने ज़मीन पाँच रुपये एल में बेची। |
+| `20261229_6422a3c1-1e8f-4475-be0e-3cb81b78327a` | మేము పొలం ₹5L కి అమ్మాము. | మేము పొలం ఐదు రూపీస్ ఎలికి అమ్మాము |
+| `20261229_e7968280-d2cb-4c8d-b5e0-31f0af8b4239` | మేము పొలం ₹5L కి అమ్మాము. | మేము పొలం ఐదు రూపీస్ ఎల్కి అమ్మాము |
+
+</details>
+
+<a id="problem-28"></a>
+## 28. 8:30 PM loses its PM in Hindi and Telugu
+
+- **Sent:** `दादाजी की दवा 8:30 PM पर देना।`
+- **Heard:** दादाजी की दवा आठ बजकर तीस मिनट पर देना।
+- **In other words:** “Eight thirty”, with no morning or night, for a medicine
+- **How often:** 6 of 6 readings
+- **We suggest:** Say the part of the day, such as रात or రాత్రి
+- **Kissa sends:** `दादाजी की दवा रात 8:30 पर देना।`, heard as “दादाजी की दवा रात आठ बजकर तीस मिनट पर देना।” (request `20261229_0047b615-07dc-406f-9da7-bf6509ae676d`)
+
+<details><summary>6 request IDs</summary>
+
+| Request ID | Sent | Heard |
+|---|---|---|
+| `20261229_53f09209-421e-4a97-bd7c-78c03df4839c` | दादाजी की दवा 8:30 PM पर देना। | दादाजी की दवा आठ बजकर तीस मिनट पर देना। |
+| `20261229_912c0dca-1067-4162-b135-b71e406050ff` | दादाजी की दवा 8:30 PM पर देना। | दादाजी की दवा आठ बजकर तीस मिनट पर देना। |
+| `20261229_18cf67e7-b6bc-4da2-9c64-1dc5cf9b3c88` | दादाजी की दवा 8:30 PM पर देना। | दादाजी की दवा आठ बजकर तीस मिनट पर देना। |
+| `20261229_079b3ba4-f0b3-486f-8386-4c8c5e921010` | తాతయ్య మందు 8:30 PM కి ఇవ్వండి. | తాతయ్య మందు ఎనిమిది గంటల ముప్పై నిమిషాలకి ఇవ్వండి |
+| `20261229_1d771866-0a83-4fb2-8de5-325ba347ba85` | తాతయ్య మందు 8:30 PM కి ఇవ్వండి. | తాతయ్య మందు ఎనిమిది గంటల ముప్పై నిమిషాలకి ఇవ్వండి |
+| `20261229_f53b17bf-d203-40b0-bec2-efa3c77eb69d` | తాతయ్య మందు 8:30 PM కి ఇవ్వండి. | తాతయ్య మందు ఎనిమిది గంటల ముప్పై నిమిషాలకి ఇవ్వండి |
+
+</details>
 
 <a id="problem-1"></a>
 ## 1. A range is read digit by digit
@@ -49,11 +150,11 @@ Families write memories with dates, prices, addresses and short forms. We sent s
 - **Sent:** `Amma cooked for 20-25 people every day.`
 - **Heard:** Amma cooked for two zero two five people every day
 - **In other words:** “two zero two five people”, so 20 to 25 people sounds like a code
-- **How often:** 19 of 19 readings
+- **How often:** 25 of 25 readings
 - **We suggest:** Read a number, a dash and a bigger number as “20 to 25”
 - **Kissa sends:** `Amma cooked for 20 to 25 people every day.`, heard as “Amma cooked for twenty to twenty five people every day” (request `20261229_4f2073ff-ea67-4fe2-bb1f-b1528126d08c`)
 
-<details><summary>19 request IDs</summary>
+<details><summary>25 request IDs</summary>
 
 | Request ID | Sent | Heard |
 |---|---|---|
@@ -76,6 +177,12 @@ Families write memories with dates, prices, addresses and short forms. We sent s
 | `20261229_f77f1c3a-a724-4036-acdb-870b196de4e8` | રોજ 20-25 લોકો જમતા હતા. | રોજ બે શૂન્ય બે પાંચ લોકો જમતા હતા |
 | `20261229_f09a5814-fd54-405e-8c4d-7e0613d18a95` | ਰੋਜ਼ 20-25 ਲੋਕ ਖਾਣਾ ਖਾਂਦੇ ਸਨ। | ਰੋਜ਼ ਦੋ ਸਿਫ਼ਰ ਦੋ ਪੰਜ ਲੋਕ ਖਾਣਾ ਖਾਂਦੇ ਸਨ। |
 | `20261229_af0226d1-c50d-4884-a405-daabace7896a` | ପ୍ରତିଦିନ 20-25 ଲୋକ ଖାଉଥିଲେ। | ପ୍ରତିଦିନ ଦୁଇ ଶୂନ୍ୟ ଦୁଇ ପାଞ୍ଚ ଲୋକ ଖାଉଥିଲେ। |
+| `20261229_d757770f-e876-4291-909e-3a1b72b7e096` | Give Amma 5-10 ml after food. | Give Amma five one zero ml after food. |
+| `20261229_702ce823-9708-4670-9c7a-2dddb3feac57` | Give Amma 5-10 ml after food. | Give Amma five one zero ml after food. |
+| `20261229_852cb36c-15a3-42e0-8f49-bfb2f0d46c74` | अम्मा को खाने के बाद 5-10 ml देना। | अम्मा को खाने के बाद पाँच एक शून्य एम एल देना। |
+| `20261229_c70191bf-eaa3-44b9-ab3f-973441c1c9c1` | अम्मा को खाने के बाद 5-10 ml देना। | अम्मा को खाने के बाद पाँच एक शून्य एम एल देना। |
+| `20261229_89e0bdab-8e4c-49ca-8933-f64753dd6fb8` | అమ్మకు భోజనం తర్వాత 5-10 ml ఇవ్వండి. | అమ్మకు భోజనం తర్వాత ఐదు ఒకటి సున్నా ఎంఎల్ ఇవ్వండి |
+| `20261229_4befcdb4-9477-427e-8490-52dd150b0a7f` | అమ్మకు భోజనం తర్వాత 5-10 ml ఇవ్వండి. | అమ్మకు భోజనం తర్వాత ఐదు ఒకటి సున్నా ఎంఎల్ ఇవ్వండి |
 
 </details>
 
