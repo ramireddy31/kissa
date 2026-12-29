@@ -9,3 +9,8 @@
 #player{width:100%;margin-top:10px}
 .scale span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:7px;vertical-align:-2px}.breath::before{background:var(--green)}.voice::before{background:var(--red)}
 pre{overflow-x:auto;background:var(--wall);color:var(--glow);padding:14px;border-radius:8px}
+.tongue,.paste{display:grid;gap:6px;font-weight:600;justify-items:start}.tongue select,.paste textarea{font:inherit;font-weight:400;padding:10px;border:2px solid var(--line);border-radius:8px;background:#fff}.tongue select{width:100%;max-width:560px}.paste textarea{width:100%}
+blockquote{margin-block:18px;padding:18px;background:var(--wall);color:var(--glow);border-radius:8px;font-size:22px;line-height:1.6}
+#duelVerdict{font:700 26px/1.2 var(--display);margin:0 0 10px}
+#bars{display:grid;grid-template-columns:auto 1fr auto;gap:8px 12px;align-items:center}#bars i{height:22px;background:#fff;border-radius:4px;overflow:hidden}#bars b{display:block;height:100%;background:var(--green)}#bars #ai{background:var(--red)}
+#mine{width:100%}#pieces{padding-left:26px}#pieces li{margin:6px 0;overflow-wrap:anywhere}
