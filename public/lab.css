@@ -1,7 +1,7 @@
 .lab-stage{position:relative;overflow:hidden;background:var(--cloth);border:solid var(--red);border-width:14px 10px;outline:4px solid var(--green);border-radius:4px;min-height:clamp(480px,66vh,640px);display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,2fr);align-items:center}
 .lab-stage .puppets{position:relative;inset:auto;height:100%;max-height:480px;align-self:end}
 .lab-stage .puppet{flex:0 1 260px;opacity:1}
-.ask{position:relative;z-index:2;padding:26px 24px;max-width:720px}
+.ask{position:relative;z-index:2;padding:48px 24px 26px;max-width:720px}
 .ask h1{font-size:clamp(30px,4.4vw,50px)}
 .ask>p{font-size:19px;margin:12px 0}.ask #start{margin-top:18px;display:flex}
 .ask .count{font:700 18px var(--display);color:var(--green);margin:0}
@@ -37,7 +37,7 @@ figure{margin:10px 0;display:grid;gap:8px;max-width:760px}figcaption{font-size:1
 footer a,.panel a{color:inherit}
 @media(max-width:640px){
   .lab-stage{grid-template-columns:minmax(0,1fr);align-items:start;min-height:0}
-  .lab-stage .puppets{order:2;height:190px}.ask{padding:20px 16px 8px}
+  .lab-stage .puppets{order:2;height:190px}.ask{padding:44px 16px 8px}
   #fade .ear{grid-template-columns:minmax(0,1fr) 50px;gap:2px 12px}#fade .ear span{grid-column:1/-1}
   .choices{grid-template-columns:1fr}#choices{grid-template-columns:1fr 1fr;gap:8px}#choices button{padding:6px}
   .lab-stage:has(#round:not([hidden])) .puppets{height:130px}.lab-stage:has(#done:not([hidden])) .puppets{display:none}

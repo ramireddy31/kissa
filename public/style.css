@@ -80,7 +80,8 @@ input,select,textarea{width:100%;padding:9px 12px;border:2px solid var(--line);b
 .inline select{width:auto}
 textarea{font-size:18px;resize:vertical}
 
-.panel{background:var(--paper);padding:clamp(28px,4vw,56px) max(4vw,16px);border-top:10px solid var(--green)}
+/* Each section starts with a hem like the one on the puppets' clothes. */
+.panel{--ground:var(--paper);background:radial-gradient(circle,#fff1c4 2.7px,#fff1c400 3.3px) 50% 0/20px 16px repeat-x,linear-gradient(var(--green) 16px,var(--red) 16px 20px,#0000 20px),var(--ground);padding:calc(clamp(28px,4vw,56px) + 20px) max(4vw,16px) clamp(32px,4.4vw,60px)}
 .panel>*{max-width:1000px;margin-inline:auto}
 .panel>p{max-width:1000px}
 .record,.row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-block:18px}
@@ -196,3 +197,33 @@ button,.file,label,.ways b,.ways span,h1,h2{max-width:100%;overflow-wrap:anywher
 #proof .drop{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}#proof .drop b{font-size:clamp(34px,7vw,52px);line-height:1.1;color:var(--green)}#proof .drop b:first-child{color:var(--red)}
 html:not([lang^=en]) #proof{display:none}
 #proof .versus{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}#proof figure{margin:0}#proof figcaption b{display:block}
+
+/* A toran of mango leaves and marigolds hangs over the stage. */
+.cloth::before,.lab-stage::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:40px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='40'%3E%3Cpath d='M0 3Q42 15 84 3' fill='none' stroke='%23571529' stroke-width='2'/%3E%3Cg fill='%230d6b5c'%3E%3Cpath d='M16 6q-7 12 0 23q7-11 0-23zM29 8q-7 13 0 25q7-12 0-25zM55 8q-7 13 0 25q7-12 0-25zM68 6q-7 12 0 23q7-11 0-23z'/%3E%3C/g%3E%3Cg fill='%23d9731a'%3E%3Ccircle cx='0' cy='6' r='8'/%3E%3Ccircle cx='84' cy='6' r='8'/%3E%3Ccircle cx='42' cy='11' r='7'/%3E%3C/g%3E%3Cg fill='%23ffc94d'%3E%3Ccircle cx='0' cy='6' r='4'/%3E%3Ccircle cx='84' cy='6' r='4'/%3E%3Ccircle cx='42' cy='11' r='3.500'/%3E%3C/g%3E%3C/svg%3E") 50% 0 repeat-x}
+.words{padding-top:50px}
+
+/* The one button to press looks like something you can press. */
+button.main,.file.go{box-shadow:0 4px 0 #7d0a24}
+button.main:active,.file.go:active{translate:0 3px;box-shadow:0 1px 0 #7d0a24}
+.panel .file.go:hover{background:#9d0d2d}
+.ways svg{width:46px;height:46px;margin-bottom:8px;flex:none}
+.ways button{position:relative;justify-content:flex-start;background:#fff;border-color:var(--line);transition:translate .15s,border-color .15s}
+.ways button:hover{translate:0 -3px;border-color:var(--green);background:#fff}
+.ways [aria-pressed=true],.ways [aria-pressed=true]:hover{background:var(--green)}.ways [aria-pressed=true] svg{background:var(--paper);border-radius:8px;padding:4px}
+.ways em{position:absolute;right:12px;top:-15px;margin:0}
+
+/* The listening test has its own lamplit corner. */
+#labDoor{--ground:var(--wall2);color:var(--glow)}
+.door{display:grid;grid-template-columns:minmax(0,1fr) clamp(150px,28vw,300px);gap:clamp(16px,4vw,56px);align-items:center}
+.door p{font-size:19px}.door p:last-child{margin-bottom:0}
+.lit{aspect-ratio:1;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 62%,var(--glow),var(--cloth) 72%);border:8px solid var(--red);outline:3px solid var(--green)}
+.lit svg{display:block;width:100%;height:112%;margin-top:7%}
+
+/* Before and after: red is the mistake, green is the fix. */
+.versus figure{padding:14px 18px 18px;background:#fdeee6;border-top:5px solid var(--red);border-radius:6px}
+.versus figure:last-child{background:#e6f3ec;border-color:var(--green)}
+.versus figcaption b{font:700 21px/1.3 var(--display);color:var(--red)}.versus figure:last-child figcaption b{color:var(--green)}
+#proof .drop b{font-size:clamp(46px,9vw,84px);line-height:1}#proof .drop{align-items:center}#proof .drop svg{width:clamp(36px,6vw,60px);flex:none}
+
+footer{display:flex;flex-wrap:wrap;gap:4px 32px;padding-block:30px}footer p{margin:.35em 0}footer p:last-child{flex-basis:100%;opacity:.8}
+@media(max-width:640px){.cloth::before,.lab-stage::before{background-size:67px 32px}.words{padding-top:40px}.door{grid-template-columns:minmax(0,1fr) 104px;gap:14px;align-items:end}.lit{border-width:5px}.ways{grid-template-columns:1fr 1fr}.ways button{padding:14px}}

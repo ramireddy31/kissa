@@ -1,3 +1,7 @@
+import { drawPuppet } from "./puppets.js";
+
+document.getElementById("labArt").innerHTML = drawPuppet("woman"); // Only our own drawing.
+
 // The home page plays a bug and a whisper, each before and after our fix. A pair shows only when both of its clips are there.
 const clips = [...document.querySelectorAll("#quick audio, #versus audio")];
 for (const a of clips) a.addEventListener("play", () => clips.forEach(b => { if (b !== a) b.pause(); }));

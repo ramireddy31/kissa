@@ -12,7 +12,7 @@ const show = () => { sends.textContent = readable(mine.value, pick.value); };
 pick.addEventListener("change", show); mine.addEventListener("input", show); show();
 
 const { total, bugs, acting } = await (await fetch("/bugs/bugs.json")).json();
-document.getElementById("sum").append(` We found ${total.bugs} problems in ${total.readings} readings. ${total.fixed} are fixed inside Kissa, and ${total.right} of ${total.again} fixed lines came out right when we read them again.`);
+document.getElementById("sum").append(` We found ${total.bugs} problems in ${total.readings} readings. ${total.fixed} are fixed inside Kissa, and ${total.right} of ${total.again} fixed lines came out right when we read them again.${total.planted ? ` We also planted ${total.planted} mistakes to test our own checking, and it caught ${total.caught}.` : ""}`);
 
 function side(title, part, clip, cls) {
   const box = make("div", undefined, cls), sent = make("q", part.sent), heard = make("q", part.heard);
