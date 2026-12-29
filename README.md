@@ -22,7 +22,8 @@ No sign-up, no key, nothing to type.
 2. Under the story, change **Hear it in** to another language. The same scene is acted again.
 3. In **Act in the play**, pick a puppet and press **Say it**. Your own voice takes the part. Nothing is saved.
 4. Open the [Voice Lab](https://kissa-family.vercel.app/lab) and guess the feeling in Sarvam's latest TTS voice.
-5. Have a memory? Press **Tell your own memory**, then type or say two or three sentences.
+5. Open the [Feeling Check](https://kissa-family.vercel.app/check.html), press **Telugu, asked for in one piece** and see the whisper break at 2.5 seconds. Then try to whisper better than the AI.
+6. Have a memory? Press **Tell your own memory**, then type or say two or three sentences.
 
 ## How it works
 
@@ -40,15 +41,15 @@ Works with Telugu, Hindi, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati,
 
 **[Take the listening test](https://kissa-family.vercel.app/lab)**: one voice says the same everyday words in eight feelings. Can you tell which is which? It works in 11 languages, and every listener's answers are added to the results, without a name.
 
-**[Feeling Check](https://kissa-family.vercel.app/check.html)**: drop in a clip from any AI voice and see the second its whisper breaks. A transcript cannot show that, because the words are right. It runs in the browser, uploads nothing and needs no key. [`scripts/feeling-check.mjs`](scripts/feeling-check.mjs) does the same on the command line, and fails a build when a feeling is lost.
+**[Feeling Check](https://kissa-family.vercel.app/check.html)**: drop in a clip from any AI voice and see the second its whisper breaks. A transcript cannot show that, because the words are right. It also cuts a long line into pieces that a whisper can last, and lets you whisper against the AI. It runs in the browser, uploads nothing and needs no key. [`scripts/feeling-check.mjs`](scripts/feeling-check.mjs) does the same on the command line, and fails a build when a feeling is lost.
 
-Behind both are 506 recordings by Sarvam's latest TTS model, in 11 languages. Every feeling was recorded twice, so a change only counts when it is bigger than the difference between two readings of the same line. We measure pitch, melody, loudness, speed and breath, and Saaras checks that no words are lost.
+Behind both are 626 recordings by Sarvam's latest TTS model, in 11 languages. Every feeling was recorded twice, so a change only counts when it is bigger than the difference between two readings of the same line. We measure pitch, melody, loudness, speed and breath, and Saaras checks that no words are lost.
 
 | What we found | What Kissa does about it |
 |---|---|
 | **A long whisper wears off,** with three voices, in 31 of 33 tests. Sarvam's guide warns that it fades between sentences. We found that it goes all the way back to a plain reading, and that one long sentence fades too | Whispers are recorded sentence by sentence, as the guide advises. Kissa also cuts long sentences at commas, which was better in 22 of 22 tests: the normal voice in the second half fell from 59% to 19% ([`lib/perform.js`](lib/perform.js)) |
 | **Whisper, shout and anger are clear** in all 11 languages | Nothing to fix |
-| **Whether sadness shows depends on the voice.** It passed chance in 8 of 11 languages with a man's voice, in 1 with an older woman's, and in none with the first voice. There, tears lift the pitch of the words in all 11 languages, while a sigh changes almost nothing | Where the memory has tears, Kissa adds them, so a sad line does not depend on the feeling alone |
+| **Whether sadness shows depends on the voice.** Read 20 times by each of three voices, a sad line showed 13 times in a man's voice and never in two women's voices. In the younger woman's voice, tears lift the pitch of the words in all 11 languages, while a sigh changes almost nothing | Where the memory has tears, Kissa adds them, so a sad line does not depend on the feeling alone |
 | **Crying can run on.** In 3 of 22 readings it went on for 4 to 8 seconds after the words | A line with tears is recorded twice and the shorter reading is kept. If both ran on, it is recorded twice more |
 | **The words survive the acting.** All 176 short clips matched their sentence by at least 94% | |
 
@@ -56,7 +57,7 @@ Behind both are 506 recordings by Sarvam's latest TTS model, in 11 languages. Ev
 
 **What we would ask Sarvam to improve:** keep a long whisper to the end without cutting the text, make sadness work in every voice, and pull fear and confusion further away from a plain reading.
 
-The measurements show that a voice changed, not that it moved anyone, which is why people listen too. Each long passage was recorded once per language and voice. Code: [`scripts/voice-tests.mjs`](scripts/voice-tests.mjs), [`lib/measure.js`](lib/measure.js), raw numbers in [`results.json`](public/lab-clips/results.json) and [`voices.json`](public/lab-clips/voices.json). A test checks that every claim on the page matches the numbers.
+The measurements show that a voice changed, not that it moved anyone, which is why people listen too. Each long passage was recorded once per language and voice. Code: [`scripts/voice-tests.mjs`](scripts/voice-tests.mjs), [`lib/measure.js`](lib/measure.js), raw numbers in [`results.json`](public/lab-clips/results.json), [`voices.json`](public/lab-clips/voices.json) and [`repeats.json`](public/lab-clips/repeats.json). A test checks that every claim on the page matches the numbers.
 
 ## Sarvam at the heart
 
