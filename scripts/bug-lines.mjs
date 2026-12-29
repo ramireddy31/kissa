@@ -1,5 +1,5 @@
 // What families say and write in their memories: [name, language, text, how many times, voice].
-// These are the last two runs: health and money in the other eight languages, new problems, and mistakes made on purpose. Earlier runs are in this file's history.
+// These are the last three runs: health and money in the other eight languages, new problems, and mistakes made on purpose. Earlier runs are in this file's history.
 import { readable } from "../lib/readable.js";
 
 const WRITTEN = [
@@ -43,9 +43,15 @@ const PLANTED = [
   ["planted-minus", "en-IN", "Our shop's balance was five hundred rupees."],
 ];
 
-// Run 6 reached the site's daily limit partway. Run 7 reads only the lines that it missed.
-const READ = ["ta-medicine", "kn-medicine", "ml-medicine", "mr-medicine", "bn-medicine", "gu-medicine", "pa-medicine", "ta-papers"];
-export const LINES = [
-  ...WRITTEN.filter(([name]) => !READ.includes(name)).map(([name, language, text]) => [`${name}-kissa`, language, readable(text, language)]),
+// Run 6 reached the site's daily limit partway, and run 7 read the lines that it missed.
+export const BEFORE = [
+  ...WRITTEN,
+  ...WRITTEN.map(([name, language, text]) => [`${name}-kissa`, language, readable(text, language)]),
   ...PLANTED,
+];
+// Run 7 showed that the voice garbles even the whole word "micrograms". Run 8 reads that word, and our new way to write it.
+const WORD = "Thatha takes 50 micrograms every morning.";
+export const LINES = [
+  ["en-micrograms", "en-IN", WORD, 3],
+  ["en-micrograms-kissa", "en-IN", readable(WORD, "en-IN"), 3],
 ];
