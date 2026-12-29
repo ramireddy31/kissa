@@ -4,15 +4,15 @@
 
 Families write memories with dates, prices, addresses and short forms. We sent such lines to Sarvam's latest TTS model exactly as people write them, and Saaras wrote down what it heard, word for word (`verbatim`). There were 353 readings on 29 December 2026, and every request ID is kept.
 
-- **24 problems are in the reading of the text.** They are steady: most lines went wrong every time. In 174 of 194 wrong readings, the API gave no warning.
-- **22 of them no longer reach a Kissa family.** [`lib/readable.js`](../lib/readable.js) writes the line the way the voice can read it. Read again, 73 of 73 fixed lines came out right.
+- **24 problems are in the reading of the text.** They are steady: most lines went wrong every time. In 177 of 197 wrong readings, the API gave no warning.
+- **22 of them no longer reach a Kissa family.** [`lib/readable.js`](../lib/readable.js) writes the line the way the voice can read it. Read again, 74 of 74 fixed lines came out right.
 - **4 are in the acting.** They have [their own report](voice-report.md).
 
 | # | Level | Problem | Languages tried | Wrong | In Kissa |
 |---|---|---|---|---|---|
 | 25 | High | [“.5 mg” is read as five milligrams](#problem-25) | English, Hindi, Telugu | 7 of 7 | Fixed, 3 of 3 right |
 | 26 | High | [The blood group O- loses its minus](#problem-26) | English, Hindi, Telugu | 7 of 7 | Fixed, 3 of 3 right |
-| 27 | High | [₹5L is read as “five rupees L”](#problem-27) | English, Hindi, Telugu | 6 of 7 | Fixed, 3 of 3 right |
+| 27 | High | [₹5L is read as “five rupees L”](#problem-27) | English, Hindi, Telugu | 9 of 9 | Fixed, 4 of 4 right |
 | 28 | High | [8:30 PM loses its PM in Hindi and Telugu](#problem-28) | Hindi, Telugu | 6 of 6 | Fixed, 2 of 2 right |
 | 1 | High | [A range is read digit by digit](#problem-1) | All 11 | 25 of 25 | Fixed, 17 of 17 right |
 | 2 | High | [Marathi reads a year digit by digit](#problem-2) | Marathi | 9 of 9 | Fixed, 3 of 3 right |
@@ -98,17 +98,20 @@ Families write memories with dates, prices, addresses and short forms. We sent s
 <a id="problem-27"></a>
 ## 27. ₹5L is read as “five rupees L”
 
-- **Sent:** `The house cost ₹1.2Cr in 1998.`
-- **Heard:** The house cost one point two rupees c r in nineteen ninety eight
+- **Sent:** `We sold the land for ₹5L in 1998.`
+- **Heard:** We sold the land for five rupees L in nineteen ninety eight
 - **In other words:** Five lakh rupees becomes five rupees, and ₹1.2Cr becomes “one point two rupees cr”
-- **How often:** 6 of 7 readings
+- **How often:** 9 of 9 readings
 - **We suggest:** Read L and Cr after an amount as “lakh” and “crore”
-- **Kissa sends:** `The house cost ₹1.2 crore in 1998.`, heard as “The house cost one point two crore rupees in nineteen ninety eight” (request `20261229_feb47c81-23eb-4a6f-8655-24a5e5888766`)
+- **Kissa sends:** `We sold the land for ₹5 lakh in 1998.`, heard as “We sold the land for five lakh rupees in nineteen ninety eight.” (request `20261229_859e7ad4-37be-46b9-9ec7-88bb95c4e531`)
 
-<details><summary>6 request IDs</summary>
+<details><summary>9 request IDs</summary>
 
 | Request ID | Sent | Heard |
 |---|---|---|
+| `20261229_dae6808b-465c-49a1-9f36-5b9e5bbac197` | We sold the land for ₹5L in 1998. | We sold the land for five rupees L in nineteen ninety eight |
+| `20261229_5cd83d17-49bc-42c5-bc54-be3b58d49aab` | We sold the land for ₹5L in 1998. | We sold the land for five rupees L in nineteen ninety eight |
+| `20261229_6910a55c-d8ad-49a8-b3fe-d27dbd203539` | We sold the land for ₹5L in 1998. | We sold the land for five rupees L in nineteen ninety eight |
 | `20261229_9f9940ca-9e00-46da-8e9f-7f36eb07ae3d` | The house cost ₹1.2Cr in 1998. | The house cost one point two rupees c r in nineteen ninety eight |
 | `20261229_d2330b88-667e-45ff-8e7a-756ccbd9745b` | The house cost ₹1.2Cr in 1998. | The house cost one point two rupees c r in nineteen ninety eight |
 | `20261229_77ff1b8a-9253-4dfb-9899-3ef87a9fb12c` | हमने ज़मीन ₹5L में बेची। | हमने ज़मीन पाँच रुपये एल में बेची। |
