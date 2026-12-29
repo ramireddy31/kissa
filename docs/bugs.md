@@ -5,7 +5,7 @@
 Families write memories with dates, prices, addresses and short forms. We sent such lines to Sarvam's latest TTS model exactly as people write them, and Saaras wrote down what it heard, word for word (`verbatim`). There were 429 readings on 29 December 2026, and every request ID is kept.
 
 - **31 problems are in the reading of the text.** They are steady: most lines went wrong every time. In 213 of 235 wrong readings, the API gave no warning.
-- **29 of them no longer reach a Kissa family.** [`lib/readable.js`](../lib/readable.js) writes the line the way the voice can read it. Read again, 103 of 103 fixed lines came out right.
+- **29 of them no longer reach a Kissa family.** [`lib/readable.js`](../lib/readable.js) writes the line the way the voice can read it. Read again, 103 of 103 fixed lines came out right. That counts each fix as it is now: our first fix for micrograms failed and was replaced (problem 31).
 - **4 are in the acting.** They have [their own report](voice-report.md).
 
 | # | Level | Problem | Languages tried | Wrong | In Kissa |
@@ -231,7 +231,7 @@ Families write memories with dates, prices, addresses and short forms. We sent s
 - **Heard:** Thatha takes fifty mg every morning
 - **In other words:** Saaras heard “fifty mg” in English, a thousand times the dose. In Hindi the unit was not a word
 - **How often:** 6 of 6 readings
-- **We suggest:** Read mcg and µg as “micrograms”, and say that word clearly in English: written in full, it came out as “micromats”
+- **We suggest:** Read mcg and µg as “micrograms”, and say that word clearly in English: written in full, it was garbled 4 of 4 times, once in our own first fix, which we then changed. It came out as words like “micromats”
 - **Kissa sends:** `Thatha takes 50 micro grams every morning.`, heard as “Thatha takes fifty micrograms every morning” (request `20261229_bbe27d74-a21a-4639-bbee-103a52e628b0`)
 
 <details><summary>6 request IDs</summary>
