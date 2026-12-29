@@ -2,7 +2,9 @@
 
 **Record a grandparent's memory. Hear it performed as an audio drama, in the grandchild's language.**
 
-**[Try Kissa live](https://kissa-family.vercel.app)** · **[Watch the one-minute family film](https://x.com/KurraRamireddy/status/2137038063385907431)**
+**[Try Kissa live](https://kissa-family.vercel.app)** · **[Take the listening test](https://kissa-family.vercel.app/lab)** · **[Watch the one-minute family film](https://x.com/KurraRamireddy/status/2137038063385907431)**
+
+Kissa is two things: an app that families can use today, and a test bench for the new Sarvam voice that acts in it. What the tests found is already built into the app. **[See what we found](#voice-lab-we-tested-the-new-voice-and-kissa-got-better)**.
 
 No memory ready? Press **Hear a finished story**. It plays in one tap, in all 11 languages, with English subtitles. It is an example story we wrote. A first-time tester did not know what to press first, so this button now says so, and the next step waits right under the story. The next first-time tester, a stranger at my college, pressed it within seconds.
 
@@ -25,9 +27,10 @@ No sign-up, no key, nothing to type.
 1. **Tell.** Talk to Kissa, who asks a few gentle questions. Or record up to 3 minutes, use a voice note, photograph an old letter or diary page, or type.
 2. **Check.** Kissa writes a script and compares every line with the memory. Lines that may be invented are marked, so the family can fix them.
 3. **Perform.** Each character gets a voice, and each line its own emotion. Behind the puppets, the stage shows where the memory happened: a rainy station at night, a temple full of lamps, the sea at sunrise. Only what the memory says is painted. A small director ([`public/scenes.js`](public/scenes.js)) reads every line and decides who is on stage, what they hold and whether they run: Father enters only when he is found, under his umbrella, with the puppy at his feet. Mouths follow the real loudness of each voice.
-4. **Share.** Relatives open one private link, choose their language, and reply in their own voice. A grandchild can reply in Hindi, and Ammamma hears it in Telugu, still in the grandchild's voice.
-5. **Act.** Relatives take the parts. Each one picks a puppet, hears how Kissa acts the line, and says it in their own voice, from their own phone. Saaras checks the words, and their voices replace the AI ones in the play and the film, with their names at the end. Try it on the finished story: nothing is saved.
-6. **Keep.** One tap turns the story into a film for the family chat, with puppets, places, subtitles and the acted voices. Another makes a picture book in two languages, with words to learn and questions to ask next time, ready to print.
+4. **Call.** When the story ends, Kissa offers up to three questions for a call home, about things the memory leaves out. Send one on WhatsApp, or set a reminder for every Sunday.
+5. **Share.** Relatives open one private link, choose their language, and reply in their own voice. A grandchild can reply in Hindi, and Ammamma hears it in Telugu, still in the grandchild's voice.
+6. **Act.** Relatives take the parts. Each one picks a puppet, hears how Kissa acts the line, and says it in their own voice, from their own phone. Saaras checks the words, and their voices replace the AI ones in the play and the film, with their names at the end. Try it on the finished story: nothing is saved.
+7. **Keep.** One tap turns the story into a film for the family chat, with puppets, places, subtitles and the acted voices. Another makes a picture book in two languages, with words to learn and questions to ask next time, ready to print.
 
 Works with Telugu, Hindi, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia and English. The page itself is in all 11 too, so a grandparent never has to read English. Sarvam 105B wrote those words, a second model proofread them, and a test makes sure none is missing.
 
@@ -41,8 +44,13 @@ Behind it are 209 recordings by Sarvam's latest TTS model. Every feeling was rec
 |---|---|
 | **A long whisper wears off.** Over four sentences the normal voice came back in all 11 languages: by the second half it was as present as in a plain reading (74% and 74%) | Long whispers are recorded sentence by sentence, which brings it down to 40%, better in all 11 languages. Repeating the whisper cue in one recording did not help ([`lib/perform.js`](lib/perform.js)) |
 | **Whisper, shout and anger are clear** in all 11 languages | Nothing to fix |
-| **Sadness hardly changes the voice.** Fear and confusion are close to plain too | Where the memory has a sigh or tears, Kissa adds them, so a sad line does not depend on the voice alone |
+| **Sadness hardly changes the voice.** Fear and confusion are close to plain too. Tears lift the pitch of the words in all 11 languages, a sigh changes almost nothing | Where the memory has tears, Kissa adds them, so a sad line does not depend on the feeling alone |
+| **Crying can run on.** In 3 of 22 readings it went on for 4 to 8 seconds after the words | A line with tears is recorded twice and the shorter reading is kept. If both ran on, it is recorded twice more |
 | **The words survive the acting.** All 176 short clips matched their sentence by at least 94% | |
+
+**What people heard.** 15 people have taken the test so far, in Telugu, English and Hindi. 14 knew the whisper, but only 4 knew the sad reading, which fits the measurements. All 6 who compared a sad line with and without tears said the tears made it sadder. This is a small group, and [the live results](https://kissa-family.vercel.app/lab) keep growing.
+
+**What we would ask Sarvam to improve:** keep a long whisper to the end without cutting the text, give sadness more than a slower pace, and pull fear and confusion further away from a plain reading.
 
 The measurements show that a voice changed, not that it moved anyone, which is why people listen too. Each long passage was recorded once per language, with one voice. Code: [`scripts/voice-tests.mjs`](scripts/voice-tests.mjs), [`lib/measure.js`](lib/measure.js), raw numbers in [`results.json`](public/lab-clips/results.json). A test checks that every claim on the page matches the numbers.
 
@@ -55,8 +63,8 @@ The measurements show that a voice changed, not that it moved anyone, which is w
 | Saaras | Checks the words when a relative acts a line, writes down spoken replies, and steps in if Dictate is unavailable | [`lib/sarvam.js`](lib/sarvam.js), [`api/parts.js`](api/parts.js), [`api/replies.js`](api/replies.js) |
 | Document AI | Reads old letters and diary pages, printed or handwritten | [`api/letter.js`](api/letter.js) |
 | Token Factory | An open model plans the scene (who speaks, when, and with what feeling) and proofreads the finished lines | [`lib/script.js`](lib/script.js) |
-| Sarvam 105B | Writes the scene the way families speak in each language | [`lib/script.js`](lib/script.js) |
-| Sarvam Prism | Gives the probability that each line is faithful to the memory. Doubtful lines are marked, and invented narration is removed | [`lib/script.js`](lib/script.js) |
+| Sarvam 105B | Writes the scene the way families speak in each language, and the questions for the call home | [`lib/script.js`](lib/script.js) |
+| Sarvam Prism | Gives the probability that each line is faithful to the memory. Doubtful lines are marked, and invented narration is removed. It also drops a question that the memory already answers | [`lib/script.js`](lib/script.js) |
 | Bulbul and Sarvam's latest TTS model | Acts every line, and shows relatives how a line can sound before they say it | [`api/speak.js`](api/speak.js), [`lib/voices.js`](lib/voices.js) |
 | Sarvam Translate | Works beside Sarvam 105B when a relative picks another language. Prism compares both with the original, line by line, and the faithful one is used | [`api/translate.js`](api/translate.js), [`lib/script.js`](lib/script.js) |
 | Dubbing (Content Studio) | Says a family reply again in another language, in the sender's own voice. Only for replies whose sender agreed | [`api/dub.js`](api/dub.js), [`lib/sarvam.js`](lib/sarvam.js) |
@@ -115,7 +123,7 @@ In the new project's settings, add `SARVAM_API_KEY` under Environment variables,
 npx netlify-cli deploy --prod
 ```
 
-**Daily limits protect your credits.** Every request that costs credits is counted before it runs. By default the whole site can use 80 credits a day and each visitor 25, and the count starts again at midnight in India. Set `DAILY_CREDITS` and `VISITOR_CREDITS` to change them. On your own computer there is no limit unless you set one. The code is in [`lib/budget.js`](lib/budget.js).
+**Daily limits protect your credits.** Every request that costs credits is counted before it runs. By default the whole site can use 200 credits a day and each visitor 60, and the count starts again at midnight in India. Set `DAILY_CREDITS` and `VISITOR_CREDITS` to change them. On your own computer there is no limit unless you set one. The code is in [`lib/budget.js`](lib/budget.js).
 
 ## Privacy
 
